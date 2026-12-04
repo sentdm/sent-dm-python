@@ -26,6 +26,9 @@ class InboundMessageEventPayload(BaseModel):
     channel: Optional[str] = None
     """The channel the message arrived on, for example sms or mms."""
 
+    currency: Optional[str] = None
+    """The currency of price: always USD. Sent with price and omitted without it."""
+
     media: Optional[List[InboundMedia]] = None
     """
     Attachments the contact sent, present only on channels that carry them (mms
@@ -46,6 +49,9 @@ class InboundMessageEventPayload(BaseModel):
     outbound_number: Optional[str] = None
     """Your number in E.164 format, meaning the number the message was addressed to."""
 
+    price: Optional[float] = None
+    """What receiving this message was charged, in USD. Omitted when it cost nothing."""
+
     referral: Optional[object] = None
     """
     The ad the contact tapped to start the conversation, present only on whatsapp
@@ -57,6 +63,12 @@ class InboundMessageEventPayload(BaseModel):
     welcome_message.text. Which fields appear is Meta's decision: ctwa_clid in
     particular is not sent for ads shown in WhatsApp Status, so treat every field as
     optional.
+    """
+
+    segments: Optional[int] = None
+    """The segments Price was charged for: always 1 for a received message.
+
+    Omitted with price.
     """
 
     sent_agent_id: Optional[str] = None
