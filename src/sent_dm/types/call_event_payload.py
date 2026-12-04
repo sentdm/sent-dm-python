@@ -41,6 +41,9 @@ class CallEventPayload(BaseModel):
     channel: Optional[str] = None
     """Always voice."""
 
+    currency: Optional[str] = None
+    """The currency of price: always USD. Sent with price and omitted without it."""
+
     duration_seconds: Optional[int] = None
     """How long the call lasted. Only on call.completed."""
 
