@@ -101,6 +101,10 @@ class MarketsResource(SyncAPIResource):
         rather than null: absent says this market does not ask, where null would say it
         asks and you supplied nothing. It reports `documents` instead.
 
+        In any market, your answers to the fields its requirements list
+        (`GET /v3/channels/{channel}/{country}/compliance`) sit directly under
+        `compliance`, each by the field's key, beside the members above.
+
         `GET /v3/compliance/requirements` says what a market demands of any new
         customer; this says what you gave it.
 
@@ -164,13 +168,14 @@ class MarketsResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfChannelMarket:
         """
-        Supplies the market's identity and documents, and answers with the market as
-        stored — the same shape `GET` on this path returns.
+        Supplies the market's identity or its answers, and its documents, and answers
+        with the market as stored — the same shape `GET` on this path returns.
 
         | To change                               | Send                                                                                                     |
         | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
         | a `brand` value (US `TEN_DLC`)          | `compliance.brand`, as below                                                                             |
         | a registration sent back for correction | `compliance.brand` — the identity is accepted even once filed, and the registration goes back for review |
+        | an answer, in any market                | `compliance.<key>`, a key `GET /v3/channels/{channel}/{country}/compliance` lists                        |
         | a document, in any market               | a multipart file named after the document's key                                                          |
         | a campaign                              | `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{id}` — `compliance.campaign` here is `400`                 |
         | the numbers                             | `POST /v3/channels/{channel}/{country}/{type}/numbers` — `numbers` here is `400`                         |
@@ -197,8 +202,24 @@ class MarketsResource(SyncAPIResource):
 
         ## Every other market
 
-        Markets that register with no regime have no brand, so `compliance` is `400`
-        there. Their compliance is documents, sent here as multipart.
+        Markets that register with no regime have no brand or campaign:
+        `compliance.brand` and `compliance.campaign` are `400` there. Their compliance
+        is the answers their requirements list, each directly under `compliance` by its
+        key, and their documents.
+
+        ```json
+        { "compliance": { "website": "https://example.com" } }
+        ```
+
+        The same partial rules apply: an omitted answer is left as saved and `null`
+        clears one, and a group is amended member by member the same way (a list is
+        replaced whole). The answers are checked whole, so clearing a required one is
+        `400`. They can change while the request is a draft or has been sent back for
+        changes; while it waits for review or once it is live, `409`. Saving does not
+        send a request that was sent back for changes for review again.
+
+        US `TEN_DLC` takes the answers to its own fields the same way, directly under
+        `compliance` beside `brand`.
 
         ## Documents
 
@@ -216,6 +237,9 @@ class MarketsResource(SyncAPIResource):
         The exception is a registration sent back for correction: the identity is
         accepted, and the registration goes back for review. Refiling it with The
         Campaign Registry stays with Sent.
+
+        **Answers or documents for a request in review or live are `409`**: they change
+        only while the request is a draft or sent back for changes.
 
         Nothing is submitted to a regime here. Send `x-profile-id` with an organization
         key to write one of your profiles' markets.
@@ -643,6 +667,10 @@ class AsyncMarketsResource(AsyncAPIResource):
         rather than null: absent says this market does not ask, where null would say it
         asks and you supplied nothing. It reports `documents` instead.
 
+        In any market, your answers to the fields its requirements list
+        (`GET /v3/channels/{channel}/{country}/compliance`) sit directly under
+        `compliance`, each by the field's key, beside the members above.
+
         `GET /v3/compliance/requirements` says what a market demands of any new
         customer; this says what you gave it.
 
@@ -706,13 +734,14 @@ class AsyncMarketsResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfChannelMarket:
         """
-        Supplies the market's identity and documents, and answers with the market as
-        stored — the same shape `GET` on this path returns.
+        Supplies the market's identity or its answers, and its documents, and answers
+        with the market as stored — the same shape `GET` on this path returns.
 
         | To change                               | Send                                                                                                     |
         | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
         | a `brand` value (US `TEN_DLC`)          | `compliance.brand`, as below                                                                             |
         | a registration sent back for correction | `compliance.brand` — the identity is accepted even once filed, and the registration goes back for review |
+        | an answer, in any market                | `compliance.<key>`, a key `GET /v3/channels/{channel}/{country}/compliance` lists                        |
         | a document, in any market               | a multipart file named after the document's key                                                          |
         | a campaign                              | `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{id}` — `compliance.campaign` here is `400`                 |
         | the numbers                             | `POST /v3/channels/{channel}/{country}/{type}/numbers` — `numbers` here is `400`                         |
@@ -739,8 +768,24 @@ class AsyncMarketsResource(AsyncAPIResource):
 
         ## Every other market
 
-        Markets that register with no regime have no brand, so `compliance` is `400`
-        there. Their compliance is documents, sent here as multipart.
+        Markets that register with no regime have no brand or campaign:
+        `compliance.brand` and `compliance.campaign` are `400` there. Their compliance
+        is the answers their requirements list, each directly under `compliance` by its
+        key, and their documents.
+
+        ```json
+        { "compliance": { "website": "https://example.com" } }
+        ```
+
+        The same partial rules apply: an omitted answer is left as saved and `null`
+        clears one, and a group is amended member by member the same way (a list is
+        replaced whole). The answers are checked whole, so clearing a required one is
+        `400`. They can change while the request is a draft or has been sent back for
+        changes; while it waits for review or once it is live, `409`. Saving does not
+        send a request that was sent back for changes for review again.
+
+        US `TEN_DLC` takes the answers to its own fields the same way, directly under
+        `compliance` beside `brand`.
 
         ## Documents
 
@@ -758,6 +803,9 @@ class AsyncMarketsResource(AsyncAPIResource):
         The exception is a registration sent back for correction: the identity is
         accepted, and the registration goes back for review. Refiling it with The
         Campaign Registry stays with Sent.
+
+        **Answers or documents for a request in review or live are `409`**: they change
+        only while the request is a draft or sent back for changes.
 
         Nothing is submitted to a regime here. Send `x-profile-id` with an organization
         key to write one of your profiles' markets.
