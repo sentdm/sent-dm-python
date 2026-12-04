@@ -37,6 +37,18 @@ class Template(BaseModel):
     field as optional so it cannot be reintroduced.
     """
 
+    auto_reply_channel: Optional[str] = None
+    """
+    Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender:
+    the channel (sms, whatsapp, rcs), on sms narrowed to one number type or one of
+    the account's own numbers. All absent: the whole account. Read-only here; set in
+    the dashboard.
+    """
+
+    auto_reply_number_type: Optional[str] = None
+
+    auto_reply_sender: Optional[str] = None
+
     category: Optional[str] = None
     """Template category: MARKETING, UTILITY, AUTHENTICATION"""
 

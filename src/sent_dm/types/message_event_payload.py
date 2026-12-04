@@ -41,6 +41,17 @@ class MessageEventPayload(BaseModel):
     A message that falls back to another channel reports the channel actually used.
     """
 
+    charge_id: Optional[str] = None
+    """
+    message.charged only: the charge this event reports, stable across a redelivery
+    of it. A message can be charged more than once (a carrier-reported failure, then
+    the delivery of the attempt it was rerouted to), and each charge is its own
+    event with its own charge_id. Omitted on every other sub-type.
+    """
+
+    currency: Optional[str] = None
+    """The currency of price: always USD. Sent with price and omitted without it."""
+
     message_id: Optional[str] = None
     """The message this event describes.
 
@@ -57,6 +68,13 @@ class MessageEventPayload(BaseModel):
     original message; omitted for every other message. The new send has its own
     message_id, so this ties its events back to the message you sent. Always the
     first message, however many sends lie between them.
+    """
+
+    price: Optional[float] = None
+    """
+    message.charged only: what the message was charged, in USD, channel cost plus
+    markup, for every segment. Omitted on every other sub-type, message.delivered
+    and message.failed included.
     """
 
     reason: Optional[str] = None
@@ -91,6 +109,12 @@ class MessageEventPayload(BaseModel):
     message.cancelled the release instant that was called off — the same instant,
     before and after. A consumer that recorded a future send from the first event
     has what it needs to un-record it from the second. Omitted on every other event.
+    """
+
+    segments: Optional[int] = None
+    """The SMS segments Price was charged for; 1 on every other channel.
+
+    Sent with price and omitted with it or when not known.
     """
 
     sent_agent_id: Optional[str] = None
