@@ -60,6 +60,18 @@ class ComplianceRequirement(BaseModel):
     options: Optional[List[str]] = None
     """Accepted values, when the type is an enum or a constrained array."""
 
+    pattern: Optional[str] = None
+    """Regular expression the value must match, where the market sets one.
+
+    Matched against the trimmed value; a number is matched as written.
+    """
+
+    pattern_message: Optional[str] = None
+    """
+    What a value that does not match pattern is refused with, where the market words
+    it.
+    """
+
     required: Optional[bool] = None
     """Whether the market always demands this value."""
 
