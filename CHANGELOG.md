@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.58.0](https://github.com/sentdm/sent-dm-python/compare/v0.57.0...v0.58.0) (2026-12-05)
+
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([0551cc7](https://github.com/sentdm/sent-dm-python/commit/0551cc718e7cf4551285354e230edb551ed58bd9))
+* **api:** sync OpenAPI spec from production ([4830aa1](https://github.com/sentdm/sent-dm-python/commit/4830aa1eecf22871852f7f86ad676dfb1454b92c))
+
 ## [0.57.0](https://github.com/sentdm/sent-dm-python/compare/v0.56.0...v0.57.0) (2026-11-24)
 
 
