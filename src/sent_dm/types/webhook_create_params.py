@@ -38,10 +38,7 @@ class WebhookCreateParams(TypedDict, total=False):
     """
 
     retry_count: int
-    """Delivery retries.
-
-    Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
-    """
+    """Accepted and ignored: Svix retries a webhook on its own schedule."""
 
     sandbox: bool
     """
@@ -57,13 +54,14 @@ class WebhookCreateParams(TypedDict, total=False):
     """
 
     timeout_seconds: int
-    """Delivery timeout. Applies to version 1 only."""
+    """Accepted and ignored: the delivery timeout is Svix's."""
 
     webhook_version: Optional[int]
     """
-    Who delivers the webhook: 2, the default, is delivered by Svix and signed with
-    the webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-    delivery, signed with the X-Webhook-\\** headers, which will be retired.
+    Accepted and ignored: every new webhook is version 2, delivered by Svix and
+    signed with the webhook-id, webhook-timestamp and webhook-signature headers. 1
+    was the older delivery, signed with the X-Webhook-\\** headers, which is being
+    retired.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
