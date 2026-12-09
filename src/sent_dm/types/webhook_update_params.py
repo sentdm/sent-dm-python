@@ -38,9 +38,8 @@ class WebhookUpdateParams(TypedDict, total=False):
 
     sender_profile: Optional[WebhookSenderProfileConfigParam]
     """
-    Request-only: the events an organization webhook's sender profile clones
-    receive, one clone per existing and future profile. A version 1 webhook's
-    responses report it as WebhookSenderProfileV3Response.
+    Request-only, accepted and ignored: the selection sender profile copies of a
+    webhook once received.
     """
 
     timeout_seconds: int

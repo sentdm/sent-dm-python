@@ -38,7 +38,6 @@ from sent_dm.types import (
     WebhookEventsList,
     WebhookResponse,
     WebhookSecret,
-    WebhookSenderProfile,
     WebhookSenderProfileConfig,
     WebhookTest,
     WebhooksList,
