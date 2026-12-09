@@ -48,21 +48,12 @@ class WebhookCreateParams(TypedDict, total=False):
 
     sender_profile: Optional[WebhookSenderProfileConfigParam]
     """
-    Request-only: the events an organization webhook's sender profile clones
-    receive, one clone per existing and future profile. A version 1 webhook's
-    responses report it as WebhookSenderProfileV3Response.
+    Request-only, accepted and ignored: the selection sender profile copies of a
+    webhook once received.
     """
 
     timeout_seconds: int
     """Accepted and ignored: the delivery timeout is Svix's."""
-
-    webhook_version: Optional[int]
-    """
-    Accepted and ignored: every new webhook is version 2, delivered by Svix and
-    signed with the webhook-id, webhook-timestamp and webhook-signature headers. 1
-    was the older delivery, signed with the X-Webhook-\\** headers, which is being
-    retired.
-    """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 

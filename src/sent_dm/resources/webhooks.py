@@ -78,7 +78,6 @@ class WebhooksResource(SyncAPIResource):
         sandbox: bool | Omit = omit,
         sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
         timeout_seconds: int | Omit = omit,
-        webhook_version: Optional[int] | Omit = omit,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -90,12 +89,11 @@ class WebhooksResource(SyncAPIResource):
     ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
-        Every new webhook
-        is version 2: Svix delivers it, signed with the webhook-id, webhook-timestamp
-        and webhook-signature headers, and retries it on its own schedule.
-        webhook_version, sender_profile, retry_count and timeout_seconds are accepted
-        and ignored; an organization's webhook reaches its sender profiles through
-        is_inheritable. The response leaves sender_profile out.
+        Svix delivers it,
+        signed with the webhook-id, webhook-timestamp and webhook-signature headers, and
+        retries it on its own schedule. sender_profile, retry_count and timeout_seconds
+        are accepted and ignored; an organization's webhook reaches its sender profiles
+        through is_inheritable.
 
         Args:
           agent_id: One of your Sent agents: the webhook then receives only that agent's events, its
@@ -113,16 +111,10 @@ class WebhooksResource(SyncAPIResource):
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
 
-          sender_profile: Request-only: the events an organization webhook's sender profile clones
-              receive, one clone per existing and future profile. A version 1 webhook's
-              responses report it as WebhookSenderProfileV3Response.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
-
-          webhook_version: Accepted and ignored: every new webhook is version 2, delivered by Svix and
-              signed with the webhook-id, webhook-timestamp and webhook-signature headers. 1
-              was the older delivery, signed with the X-Webhook-\\** headers, which is being
-              retired.
 
           extra_headers: Send extra headers
 
@@ -155,7 +147,6 @@ class WebhooksResource(SyncAPIResource):
                     "sandbox": sandbox,
                     "sender_profile": sender_profile,
                     "timeout_seconds": timeout_seconds,
-                    "webhook_version": webhook_version,
                 },
                 webhook_create_params.WebhookCreateParams,
             ),
@@ -177,10 +168,8 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseWebhook:
-        """Retrieves a single webhook by ID for the authenticated customer.
-
-        A version 1
-        webhook includes its sender_profile selection.
+        """
+        Retrieves a single webhook by ID for the authenticated customer.
 
         Args:
           extra_headers: Send extra headers
@@ -226,12 +215,9 @@ class WebhooksResource(SyncAPIResource):
     ) -> APIResponseWebhook:
         """Updates an existing webhook for the authenticated customer.
 
-        Its version does not
-        change. sender_profile is accepted and ignored: a webhook reaches sender
-        profiles through is_inheritable, which applies to a version 2 webhook.
-        retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's
-        response returns the sender_profile selection it already has; a version 2
-        webhook's response leaves sender_profile out.
+        sender_profile,
+        retry_count and timeout_seconds are accepted and ignored: a webhook reaches
+        sender profiles through is_inheritable, and Svix retries it on its own schedule.
 
         Args:
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -241,9 +227,8 @@ class WebhooksResource(SyncAPIResource):
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
 
-          sender_profile: Request-only: the events an organization webhook's sender profile clones
-              receive, one clone per existing and future profile. A version 1 webhook's
-              responses report it as WebhookSenderProfileV3Response.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           extra_headers: Send extra headers
 
@@ -302,10 +287,8 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncWebhooksPage[WebhookResponse]:
-        """Retrieves a paginated list of webhooks for the authenticated customer.
-
-        Each
-        version 1 webhook includes its sender_profile selection.
+        """
+        Retrieves a paginated list of webhooks for the authenticated customer.
 
         Args:
           agent_id: Only the webhooks of this Sent agent.
@@ -426,10 +409,10 @@ class WebhooksResource(SyncAPIResource):
     ) -> SyncWebhookEventsPage[WebhookDelivery]:
         """
         Retrieves a paginated list of delivery events for the specified webhook, newest
-        first. If the webhook is cloned onto your sender profiles (version 1) or
-        inheritable by them (version 2, is_inheritable), the list includes their events;
-        read payload.account_id to tell whose event it is. A sender profile may read its
-        organization's inheritable webhook too, and gets the events about itself.
+        first. If the webhook is inheritable by your sender profiles (is_inheritable),
+        the list includes their events; read payload.account_id to tell whose event it
+        is. A sender profile may read its organization's inheritable webhook too, and
+        gets the events about itself.
 
         Args:
           extra_headers: Send extra headers
@@ -479,8 +462,7 @@ class WebhooksResource(SyncAPIResource):
     ) -> APIResponseOfWebhookSecret:
         """Generates a new signing secret for the specified webhook.
 
-        A version 1 webhook's
-        old secret stops verifying at once. A version 2 webhook's deliveries are signed
+        Deliveries are signed
         with the new secret at once, and with the old one as well for the next 24 hours,
         so a receiver can switch over without rejecting any; after that the old secret
         no longer verifies.
@@ -674,7 +656,6 @@ class AsyncWebhooksResource(AsyncAPIResource):
         sandbox: bool | Omit = omit,
         sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
         timeout_seconds: int | Omit = omit,
-        webhook_version: Optional[int] | Omit = omit,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -686,12 +667,11 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
-        Every new webhook
-        is version 2: Svix delivers it, signed with the webhook-id, webhook-timestamp
-        and webhook-signature headers, and retries it on its own schedule.
-        webhook_version, sender_profile, retry_count and timeout_seconds are accepted
-        and ignored; an organization's webhook reaches its sender profiles through
-        is_inheritable. The response leaves sender_profile out.
+        Svix delivers it,
+        signed with the webhook-id, webhook-timestamp and webhook-signature headers, and
+        retries it on its own schedule. sender_profile, retry_count and timeout_seconds
+        are accepted and ignored; an organization's webhook reaches its sender profiles
+        through is_inheritable.
 
         Args:
           agent_id: One of your Sent agents: the webhook then receives only that agent's events, its
@@ -709,16 +689,10 @@ class AsyncWebhooksResource(AsyncAPIResource):
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
 
-          sender_profile: Request-only: the events an organization webhook's sender profile clones
-              receive, one clone per existing and future profile. A version 1 webhook's
-              responses report it as WebhookSenderProfileV3Response.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
-
-          webhook_version: Accepted and ignored: every new webhook is version 2, delivered by Svix and
-              signed with the webhook-id, webhook-timestamp and webhook-signature headers. 1
-              was the older delivery, signed with the X-Webhook-\\** headers, which is being
-              retired.
 
           extra_headers: Send extra headers
 
@@ -751,7 +725,6 @@ class AsyncWebhooksResource(AsyncAPIResource):
                     "sandbox": sandbox,
                     "sender_profile": sender_profile,
                     "timeout_seconds": timeout_seconds,
-                    "webhook_version": webhook_version,
                 },
                 webhook_create_params.WebhookCreateParams,
             ),
@@ -773,10 +746,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseWebhook:
-        """Retrieves a single webhook by ID for the authenticated customer.
-
-        A version 1
-        webhook includes its sender_profile selection.
+        """
+        Retrieves a single webhook by ID for the authenticated customer.
 
         Args:
           extra_headers: Send extra headers
@@ -822,12 +793,9 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> APIResponseWebhook:
         """Updates an existing webhook for the authenticated customer.
 
-        Its version does not
-        change. sender_profile is accepted and ignored: a webhook reaches sender
-        profiles through is_inheritable, which applies to a version 2 webhook.
-        retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's
-        response returns the sender_profile selection it already has; a version 2
-        webhook's response leaves sender_profile out.
+        sender_profile,
+        retry_count and timeout_seconds are accepted and ignored: a webhook reaches
+        sender profiles through is_inheritable, and Svix retries it on its own schedule.
 
         Args:
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -837,9 +805,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
 
-          sender_profile: Request-only: the events an organization webhook's sender profile clones
-              receive, one clone per existing and future profile. A version 1 webhook's
-              responses report it as WebhookSenderProfileV3Response.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           extra_headers: Send extra headers
 
@@ -898,10 +865,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[WebhookResponse, AsyncWebhooksPage[WebhookResponse]]:
-        """Retrieves a paginated list of webhooks for the authenticated customer.
-
-        Each
-        version 1 webhook includes its sender_profile selection.
+        """
+        Retrieves a paginated list of webhooks for the authenticated customer.
 
         Args:
           agent_id: Only the webhooks of this Sent agent.
@@ -1022,10 +987,10 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> AsyncPaginator[WebhookDelivery, AsyncWebhookEventsPage[WebhookDelivery]]:
         """
         Retrieves a paginated list of delivery events for the specified webhook, newest
-        first. If the webhook is cloned onto your sender profiles (version 1) or
-        inheritable by them (version 2, is_inheritable), the list includes their events;
-        read payload.account_id to tell whose event it is. A sender profile may read its
-        organization's inheritable webhook too, and gets the events about itself.
+        first. If the webhook is inheritable by your sender profiles (is_inheritable),
+        the list includes their events; read payload.account_id to tell whose event it
+        is. A sender profile may read its organization's inheritable webhook too, and
+        gets the events about itself.
 
         Args:
           extra_headers: Send extra headers
@@ -1075,8 +1040,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> APIResponseOfWebhookSecret:
         """Generates a new signing secret for the specified webhook.
 
-        A version 1 webhook's
-        old secret stops verifying at once. A version 2 webhook's deliveries are signed
+        Deliveries are signed
         with the new secret at once, and with the old one as well for the next 24 hours,
         so a receiver can switch over without rejecting any; after that the old secret
         no longer verifies.
