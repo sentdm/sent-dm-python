@@ -38,10 +38,7 @@ class WebhookCreateParams(TypedDict, total=False):
     """
 
     retry_count: int
-    """Delivery retries.
-
-    Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
-    """
+    """Accepted and ignored: Svix retries a webhook on its own schedule."""
 
     sandbox: bool
     """
@@ -51,20 +48,15 @@ class WebhookCreateParams(TypedDict, total=False):
 
     sender_profile: Optional[WebhookSenderProfileConfigParam]
     """
-    Request-only: the events an organization webhook's sender profile clones
-    receive, one clone per existing and future profile. A version 1 webhook's
-    responses report it as WebhookSenderProfileV3Response.
+    Request-only, accepted and ignored: the selection sender profile copies of a
+    webhook once received.
     """
 
     timeout_seconds: int
-    """Delivery timeout. Applies to version 1 only."""
+    """Accepted and ignored: the delivery timeout is Svix's."""
 
     webhook_version: Optional[int]
-    """
-    Who delivers the webhook: 2, the default, is delivered by Svix and signed with
-    the webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-    delivery, signed with the X-Webhook-\\** headers, which will be retired.
-    """
+    """Deprecated and ignored: every webhook is version 2, delivered by Svix."""
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
