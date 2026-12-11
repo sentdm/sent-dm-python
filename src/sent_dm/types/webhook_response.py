@@ -75,4 +75,4 @@ class WebhookResponse(BaseModel):
     updated_at: Optional[datetime] = None
 
     webhook_version: Optional[int] = None
-    """Always 2: Svix delivers the webhook."""
+    """Always 2."""
