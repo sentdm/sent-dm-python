@@ -90,10 +90,10 @@ class WebhooksResource(SyncAPIResource):
     ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
-        Svix delivers it,
-        signed with the webhook-id, webhook-timestamp and webhook-signature headers, and
-        retries it on its own schedule. sender_profile, retry_count and timeout_seconds
-        are accepted and ignored; an organization's webhook reaches its sender profiles
+        Deliveries are
+        signed with the webhook-id, webhook-timestamp and webhook-signature headers and
+        retried on a fixed schedule. sender_profile, retry_count and timeout_seconds are
+        accepted and ignored; an organization's webhook reaches its sender profiles
         through is_inheritable.
 
         Args:
@@ -107,7 +107,7 @@ class WebhooksResource(SyncAPIResource):
               events about itself. Off by default: the organization's own events only. Only an
               organization's version 2 webhook can set it.
 
-          retry_count: Accepted and ignored: Svix retries a webhook on its own schedule.
+          retry_count: Accepted and ignored: a webhook is retried on a fixed schedule.
 
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
@@ -115,7 +115,7 @@ class WebhooksResource(SyncAPIResource):
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
 
-          timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
+          timeout_seconds: Accepted and ignored: the delivery timeout is fixed.
 
           webhook_version: Deprecated and ignored: every webhook is version 2.
 
@@ -221,7 +221,8 @@ class WebhooksResource(SyncAPIResource):
 
         sender_profile,
         retry_count and timeout_seconds are accepted and ignored: a webhook reaches
-        sender profiles through is_inheritable, and Svix retries it on its own schedule.
+        sender profiles through is_inheritable, and deliveries are retried on a fixed
+        schedule.
 
         Args:
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -522,8 +523,8 @@ class WebhooksResource(SyncAPIResource):
 
         A
         version 1 webhook is tested at once and the answer says whether it was
-        delivered; a version 2 webhook's test is queued with Svix, which delivers it
-        right after, and the answer says it was queued.
+        delivered; a version 2 webhook's test is queued and delivered right after, and
+        the answer says it was queued.
 
         Args:
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
@@ -672,10 +673,10 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
-        Svix delivers it,
-        signed with the webhook-id, webhook-timestamp and webhook-signature headers, and
-        retries it on its own schedule. sender_profile, retry_count and timeout_seconds
-        are accepted and ignored; an organization's webhook reaches its sender profiles
+        Deliveries are
+        signed with the webhook-id, webhook-timestamp and webhook-signature headers and
+        retried on a fixed schedule. sender_profile, retry_count and timeout_seconds are
+        accepted and ignored; an organization's webhook reaches its sender profiles
         through is_inheritable.
 
         Args:
@@ -689,7 +690,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
               events about itself. Off by default: the organization's own events only. Only an
               organization's version 2 webhook can set it.
 
-          retry_count: Accepted and ignored: Svix retries a webhook on its own schedule.
+          retry_count: Accepted and ignored: a webhook is retried on a fixed schedule.
 
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
               for testing integrations without actual execution
@@ -697,7 +698,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
 
-          timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
+          timeout_seconds: Accepted and ignored: the delivery timeout is fixed.
 
           webhook_version: Deprecated and ignored: every webhook is version 2.
 
@@ -803,7 +804,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
         sender_profile,
         retry_count and timeout_seconds are accepted and ignored: a webhook reaches
-        sender profiles through is_inheritable, and Svix retries it on its own schedule.
+        sender profiles through is_inheritable, and deliveries are retried on a fixed
+        schedule.
 
         Args:
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -1106,8 +1108,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
         A
         version 1 webhook is tested at once and the answer says whether it was
-        delivered; a version 2 webhook's test is queued with Svix, which delivers it
-        right after, and the answer says it was queued.
+        delivered; a version 2 webhook's test is queued and delivered right after, and
+        the answer says it was queued.
 
         Args:
           sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful

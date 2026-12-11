@@ -38,7 +38,7 @@ class WebhookCreateParams(TypedDict, total=False):
     """
 
     retry_count: int
-    """Accepted and ignored: Svix retries a webhook on its own schedule."""
+    """Accepted and ignored: a webhook is retried on a fixed schedule."""
 
     sandbox: bool
     """
@@ -53,7 +53,7 @@ class WebhookCreateParams(TypedDict, total=False):
     """
 
     timeout_seconds: int
-    """Accepted and ignored: the delivery timeout is Svix's."""
+    """Accepted and ignored: the delivery timeout is fixed."""
 
     webhook_version: Optional[int]
     """Deprecated and ignored: every webhook is version 2."""
