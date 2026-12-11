@@ -123,6 +123,7 @@ from .template_create_params import TemplateCreateParams as TemplateCreateParams
 from .template_delete_params import TemplateDeleteParams as TemplateDeleteParams
 from .template_event_payload import TemplateEventPayload as TemplateEventPayload
 from .template_update_params import TemplateUpdateParams as TemplateUpdateParams
+from .webhook_sender_profile import WebhookSenderProfile as WebhookSenderProfile
 from .api_response_of_account import APIResponseOfAccount as APIResponseOfAccount
 from .api_response_of_contact import APIResponseOfContact as APIResponseOfContact
 from .api_response_of_message import APIResponseOfMessage as APIResponseOfMessage

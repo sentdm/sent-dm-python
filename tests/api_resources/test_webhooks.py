@@ -51,6 +51,7 @@ class TestWebhooks:
                 "event_types": ["string"],
             },
             timeout_seconds=30,
+            webhook_version=None,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -568,6 +569,7 @@ class TestAsyncWebhooks:
                 "event_types": ["string"],
             },
             timeout_seconds=30,
+            webhook_version=None,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )

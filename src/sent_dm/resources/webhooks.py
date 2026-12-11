@@ -78,6 +78,7 @@ class WebhooksResource(SyncAPIResource):
         sandbox: bool | Omit = omit,
         sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
         timeout_seconds: int | Omit = omit,
+        webhook_version: Optional[int] | Omit = omit,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -116,6 +117,8 @@ class WebhooksResource(SyncAPIResource):
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
 
+          webhook_version: Deprecated and ignored: every webhook is version 2, delivered by Svix.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -147,6 +150,7 @@ class WebhooksResource(SyncAPIResource):
                     "sandbox": sandbox,
                     "sender_profile": sender_profile,
                     "timeout_seconds": timeout_seconds,
+                    "webhook_version": webhook_version,
                 },
                 webhook_create_params.WebhookCreateParams,
             ),
@@ -656,6 +660,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
         sandbox: bool | Omit = omit,
         sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
         timeout_seconds: int | Omit = omit,
+        webhook_version: Optional[int] | Omit = omit,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -694,6 +699,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
 
+          webhook_version: Deprecated and ignored: every webhook is version 2, delivered by Svix.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -725,6 +732,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
                     "sandbox": sandbox,
                     "sender_profile": sender_profile,
                     "timeout_seconds": timeout_seconds,
+                    "webhook_version": webhook_version,
                 },
                 webhook_create_params.WebhookCreateParams,
             ),

@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 from datetime import datetime
 
 from .._models import BaseModel
+from .webhook_sender_profile import WebhookSenderProfile
 
 __all__ = ["WebhookResponse"]
 
@@ -60,6 +61,12 @@ class WebhookResponse(BaseModel):
     """
 
     retry_count: Optional[int] = None
+
+    sender_profile: Optional[WebhookSenderProfile] = None
+    """Deprecated: no longer returned.
+
+    The events a version 1 webhook's sender profile copies received.
+    """
 
     signing_secret: Optional[str] = None
 
