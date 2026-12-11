@@ -56,7 +56,7 @@ class WebhookCreateParams(TypedDict, total=False):
     """Accepted and ignored: the delivery timeout is Svix's."""
 
     webhook_version: Optional[int]
-    """Deprecated and ignored: every webhook is version 2, delivered by Svix."""
+    """Deprecated and ignored: every webhook is version 2."""
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 

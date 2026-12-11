@@ -117,7 +117,7 @@ class WebhooksResource(SyncAPIResource):
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
 
-          webhook_version: Deprecated and ignored: every webhook is version 2, delivered by Svix.
+          webhook_version: Deprecated and ignored: every webhook is version 2.
 
           extra_headers: Send extra headers
 
@@ -699,7 +699,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           timeout_seconds: Accepted and ignored: the delivery timeout is Svix's.
 
-          webhook_version: Deprecated and ignored: every webhook is version 2, delivered by Svix.
+          webhook_version: Deprecated and ignored: every webhook is version 2.
 
           extra_headers: Send extra headers
 
