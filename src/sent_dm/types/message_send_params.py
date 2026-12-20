@@ -15,6 +15,19 @@ __all__ = ["MessageSendParams"]
 
 
 class MessageSendParams(TypedDict, total=False):
+    agent_id: Optional[str]
+    """Optional Sent Agent ID to hand this conversation off to.
+
+    The agent must belong to your account and must not be stopped or archived. Each
+    recipient is enrolled with the agent asynchronously once their message is
+    accepted by the provider (SENT), including when a scheduled message is released,
+    and the agent's configured mode governs routing and wakes. Cancelled, blocked,
+    or failed sends (including carrier failures received before enrollment runs) are
+    not enrolled, and a carrier failure arriving after enrollment ends the newly
+    created instance if no turn has started yet. Transactional sends with agent_id
+    do not count against the agent's spend cap or billing.
+    """
+
     channel: Optional[SequenceNotStr[str]]
     """Channels to broadcast on, e.g.
 
