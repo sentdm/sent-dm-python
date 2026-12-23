@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Iterable, Optional
-from typing_extensions import Required, TypedDict
+from typing_extensions import TypedDict
 
 from .template_variable_param import TemplateVariableParam
 from .template_header_location_param import TemplateHeaderLocationParam
@@ -13,12 +13,6 @@ __all__ = ["TemplateHeaderParam"]
 
 class TemplateHeaderParam(TypedDict, total=False):
     """Header section of a message template"""
-
-    template: Required[str]
-    """
-    The header template text with optional variable placeholders (e.g., "Welcome to
-    {{0:variable}}")
-    """
 
     example_url: Optional[str]
     """Request-only.
@@ -56,14 +50,23 @@ class TemplateHeaderParam(TypedDict, total=False):
     first place.
     """
 
+    template: str
+    """
+    The header template text with optional variable placeholders (e.g., "Welcome to
+    {{0:variable}}")
+    """
+
     type: Optional[str]
-    """The kind of header. One of:
+    """Header kinds supported for Meta submission.
+
+    Saving a draft can apply text rules to an unknown kind; submission rejects
+    unsupported kinds. On creation, media headers require an s.dm sample in
+    example_url or the media variable's sample. On update it is optional.
 
     text — up to 60 characters, at most one variable. image — png, jpg or jpeg.
-    Needs ExampleUrl. video — mp4. Needs ExampleUrl. gif — mp4, max 3.5MB. WhatsApp
-    renders larger files as an ordinary video. Needs ExampleUrl. document — pdf or
-    docx; only the first page is shown as a thumbnail, so pdf is the practical
-    choice. Needs ExampleUrl. location — a map pin, supplied through Location.
+    video — mp4. gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary
+    video. document — pdf or docx; only the first page is shown as a thumbnail, so
+    pdf is the practical choice. location — a map pin, supplied through Location.
 
     Kept lowercase because MetaToTemplateConverter writes Meta's format through
     ToLowerInvariant() into this field on import, and the two are compared directly.

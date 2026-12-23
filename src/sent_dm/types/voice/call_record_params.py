@@ -11,12 +11,12 @@ __all__ = ["CallRecordParams"]
 
 class CallRecordParams(TypedDict, total=False):
     action: str
-    """start to begin recording, stop to end it"""
+    """start or stop, trimmed and matched ignoring case."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

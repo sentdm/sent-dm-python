@@ -38,20 +38,22 @@ class ProfileCreateParams(TypedDict, total=False):
 
     billing_contact: Optional[BillingContactInfoParam]
     """
-    Billing contact information for a profile. Required when billing_model is
-    "profile" or "profile_and_organization".
+    Legacy contact validated on explicit profile billing selections at creation and
+    on switches to profile billing. Supplying a contact does not update invoice
+    delivery.
     """
 
     billing_model: Optional[str]
     """
     Billing model: profile, organization, or profile_and_organization (default:
-    profile).
+    profile). Explicitly selecting either profile billing model requires
+    billing_contact. Omitting the model does not.
 
     - "organization": the organization's billing details are used; no profile-level
       billing info needed.
-    - "profile": the profile is billed independently; billing_contact is required.
+    - "profile": the profile is billed independently.
     - "profile_and_organization": the profile is billed first with the organization
-      as fallback; billing_contact is required.
+      as fallback.
     """
 
     brand: Optional[BrandsBrandDataParam]
@@ -77,16 +79,15 @@ class ProfileCreateParams(TypedDict, total=False):
     """Profile name (required)"""
 
     payment_details: Optional[PaymentDetailsParam]
-    """
-    Payment card details for this profile (optional). Accepted when billing_model is
-    "profile" or "profile_and_organization". Not persisted on our servers —
-    forwarded to the payment processor.
+    """Deprecated.
+
+    Omit this field. No card is registered or forwarded to a payment processor.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     short_name: Optional[str]
@@ -98,11 +99,10 @@ class ProfileCreateParams(TypedDict, total=False):
 
     whatsapp_business_account: Optional[WhatsappBusinessAccount]
     """
-    Direct WhatsApp Business Account credentials for a profile. Use this when the
-    profile should have its own WhatsApp Business Account instead of inheriting from
-    the organization. Credentials must be obtained from Meta Business Manager by
-    creating a System User with whatsapp_business_messaging and
-    whatsapp_business_management scopes.
+    Direct WhatsApp Business Account credentials for a profile. An omitted account
+    leaves WhatsApp unconfigured; it is never inherited. Credentials must be
+    obtained from Meta Business Manager by creating a System User with
+    whatsapp_business_messaging and whatsapp_business_management scopes.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
@@ -113,7 +113,7 @@ class ProfileCreateParams(TypedDict, total=False):
 class WhatsappBusinessAccount(TypedDict, total=False):
     """
     Direct WhatsApp Business Account credentials for a profile.
-    Use this when the profile should have its own WhatsApp Business Account instead of inheriting from the organization.
+    An omitted account leaves WhatsApp unconfigured; it is never inherited.
     Credentials must be obtained from Meta Business Manager by creating a System User with
     whatsapp_business_messaging and whatsapp_business_management scopes.
     """

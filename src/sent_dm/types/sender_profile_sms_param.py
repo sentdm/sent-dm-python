@@ -29,13 +29,13 @@ class SenderProfileSMSParam(TypedDict, total=False):
     """
 
     country: Required[str]
-    """ISO 3166-1 alpha-2 country the sender operates in, e.g. US."""
+    """Two-letter country code after trimming."""
 
     area_codes: Optional[SequenceNotStr[str]]
     """The area codes to put this sender in, in your own order of preference, e.g.
 
-    ["415", "628"] for the US or ["20"] for London. Omit it and a number is claimed
-    anywhere in the country.
+    ["415", "628"] for the US or ["20"] for London. An empty list is treated as
+    absent. Blank entries are dropped.
 
     Ordered, and the order is the request. The claim tries each code in turn and
     stops at the first that yields a number. Nothing sorts the list and a code
@@ -61,9 +61,10 @@ class SenderProfileSMSParam(TypedDict, total=False):
     """
 
     number_type: Optional[str]
-    """Sender type: LOCAL, MOBILE, TEN_DLC, TOLL_FREE, SHORT_CODE or ALPHANUMERIC.
-
-    10DLC is accepted as a synonym of TEN_DLC. Availability varies by country.
+    """
+    Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to
+    country availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile
+    creation.
     """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]
@@ -77,7 +78,8 @@ class SenderProfileSMSParam(TypedDict, total=False):
     validated against country the same way area_codes is and may appear once, and at
     most one entry may leave area_code out. US TEN_DLC numbers are assigned when the
     campaign is approved, not at request time. Not available when the profile
-    inherits the organization's campaign.
+    inherits the organization's campaign. The sum of all quantities must not
+    exceed 49.
     """
 
     sender_value: Optional[str]
