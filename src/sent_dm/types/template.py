@@ -1,20 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Union, Optional
+from typing import List, Optional
 from datetime import datetime
-from typing_extensions import TypeAlias
 
 from .._models import BaseModel
 from .template_definition import TemplateDefinition
 
-__all__ = [
-    "Template",
-    "Pending",
-    "PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse",
-]
+__all__ = ["Template", "Pending"]
 
 
-class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(BaseModel):
+class Pending(BaseModel):
     """An edit of a template that is not what the template sends yet."""
 
     reason: Optional[str] = None
@@ -25,11 +20,6 @@ class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendi
 
     version: Optional[int] = None
     """The edit's version number"""
-
-
-Pending: TypeAlias = Union[
-    PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, Optional[object], None
-]
 
 
 class Template(BaseModel):
@@ -117,10 +107,7 @@ class Template(BaseModel):
     """Template display name"""
 
     pending: Optional[Pending] = None
-    """
-    List and detail reads can return a newer version awaiting review (PENDING) or
-    rejected (REJECTED). Null otherwise, including on creation and update.
-    """
+    """An edit of a template that is not what the template sends yet."""
 
     slug: Optional[str] = None
     """

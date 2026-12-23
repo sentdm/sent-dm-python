@@ -110,8 +110,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -263,8 +262,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -328,8 +326,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -499,8 +496,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> APIResponseOfProfilesList:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -543,8 +539,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> None:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -604,8 +599,7 @@ class ProfilesResource(SyncAPIResource):
     ) -> APIResponseOfProfileCompletionResult:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -754,8 +748,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -907,8 +900,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -972,8 +964,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -1143,8 +1134,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> APIResponseOfProfilesList:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -1187,8 +1177,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> None:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
@@ -1248,8 +1237,7 @@ class AsyncProfilesResource(AsyncAPIResource):
     ) -> APIResponseOfProfileCompletionResult:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
-        removed in a future release. It still behaves exactly as before, so nothing
-        needs to change today — but new integrations should use `/v3/sender-profiles`,
+        removed in a future release. New integrations should use `/v3/sender-profiles`,
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 

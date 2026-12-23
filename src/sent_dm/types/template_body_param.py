@@ -3,45 +3,13 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 from .template_body_content_param import TemplateBodyContentParam
 from .template_mms_body_content_param import TemplateMmsBodyContentParam
 
-__all__ = ["TemplateBodyParam", "MultiChannel", "Rcs", "SMS", "Whatsapp"]
-
-
-class MultiChannel(TemplateBodyContentParam, total=False):
-    """The shared body, used for every channel.
-
-    One half of the choice described above.
-    """
-
-    template: Required[str]  # type: ignore
-
-
-class Rcs(TemplateBodyContentParam, total=False):
-    """RCS-specific copy that overrides the chosen strategy for RCS only.
-
-    The one true override:
-    optional on top of either strategy, but it cannot be the only body present. Its length cap is
-    the higher one described on Template.
-    """
-
-    template: Required[str]  # type: ignore
-
-
-class SMS(TemplateBodyContentParam, total=False):
-    """The SMS body. It does not override multiChannel, it replaces it."""
-
-    template: Required[str]  # type: ignore
-
-
-class Whatsapp(TemplateBodyContentParam, total=False):
-    """The WhatsApp body. It does not override multiChannel, it replaces it."""
-
-    template: Required[str]  # type: ignore
+__all__ = ["TemplateBodyParam"]
 
 
 class TemplateBodyParam(TypedDict, total=False):
@@ -69,21 +37,21 @@ class TemplateBodyParam(TypedDict, total=False):
     on MMS rather than adding to it.
     """
 
-    multi_channel: Annotated[Optional[MultiChannel], PropertyInfo(alias="multiChannel")]
+    multi_channel: Annotated[Optional[TemplateBodyContentParam], PropertyInfo(alias="multiChannel")]
     """The shared body, used for every channel.
 
     One half of the choice described above.
     """
 
-    rcs: Optional[Rcs]
+    rcs: Optional[TemplateBodyContentParam]
     """RCS-specific copy that overrides the chosen strategy for RCS only.
 
     The one true override: optional on top of either strategy, but it cannot be the
     only body present. Its length cap is the higher one described on Template.
     """
 
-    sms: Optional[SMS]
+    sms: Optional[TemplateBodyContentParam]
     """The SMS body. It does not override multiChannel, it replaces it."""
 
-    whatsapp: Optional[Whatsapp]
+    whatsapp: Optional[TemplateBodyContentParam]
     """The WhatsApp body. It does not override multiChannel, it replaces it."""

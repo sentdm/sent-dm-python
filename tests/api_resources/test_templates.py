@@ -98,7 +98,7 @@ class TestTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -118,7 +118,7 @@ class TestTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -138,7 +138,7 @@ class TestTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -374,7 +374,7 @@ class TestTemplates:
                         "subject": "subject",
                     },
                     "multi_channel": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -394,7 +394,7 @@ class TestTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -414,7 +414,7 @@ class TestTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -434,7 +434,7 @@ class TestTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -765,7 +765,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -785,7 +785,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -805,7 +805,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -1041,7 +1041,7 @@ class TestAsyncTemplates:
                         "subject": "subject",
                     },
                     "multi_channel": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -1061,7 +1061,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -1081,7 +1081,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {
@@ -1101,7 +1101,7 @@ class TestAsyncTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "x",
+                        "template": "template",
                         "type": "type",
                         "variables": [
                             {

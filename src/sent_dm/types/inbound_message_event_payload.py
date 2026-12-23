@@ -1,19 +1,14 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Union, Optional
-from typing_extensions import TypeAlias
+from typing import List, Optional
 
 from .._models import BaseModel
 from .inbound_media import InboundMedia
 
-__all__ = [
-    "InboundMessageEventPayload",
-    "FlowResponse",
-    "FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload",
-]
+__all__ = ["InboundMessageEventPayload", "FlowResponse"]
 
 
-class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(BaseModel):
+class FlowResponse(BaseModel):
     """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
 
     answers: Optional[object] = None
@@ -28,11 +23,6 @@ class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowRespon
     """
 
     template_id: Optional[str] = None
-
-
-FlowResponse: TypeAlias = Union[
-    FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, Optional[object], None
-]
 
 
 class InboundMessageEventPayload(BaseModel):
@@ -57,11 +47,7 @@ class InboundMessageEventPayload(BaseModel):
     """The currency of price: always USD. Sent with price and omitted without it."""
 
     flow_response: Optional[FlowResponse] = None
-    """WhatsApp only: what the contact submitted in a Flow.
-
-    Omitted on every other message, so their payloads keep the shape they have
-    always had.
-    """
+    """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
 
     media: Optional[List[InboundMedia]] = None
     """

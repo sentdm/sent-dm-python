@@ -1,7 +1,6 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Union, Optional
-from typing_extensions import TypeAlias
+from typing import List, Optional
 
 from pydantic import Field as FieldInfo
 
@@ -10,10 +9,10 @@ from .message_media import MessageMedia
 from .message_button import MessageButton
 from .message_header_media import MessageHeaderMedia
 
-__all__ = ["MessageBody", "FlowResponse", "FlowResponseSentDmServicesCommonEntitiesMessageFlowResponse"]
+__all__ = ["MessageBody", "FlowResponse"]
 
 
-class FlowResponseSentDmServicesCommonEntitiesMessageFlowResponse(BaseModel):
+class FlowResponse(BaseModel):
     """The answers to a WhatsApp Flow, with the message the contact answered.
 
     The answers are kept as WhatsApp returned them,
@@ -33,9 +32,6 @@ class FlowResponseSentDmServicesCommonEntitiesMessageFlowResponse(BaseModel):
 
     template_id: Optional[str] = FieldInfo(alias="templateId", default=None)
     """The template that message was sent from."""
-
-
-FlowResponse: TypeAlias = Union[FlowResponseSentDmServicesCommonEntitiesMessageFlowResponse, Optional[object], None]
 
 
 class MessageBody(BaseModel):
@@ -76,10 +72,10 @@ class MessageBody(BaseModel):
     content: Optional[str] = None
 
     flow_response: Optional[FlowResponse] = FieldInfo(alias="flowResponse", default=None)
-    """
-    WhatsApp only: what a contact submitted in a Flow, on the inbound message that
-    carried it; null on every other message. Written once, when the inbound message
-    is stored, so the outbound rebuilds never meet it.
+    """The answers to a WhatsApp Flow, with the message the contact answered.
+
+    The answers are kept as WhatsApp returned them, keyed by the Flow's own field
+    names, which only the customer who built the Flow knows the meaning of.
     """
 
     footer: Optional[str] = None

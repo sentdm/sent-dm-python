@@ -1,22 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-from typing_extensions import TypeAlias
+from typing import Optional
 
 from pydantic import Field as FieldInfo
 
 from .._models import BaseModel
 
-__all__ = [
-    "MessageButton",
-    "Event",
-    "EventSentDmServicesCommonEntitiesMessageButtonEvent",
-    "Location",
-    "LocationSentDmServicesCommonEntitiesMessageButtonLocation",
-]
+__all__ = ["MessageButton", "Event", "Location"]
 
 
-class EventSentDmServicesCommonEntitiesMessageButtonEvent(BaseModel):
+class Event(BaseModel):
     """
     The event a calendar button adds: title, start and end as ISO 8601 date-times, and a description.
     """
@@ -30,10 +23,7 @@ class EventSentDmServicesCommonEntitiesMessageButtonEvent(BaseModel):
     title: Optional[str] = None
 
 
-Event: TypeAlias = Union[EventSentDmServicesCommonEntitiesMessageButtonEvent, Optional[object], None]
-
-
-class LocationSentDmServicesCommonEntitiesMessageButtonLocation(BaseModel):
+class Location(BaseModel):
     """
     The place a view_location button shows: its coordinates, and the label on the pin.
     """
@@ -45,20 +35,17 @@ class LocationSentDmServicesCommonEntitiesMessageButtonLocation(BaseModel):
     longitude: Optional[str] = None
 
 
-Location: TypeAlias = Union[LocationSentDmServicesCommonEntitiesMessageButtonLocation, Optional[object], None]
-
-
 class MessageButton(BaseModel):
     event: Optional[Event] = None
     """
-    A calendar button's event, which RCS adds to the phone's calendar; null on every
-    other button.
+    The event a calendar button adds: title, start and end as ISO 8601 date-times,
+    and a description.
     """
 
     location: Optional[Location] = None
     """
-    A view_location button's place, which RCS opens in the phone's maps app; null on
-    every other button.
+    The place a view_location button shows: its coordinates, and the label on the
+    pin.
     """
 
     postback_data: Optional[str] = FieldInfo(alias="postbackData", default=None)
