@@ -18,7 +18,7 @@ class CallListParams(TypedDict, total=False):
     agent_9f2ab000-0000-4000-8000-000000000001
     """
 
-    direction: str
+    direction: Optional[str]
     """
     Optional direction filter: outbound for calls placed from your app, inbound for
     calls to one of your numbers
@@ -27,7 +27,7 @@ class CallListParams(TypedDict, total=False):
     from_: Annotated[Union[str, datetime, None], PropertyInfo(alias="from", format="iso8601")]
     """Only calls started at or after this time (ISO 8601)"""
 
-    mode: str
+    mode: Optional[str]
     """
     Optional mode filter: inapp for calls routed by your number's callback URL,
     agent for calls one of your voice agents answered
@@ -45,7 +45,7 @@ class CallListParams(TypedDict, total=False):
     page_size: int
     """Number of items per page"""
 
-    status: str
+    status: Optional[str]
     """
     Optional status filter: initiated, ringing, answered, completed, failed,
     no_answer or rejected
