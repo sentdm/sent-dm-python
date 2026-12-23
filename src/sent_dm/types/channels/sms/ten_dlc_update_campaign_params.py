@@ -2,29 +2,91 @@
 
 from __future__ import annotations
 
-from typing_extensions import Required, Annotated, TypedDict
+from typing import Iterable
+from typing_extensions import Annotated, TypedDict
 
 from ...._utils import PropertyInfo
+from .ten_dlc_campaign_use_case_param import TenDlcCampaignUseCaseParam
 
-__all__ = ["TenDlcUpdateCampaignParams", "Body"]
+__all__ = ["TenDlcUpdateCampaignParams"]
 
 
 class TenDlcUpdateCampaignParams(TypedDict, total=False):
-    body: Required[Body]
-    """The fields to change, at the top level.
+    description: str
+    """What this programme sends.
 
-    Partial: a field left out keeps its value.
+    TCR description: what recipients will get and why, in a sentence. The only one
+    of these TCR takes verbatim as a description of the programme, which is why it
+    is asked for rather than derived from the customer's name.
+    """
+
+    help_keywords: str
+    """Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO."""
+
+    help_message: str
+    """Help reply. TCR helpMessage. Its presence is what sets subscriberHelp."""
+
+    message_flow: str
+    """Consent narrative.
+
+    TCR messageFlow: how recipients opt in, in prose. Under 40 characters is
+    refused, and carriers reject vague descriptions — say where opt-in happens, that
+    the box is unchecked by default, and that consent is not a condition of
+    purchase.
+    """
+
+    opt_in_keywords: str
+    """Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES."""
+
+    opt_in_message: str
+    """Opt-in confirmation.
+
+    TCR optinMessage. Should state message frequency and that rates may apply. Its
+    presence is what sets subscriberOptin.
+    """
+
+    opt_out_keywords: str
+    """Opt-out keywords.
+
+    TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are
+    honoured regardless of what is declared.
+    """
+
+    opt_out_message: str
+    """Opt-out confirmation.
+
+    TCR optoutMessage. Its presence is what sets subscriberOptout.
+    """
+
+    privacy_policy_link: str
+    """Privacy policy URL. TCR privacyPolicyLink."""
+
+    sandbox: bool
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
+    """
+
+    terms_and_conditions_link: str
+    """Terms and conditions URL. TCR termsAndConditionsLink."""
+
+    use_cases: Iterable[TenDlcCampaignUseCaseParam]
+    """Use cases.
+
+    What the campaign sends, and an example of each. One to five entries; how they
+    register is decided by volume, never declared.
+    """
+
+    volume: str
+    """Expected monthly volume.
+
+    Required when submitting a campaign. Omit on a partial update to keep the stored
+    value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign
+    registers and which fee tier applies: below the low-volume threshold it
+    registers as LOW_VOLUME with sub-use-cases, above it as a single use case or
+    MIXED.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-
-class Body(total=False):
-    """The fields to change, at the top level.
-
-    Partial: a field left out keeps its value.
-    """
-
-    pass

@@ -267,7 +267,9 @@ class SMSResource(SyncAPIResource):
               US `TEN_DLC`; other markets use keys from their own requirements for answers.
               Upload files separately.
 
-          country: ISO 3166-1 alpha-2 country.
+          country: ISO 3166-1 alpha-2 country the sender operates in. Required on
+              `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the
+              market is the path, and the path's country is used over this one.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
@@ -559,7 +561,9 @@ class AsyncSMSResource(AsyncAPIResource):
               US `TEN_DLC`; other markets use keys from their own requirements for answers.
               Upload files separately.
 
-          country: ISO 3166-1 alpha-2 country.
+          country: ISO 3166-1 alpha-2 country the sender operates in. Required on
+              `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the
+              market is the path, and the path's country is used over this one.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one

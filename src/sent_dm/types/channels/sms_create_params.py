@@ -78,7 +78,12 @@ class SMSCreateParams(TypedDict, total=False):
     """
 
     country: str
-    """ISO 3166-1 alpha-2 country."""
+    """ISO 3166-1 alpha-2 country the sender operates in.
+
+    Required on `POST /v3/channels/sms`. On
+    `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the
+    path's country is used over this one.
+    """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]
     """

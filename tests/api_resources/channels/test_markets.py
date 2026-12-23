@@ -103,7 +103,6 @@ class TestMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         )
         assert_matches_type(APIResponseOfChannelMarket, market, path=["response"])
 
@@ -114,49 +113,47 @@ class TestMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={
-                "compliance": {
-                    "brand": {
-                        "business_name": "xxx",
-                        "city": "city",
-                        "contact_email": "dev@stainless.com",
-                        "contact_name": "contact_name",
-                        "contact_phone": "contact_phone",
-                        "country": "country",
-                        "ein_issuing_country": "ein_issuing_country",
-                        "entity_type": "PRIVATE_PROFIT",
-                        "inherit": True,
-                        "legal_name": "legal_name",
-                        "postal_code": "postal_code",
-                        "state": "state",
-                        "street": "street",
-                        "tax_id": "xx",
-                        "tax_id_type": "tax_id_type",
-                        "website": "website",
-                    },
-                    "campaign": {
-                        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-                        "help_keywords": "help_keywords",
-                        "help_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "inherit": True,
-                        "message_flow": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-                        "opt_in_keywords": "opt_in_keywords",
-                        "opt_in_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "opt_out_keywords": "opt_out_keywords",
-                        "opt_out_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "privacy_policy_link": "privacy_policy_link",
-                        "terms_and_conditions_link": "terms_and_conditions_link",
-                        "use_cases": [
-                            {
-                                "sample_messages": [{}],
-                                "use_case": "MARKETING",
-                            }
-                        ],
-                        "volume": "volume",
-                    },
+            compliance={
+                "brand": {
+                    "business_name": "xxx",
+                    "city": "city",
+                    "contact_email": "dev@stainless.com",
+                    "contact_name": "contact_name",
+                    "contact_phone": "contact_phone",
+                    "country": "country",
+                    "ein_issuing_country": "ein_issuing_country",
+                    "entity_type": "PRIVATE_PROFIT",
+                    "inherit": True,
+                    "legal_name": "legal_name",
+                    "postal_code": "postal_code",
+                    "state": "state",
+                    "street": "street",
+                    "tax_id": "xx",
+                    "tax_id_type": "tax_id_type",
+                    "website": "website",
                 },
-                "sandbox": False,
+                "campaign": {
+                    "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                    "help_keywords": "help_keywords",
+                    "help_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "inherit": True,
+                    "message_flow": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                    "opt_in_keywords": "opt_in_keywords",
+                    "opt_in_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "opt_out_keywords": "opt_out_keywords",
+                    "opt_out_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "privacy_policy_link": "privacy_policy_link",
+                    "terms_and_conditions_link": "terms_and_conditions_link",
+                    "use_cases": [
+                        {
+                            "sample_messages": [{}],
+                            "use_case": "MARKETING",
+                        }
+                    ],
+                    "volume": "volume",
+                },
             },
+            sandbox=False,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -169,7 +166,6 @@ class TestMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         )
 
         assert response.is_closed is True
@@ -184,7 +180,6 @@ class TestMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -202,7 +197,6 @@ class TestMarkets:
                 type="TEN_DLC",
                 channel="",
                 country="US",
-                body={},
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
@@ -210,7 +204,6 @@ class TestMarkets:
                 type="TEN_DLC",
                 channel="sms",
                 country="",
-                body={},
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `type` but received ''"):
@@ -218,7 +211,6 @@ class TestMarkets:
                 type="",
                 channel="sms",
                 country="US",
-                body={},
             )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
@@ -630,7 +622,6 @@ class TestAsyncMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         )
         assert_matches_type(APIResponseOfChannelMarket, market, path=["response"])
 
@@ -641,49 +632,47 @@ class TestAsyncMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={
-                "compliance": {
-                    "brand": {
-                        "business_name": "xxx",
-                        "city": "city",
-                        "contact_email": "dev@stainless.com",
-                        "contact_name": "contact_name",
-                        "contact_phone": "contact_phone",
-                        "country": "country",
-                        "ein_issuing_country": "ein_issuing_country",
-                        "entity_type": "PRIVATE_PROFIT",
-                        "inherit": True,
-                        "legal_name": "legal_name",
-                        "postal_code": "postal_code",
-                        "state": "state",
-                        "street": "street",
-                        "tax_id": "xx",
-                        "tax_id_type": "tax_id_type",
-                        "website": "website",
-                    },
-                    "campaign": {
-                        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-                        "help_keywords": "help_keywords",
-                        "help_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "inherit": True,
-                        "message_flow": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-                        "opt_in_keywords": "opt_in_keywords",
-                        "opt_in_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "opt_out_keywords": "opt_out_keywords",
-                        "opt_out_message": "xxxxxxxxxxxxxxxxxxxx",
-                        "privacy_policy_link": "privacy_policy_link",
-                        "terms_and_conditions_link": "terms_and_conditions_link",
-                        "use_cases": [
-                            {
-                                "sample_messages": [{}],
-                                "use_case": "MARKETING",
-                            }
-                        ],
-                        "volume": "volume",
-                    },
+            compliance={
+                "brand": {
+                    "business_name": "xxx",
+                    "city": "city",
+                    "contact_email": "dev@stainless.com",
+                    "contact_name": "contact_name",
+                    "contact_phone": "contact_phone",
+                    "country": "country",
+                    "ein_issuing_country": "ein_issuing_country",
+                    "entity_type": "PRIVATE_PROFIT",
+                    "inherit": True,
+                    "legal_name": "legal_name",
+                    "postal_code": "postal_code",
+                    "state": "state",
+                    "street": "street",
+                    "tax_id": "xx",
+                    "tax_id_type": "tax_id_type",
+                    "website": "website",
                 },
-                "sandbox": False,
+                "campaign": {
+                    "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                    "help_keywords": "help_keywords",
+                    "help_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "inherit": True,
+                    "message_flow": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                    "opt_in_keywords": "opt_in_keywords",
+                    "opt_in_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "opt_out_keywords": "opt_out_keywords",
+                    "opt_out_message": "xxxxxxxxxxxxxxxxxxxx",
+                    "privacy_policy_link": "privacy_policy_link",
+                    "terms_and_conditions_link": "terms_and_conditions_link",
+                    "use_cases": [
+                        {
+                            "sample_messages": [{}],
+                            "use_case": "MARKETING",
+                        }
+                    ],
+                    "volume": "volume",
+                },
             },
+            sandbox=False,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -696,7 +685,6 @@ class TestAsyncMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         )
 
         assert response.is_closed is True
@@ -711,7 +699,6 @@ class TestAsyncMarkets:
             type="TEN_DLC",
             channel="sms",
             country="US",
-            body={},
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -729,7 +716,6 @@ class TestAsyncMarkets:
                 type="TEN_DLC",
                 channel="",
                 country="US",
-                body={},
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
@@ -737,7 +723,6 @@ class TestAsyncMarkets:
                 type="TEN_DLC",
                 channel="sms",
                 country="",
-                body={},
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `type` but received ''"):
@@ -745,7 +730,6 @@ class TestAsyncMarkets:
                 type="",
                 channel="sms",
                 country="US",
-                body={},
             )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
