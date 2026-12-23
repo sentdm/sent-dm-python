@@ -18,7 +18,7 @@ class BrandContact(BaseModel):
     """Primary contact name"""
 
     phone: Optional[str] = None
-    """Contact phone number in E.164 format"""
+    """Contact phone as submitted. No specific format is enforced."""
 
     phone_country_code: Optional[str] = None
     """Contact phone country code (e.g., "1" for US)"""

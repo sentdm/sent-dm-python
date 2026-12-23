@@ -14,9 +14,9 @@ __all__ = ["VoiceAgent"]
 
 
 class VoiceAgent(BaseModel):
-    """
-    A voice agent as stored: what was written with every default filled in, plus the signing secret the one
-    time it is shown (on create, and on rotate). The one shape every read of an agent answers with, on
+    """A voice agent with defaults filled in and its signing secret on create only.
+
+    Shared by
     /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
     """
 
@@ -45,8 +45,8 @@ class VoiceAgent(BaseModel):
     signing_secret: Optional[str] = None
     """The whsec\\__ secret the gateway signs its handshake to websocket_url with.
 
-    Present on create and after a rotate-secret; absent on every other read. Store
-    it now.
+    Present on create, null on reads and updates. Rotation returns the new secret in
+    a separate response. Store it immediately.
     """
 
     speech: Optional[VoiceAgentSpeech] = None

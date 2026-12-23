@@ -16,5 +16,6 @@ class WebhookSenderProfileConfigParam(TypedDict, total=False):
     """
 
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
+    """Keys must be recognized customer event parents. Values are subtype lists."""
 
     event_types: SequenceNotStr[str]

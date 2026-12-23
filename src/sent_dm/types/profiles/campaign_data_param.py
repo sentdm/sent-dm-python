@@ -34,37 +34,46 @@ class CampaignDataParam(TypedDict, total=False):
     """List of use cases with sample messages"""
 
     help_keywords: Annotated[Optional[str], PropertyInfo(alias="helpKeywords")]
-    """
+    """Required and nonblank for TCR applications.
+
     Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT")
     """
 
     help_message: Annotated[Optional[str], PropertyInfo(alias="helpMessage")]
-    """Message sent when user requests help"""
+    """Required and nonblank for TCR applications.
+
+    Message sent when user requests help
+    """
 
     message_flow: Annotated[Optional[str], PropertyInfo(alias="messageFlow")]
-    """Description of how messages flow in the campaign"""
+    """Required and nonblank for TCR applications.
+
+    Description of how messages flow in the campaign
+    """
 
     optin_keywords: Annotated[Optional[str], PropertyInfo(alias="optinKeywords")]
-    """Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE")"""
+    """Required and nonblank for TCR applications.
+
+    Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE")
+    """
 
     optin_message: Annotated[Optional[str], PropertyInfo(alias="optinMessage")]
-    """Message sent when user opts in"""
+    """Required and nonblank for TCR applications. Message sent when user opts in"""
 
     optout_keywords: Annotated[Optional[str], PropertyInfo(alias="optoutKeywords")]
-    """Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END")"""
+    """Required and nonblank for TCR applications.
+
+    Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END")
+    """
 
     optout_message: Annotated[Optional[str], PropertyInfo(alias="optoutMessage")]
-    """Message sent when user opts out"""
+    """Required and nonblank for TCR applications. Message sent when user opts out"""
 
     privacy_policy_link: Annotated[Optional[str], PropertyInfo(alias="privacyPolicyLink")]
-    """URL to privacy policy"""
+    """Required and nonblank for TCR applications. URL to privacy policy"""
 
     terms_and_conditions_link: Annotated[Optional[str], PropertyInfo(alias="termsAndConditionsLink")]
-    """URL to terms and conditions"""
+    """Required and nonblank for TCR applications. URL to terms and conditions"""
 
     volume: Optional[str]
-    """Expected messaging volume for this campaign.
-
-    Numeric string (e.g. "1999", "5000"). Values below 2000 bill at the low-volume
-    tier.
-    """
+    """Optional. If nonblank, supply a whole number from 1 through 2,147,483,647."""

@@ -26,7 +26,10 @@ class TemplateCreateParams(TypedDict, total=False):
     """
 
     creation_source: Optional[str]
-    """Source of template creation (default: from-api)"""
+    """
+    Reserved after trimming, ignoring case: from-org-template,
+    from-inherited-template, from-agent and from-mcp.
+    """
 
     definition: TemplateDefinitionParam
     """
@@ -45,9 +48,9 @@ class TemplateCreateParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     submit_for_review: bool

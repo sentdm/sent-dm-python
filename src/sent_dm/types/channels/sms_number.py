@@ -25,6 +25,12 @@ class SMSNumber(BaseModel):
     a campaign inherited from the organization.
     """
 
+    sender_id: Optional[str] = None
+    """
+    The sender row's UUID, usable in channels.sender_ids; null while the number is
+    still owed.
+    """
+
     sender_value: Optional[str] = None
     """The number, or null while it is still to be assigned."""
 
