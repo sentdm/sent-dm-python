@@ -14,4 +14,7 @@ class AccountSMSChannel(BaseModel):
     """Whether SMS is configured for this account"""
 
     phone_number: Optional[str] = None
-    """Sending phone number in E.164 format"""
+    """Configured SMS number, short code or alphanumeric sender ID.
+
+    Omitted when unset.
+    """

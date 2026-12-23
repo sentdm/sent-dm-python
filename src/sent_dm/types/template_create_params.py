@@ -22,11 +22,14 @@ class TemplateCreateParams(TypedDict, total=False):
     category: Optional[str]
     """
     Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-    if not provided)
+    if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
     """
 
     creation_source: Optional[str]
-    """Source of template creation (default: from-api)"""
+    """
+    Reserved after trimming, ignoring case: from-org-template,
+    from-inherited-template, from-agent and from-mcp.
+    """
 
     definition: TemplateDefinitionParam
     """
@@ -41,13 +44,14 @@ class TemplateCreateParams(TypedDict, total=False):
     """Template display name (optional).
 
     When omitted or blank, a name is generated from the template's content. It can
-    be changed afterwards with PUT /v3/templates/{id}.
+    be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after
+    trimming.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     submit_for_review: bool
