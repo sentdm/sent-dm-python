@@ -19,9 +19,9 @@ class ParticipantAddParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     to: CallParticipantTargetParam
