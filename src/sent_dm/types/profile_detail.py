@@ -25,7 +25,7 @@ class ProfileDetail(BaseModel):
     """
 
     allow_number_change_during_onboarding: Optional[bool] = None
-    """Whether number changes are allowed during onboarding"""
+    """Whether number changes are allowed during onboarding. Populated on writes only."""
 
     allow_template_sharing: Optional[bool] = None
     """Always false.
@@ -88,7 +88,7 @@ class ProfileDetail(BaseModel):
     """Parent organization ID"""
 
     sending_phone_number: Optional[str] = None
-    """Direct SMS phone number"""
+    """SMS number when available on create or update. Unset on list and detail reads."""
 
     sending_phone_number_profile_id: Optional[str] = None
     """Deprecated.
@@ -118,16 +118,19 @@ class ProfileDetail(BaseModel):
     """
 
     status: Optional[str] = None
-    """Profile setup status: incomplete, pending_review, approved, rejected"""
+    """Profile setup status: incomplete, processing, pending_review or approved."""
 
     updated_at: Optional[datetime] = None
     """When the profile was last updated"""
 
     waba_id: Optional[str] = None
-    """
-    WhatsApp Business Account ID associated with this profile. Present whether the
-    WABA is inherited from the organization or configured directly.
+    """WhatsApp Business Account ID on live creation with supplied credentials.
+
+    Unset on reads and updates.
     """
 
     whatsapp_phone_number: Optional[str] = None
-    """Direct WhatsApp phone number"""
+    """WhatsApp number when available on create or update.
+
+    Unset on list and detail reads.
+    """

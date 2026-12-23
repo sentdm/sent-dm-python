@@ -74,7 +74,7 @@ class TestCampaigns:
                     "optout_message": "You have been unsubscribed. Reply START to opt back in.",
                     "privacy_policy_link": "https://acmecorp.com/privacy",
                     "terms_and_conditions_link": "https://acmecorp.com/terms",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -216,7 +216,7 @@ class TestCampaigns:
                     "optout_message": "optoutMessage",
                     "privacy_policy_link": "https://example.com",
                     "terms_and_conditions_link": "https://example.com",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -513,7 +513,7 @@ class TestAsyncCampaigns:
                     "optout_message": "You have been unsubscribed. Reply START to opt back in.",
                     "privacy_policy_link": "https://acmecorp.com/privacy",
                     "terms_and_conditions_link": "https://acmecorp.com/terms",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -655,7 +655,7 @@ class TestAsyncCampaigns:
                     "optout_message": "optoutMessage",
                     "privacy_policy_link": "https://example.com",
                     "terms_and_conditions_link": "https://example.com",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",

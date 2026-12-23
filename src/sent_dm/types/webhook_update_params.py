@@ -16,8 +16,10 @@ class WebhookUpdateParams(TypedDict, total=False):
     display_name: str
 
     endpoint_url: str
+    """Supply an absolute HTTP or HTTPS URL."""
 
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
+    """Keys must be recognized customer event parents. Values are subtype lists."""
 
     event_types: SequenceNotStr[str]
 
@@ -31,9 +33,9 @@ class WebhookUpdateParams(TypedDict, total=False):
     retry_count: int
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     sender_profile: Optional[WebhookSenderProfileConfigParam]
