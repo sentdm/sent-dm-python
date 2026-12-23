@@ -240,6 +240,7 @@ class TestMessages:
     @parametrize
     def test_method_send_with_all_params(self, client: Sent) -> None:
         message = client.messages.send(
+            agent_id=None,
             channel=["sms", "whatsapp"],
             channels={
                 "foo": [
@@ -516,6 +517,7 @@ class TestAsyncMessages:
     @parametrize
     async def test_method_send_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.send(
+            agent_id=None,
             channel=["sms", "whatsapp"],
             channels={
                 "foo": [

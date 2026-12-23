@@ -138,7 +138,8 @@ class AgentsResource(SyncAPIResource):
               here.
 
           websocket_url: Where the gateway connects to the agent for each call: an absolute wss:// URL on
-              a public host, at most 2,048 characters. The handshake is signed with the
+              a public host, at most 2,048 characters. The host is looked up when the agent is
+              saved and must resolve to a public address. The handshake is signed with the
               agent's signing_secret. Leave it out and the agent dials in instead, connecting
               to the gateway with your API key.
 
@@ -590,7 +591,8 @@ class AsyncAgentsResource(AsyncAPIResource):
               here.
 
           websocket_url: Where the gateway connects to the agent for each call: an absolute wss:// URL on
-              a public host, at most 2,048 characters. The handshake is signed with the
+              a public host, at most 2,048 characters. The host is looked up when the agent is
+              saved and must resolve to a public address. The handshake is signed with the
               agent's signing_secret. Leave it out and the agent dials in instead, connecting
               to the gateway with your API key.
 
