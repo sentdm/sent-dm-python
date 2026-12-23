@@ -18,9 +18,13 @@ class TemplateVariableParam(TypedDict, total=False):
     """
 
     props: Required[TemplateVariablePropsParam]
+    """
+    For variable, supply variableType and a sample (optional for authentication
+    templates). For link, supply url. For media, supply mediaType.
+    """
 
     type: Required[str]
-    """One of variable, link or media. Decides which Props fields are required."""
+    """Use variable, link or media. Each type requires different props."""
 
     id: int
     """

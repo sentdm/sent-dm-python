@@ -12,23 +12,26 @@ __all__ = ["SenderProfileRcsParam"]
 
 
 class SenderProfileRcsParam(TypedDict, total=False):
-    """
-    Asks for an RCS agent of the profile's own, optionally with the full order form inline.
+    """An empty object or an object with only null values defers setup.
 
-    Two modes, distinguished by whether any field is populated:
-    "rcs": {} — intent only. Records that the profile wants its own agent; the order form is
-    submitted separately through POST /v3/channels/rcs once the fields are ready.
-    "rcs": { ...fields... } — full form. All required fields must be present; the agent is
-    created alongside the profile in one call. Omitting opt_in_screenshot_url is allowed.
+    For a full application supply every field except hosting_region, billing_category and opt_in_screenshot_url. Supply nonblank text, a complete official address, HTTP or HTTPS URLs and at least one sample message.
     """
 
-    description: Required[str]
+    description: Required[Optional[str]]
 
     agent_use_case: Optional[str]
+    """
+    Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS,
+    MARKETING, MULTI_USE.
+    """
 
     banner_url: Optional[str]
 
     billing_category: Optional[str]
+    """
+    Billing category after trimming, case-insensitive: CONVERSATIONAL,
+    SINGLE_MESSAGE, BASIC_MESSAGE.
+    """
 
     brand_color: Optional[str]
 
@@ -55,11 +58,15 @@ class SenderProfileRcsParam(TypedDict, total=False):
     help_message: Optional[str]
 
     hosting_region: Optional[str]
+    """Region after trimming, case-insensitive: us, eu."""
 
     logo_url: Optional[str]
 
     official_address: Optional[RcsAddressParam]
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     opt_in_process_description: Optional[str]
 
