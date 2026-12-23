@@ -26,6 +26,7 @@ class WebhookCreateParams(TypedDict, total=False):
     endpoint_url: str
 
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
+    """Keys must be recognized customer event parents. Values are subtype lists."""
 
     event_types: SequenceNotStr[str]
 
@@ -41,9 +42,9 @@ class WebhookCreateParams(TypedDict, total=False):
     """Accepted and ignored: a webhook is retried on a fixed schedule."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     sender_profile: Optional[WebhookSenderProfileConfigParam]

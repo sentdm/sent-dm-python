@@ -39,6 +39,10 @@ class TemplateButtonPropsParam(TypedDict, total=False):
     """
 
     url: Required[str]
+    """Static URLs have no variables.
+
+    A dynamic URL ends in its single variable placeholder.
+    """
 
     url_type: Required[Annotated[str, PropertyInfo(alias="urlType")]]
 

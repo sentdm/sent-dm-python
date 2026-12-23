@@ -25,7 +25,7 @@ class TestMarkets:
     @parametrize
     def test_method_retrieve(self, client: Sent) -> None:
         market = client.channels.markets.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -35,7 +35,7 @@ class TestMarkets:
     @parametrize
     def test_method_retrieve_with_all_params(self, client: Sent) -> None:
         market = client.channels.markets.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -46,7 +46,7 @@ class TestMarkets:
     @parametrize
     def test_raw_response_retrieve(self, client: Sent) -> None:
         response = client.channels.markets.with_raw_response.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -60,7 +60,7 @@ class TestMarkets:
     @parametrize
     def test_streaming_response_retrieve(self, client: Sent) -> None:
         with client.channels.markets.with_streaming_response.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         ) as response:
@@ -77,14 +77,14 @@ class TestMarkets:
     def test_path_params_retrieve(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `channel` but received ''"):
             client.channels.markets.with_raw_response.retrieve(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="",
                 country="US",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
             client.channels.markets.with_raw_response.retrieve(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="sms",
                 country="",
             )
@@ -100,7 +100,7 @@ class TestMarkets:
     @parametrize
     def test_method_update(self, client: Sent) -> None:
         market = client.channels.markets.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -110,7 +110,7 @@ class TestMarkets:
     @parametrize
     def test_method_update_with_all_params(self, client: Sent) -> None:
         market = client.channels.markets.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
             compliance={
@@ -163,7 +163,7 @@ class TestMarkets:
     @parametrize
     def test_raw_response_update(self, client: Sent) -> None:
         response = client.channels.markets.with_raw_response.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -177,7 +177,7 @@ class TestMarkets:
     @parametrize
     def test_streaming_response_update(self, client: Sent) -> None:
         with client.channels.markets.with_streaming_response.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         ) as response:
@@ -194,14 +194,14 @@ class TestMarkets:
     def test_path_params_update(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `channel` but received ''"):
             client.channels.markets.with_raw_response.update(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="",
                 country="US",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
             client.channels.markets.with_raw_response.update(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="sms",
                 country="",
             )
@@ -370,7 +370,7 @@ class TestMarkets:
         market = client.channels.markets.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         )
         assert_matches_type(APIResponseOfMarketNumbers, market, path=["response"])
 
@@ -380,7 +380,7 @@ class TestMarkets:
         market = client.channels.markets.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
             campaign_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -392,7 +392,7 @@ class TestMarkets:
         response = client.channels.markets.with_raw_response.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         )
 
         assert response.is_closed is True
@@ -406,7 +406,7 @@ class TestMarkets:
         with client.channels.markets.with_streaming_response.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -423,7 +423,7 @@ class TestMarkets:
             client.channels.markets.with_raw_response.list_numbers(
                 type="type",
                 channel="",
-                country="country",
+                country="se",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
@@ -437,7 +437,7 @@ class TestMarkets:
             client.channels.markets.with_raw_response.list_numbers(
                 type="",
                 channel="channel",
-                country="country",
+                country="se",
             )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
@@ -544,7 +544,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_method_retrieve(self, async_client: AsyncSent) -> None:
         market = await async_client.channels.markets.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -554,7 +554,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_method_retrieve_with_all_params(self, async_client: AsyncSent) -> None:
         market = await async_client.channels.markets.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -565,7 +565,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_raw_response_retrieve(self, async_client: AsyncSent) -> None:
         response = await async_client.channels.markets.with_raw_response.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -579,7 +579,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_streaming_response_retrieve(self, async_client: AsyncSent) -> None:
         async with async_client.channels.markets.with_streaming_response.retrieve(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         ) as response:
@@ -596,14 +596,14 @@ class TestAsyncMarkets:
     async def test_path_params_retrieve(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `channel` but received ''"):
             await async_client.channels.markets.with_raw_response.retrieve(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="",
                 country="US",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
             await async_client.channels.markets.with_raw_response.retrieve(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="sms",
                 country="",
             )
@@ -619,7 +619,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_method_update(self, async_client: AsyncSent) -> None:
         market = await async_client.channels.markets.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -629,7 +629,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_method_update_with_all_params(self, async_client: AsyncSent) -> None:
         market = await async_client.channels.markets.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
             compliance={
@@ -682,7 +682,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncSent) -> None:
         response = await async_client.channels.markets.with_raw_response.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         )
@@ -696,7 +696,7 @@ class TestAsyncMarkets:
     @parametrize
     async def test_streaming_response_update(self, async_client: AsyncSent) -> None:
         async with async_client.channels.markets.with_streaming_response.update(
-            type="ten_dlc",
+            type="TEN_DLC",
             channel="sms",
             country="US",
         ) as response:
@@ -713,14 +713,14 @@ class TestAsyncMarkets:
     async def test_path_params_update(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `channel` but received ''"):
             await async_client.channels.markets.with_raw_response.update(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="",
                 country="US",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
             await async_client.channels.markets.with_raw_response.update(
-                type="ten_dlc",
+                type="TEN_DLC",
                 channel="sms",
                 country="",
             )
@@ -889,7 +889,7 @@ class TestAsyncMarkets:
         market = await async_client.channels.markets.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         )
         assert_matches_type(APIResponseOfMarketNumbers, market, path=["response"])
 
@@ -899,7 +899,7 @@ class TestAsyncMarkets:
         market = await async_client.channels.markets.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
             campaign_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -911,7 +911,7 @@ class TestAsyncMarkets:
         response = await async_client.channels.markets.with_raw_response.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         )
 
         assert response.is_closed is True
@@ -925,7 +925,7 @@ class TestAsyncMarkets:
         async with async_client.channels.markets.with_streaming_response.list_numbers(
             type="type",
             channel="channel",
-            country="country",
+            country="se",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -942,7 +942,7 @@ class TestAsyncMarkets:
             await async_client.channels.markets.with_raw_response.list_numbers(
                 type="type",
                 channel="",
-                country="country",
+                country="se",
             )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `country` but received ''"):
@@ -956,7 +956,7 @@ class TestAsyncMarkets:
             await async_client.channels.markets.with_raw_response.list_numbers(
                 type="",
                 channel="channel",
-                country="country",
+                country="se",
             )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")

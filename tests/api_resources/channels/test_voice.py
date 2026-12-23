@@ -131,7 +131,7 @@ class TestVoice:
         voice = client.channels.voice.update(
             number="number",
             agent_id="agent_id",
-            callback_url="callback_url",
+            callback_url="https://example.com",
             default_for_app_calls=True,
             sandbox=False,
             status="ACTIVE",
@@ -430,7 +430,7 @@ class TestAsyncVoice:
         voice = await async_client.channels.voice.update(
             number="number",
             agent_id="agent_id",
-            callback_url="callback_url",
+            callback_url="https://example.com",
             default_for_app_calls=True,
             sandbox=False,
             status="ACTIVE",

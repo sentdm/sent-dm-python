@@ -17,6 +17,16 @@ class RcCreateParams(TypedDict, total=False):
     """Which kind of traffic the agent carries.
 
     One of the accepted use cases; the error names the set.
+
+    - `VERIFICATION` - One-time passcodes and identity checks. Expects no reply, and
+      is held to the strictest delivery review.
+    - `NOTIFICATIONS` - Transactional updates the recipient asked for — orders,
+      deliveries, appointments, account activity.
+    - `MARKETING` - Promotional content. Requires the clearest opt-in evidence of
+      the four, because the carriers review consent hardest here.
+    - `MULTI_USE` - More than one of the above from a single agent. Vetted against
+      the strictest use case it covers, so declare it only if you genuinely need one
+      agent to do several jobs.
     """
 
     banner_url: str
@@ -40,10 +50,10 @@ class RcCreateParams(TypedDict, total=False):
     """
 
     brand_phone_number: str
-    """The brand's own number.
+    """Brand number with surrounding whitespace trimmed.
 
-    Also becomes the agent's canonical sending number for routing, which is why it
-    is normalised to E.164 rather than stored as sent.
+    The routing phone_number also gets a leading plus when missing. Embedded spaces
+    and punctuation are preserved.
     """
 
     brief_company_description: str
@@ -89,9 +99,9 @@ class RcCreateParams(TypedDict, total=False):
     """Examples of what the agent will send, for the review."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     start_message: str

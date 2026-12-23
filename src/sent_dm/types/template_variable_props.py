@@ -11,6 +11,7 @@ __all__ = ["TemplateVariableProps"]
 
 class TemplateVariableProps(BaseModel):
     media_type: str = FieldInfo(alias="mediaType")
+    """Media format. A header media slot can supply a sample without a static URL."""
 
     sample: str
     """
