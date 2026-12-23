@@ -8,10 +8,10 @@ __all__ = ["MessageEventPayload"]
 
 
 class MessageEventPayload(BaseModel):
-    """Body of an outbound message lifecycle event.
+    """Outbound lifecycle event or message charge.
 
-    Delivered once per status change, so a single
-    message produces several of these as it moves toward a terminal status.
+    A positive inbound charge also generates
+    message.charged with status RECEIVED.
     """
 
     message_status: str
@@ -112,9 +112,10 @@ class MessageEventPayload(BaseModel):
     """
 
     segments: Optional[int] = None
-    """The SMS segments Price was charged for; 1 on every other channel.
-
-    Sent with price and omitted with it or when not known.
+    """
+    The units Price was charged for: SMS segments, the units of every content type
+    of an outbound RCS message, 1 on every other channel. Sent with price and
+    omitted with it or when not known.
     """
 
     sent_agent_id: Optional[str] = None

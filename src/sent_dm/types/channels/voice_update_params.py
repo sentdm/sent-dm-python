@@ -34,9 +34,9 @@ class VoiceUpdateParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     status: Optional[Literal["ACTIVE", "INACTIVE"]]
@@ -44,6 +44,13 @@ class VoiceUpdateParams(TypedDict, total=False):
 
     Matched ignoring case. Turning the default line off is refused while other
     active voice numbers remain.
+
+    - `ACTIVE` - Turns calls on for the number again. The callback URL and the
+      signing secret it had are kept; send `callback_url` in the same call to
+      replace the URL.
+    - `INACTIVE` - Turns calls off for the number. Refused while the number is the
+      default line for app calls and other active voice numbers remain; move the
+      default first. The callback URL and the secret stay on the number.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

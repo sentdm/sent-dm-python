@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Iterable
-
 import httpx
 
 from ...._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
@@ -19,7 +17,6 @@ from ...._response import (
 from ...._base_client import make_request_options
 from ....types.channels.sms import ten_dlc_add_campaign_params, ten_dlc_update_campaign_params
 from ....types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
-from ....types.channels.sms.ten_dlc_campaign_use_case_param import TenDlcCampaignUseCaseParam
 from ....types.channels.sms.ten_dlc_list_campaigns_response import TenDlcListCampaignsResponse
 
 __all__ = ["TenDlcResource", "AsyncTenDlcResource"]
@@ -61,20 +58,8 @@ class TenDlcResource(SyncAPIResource):
     def add_campaign(
         self,
         *,
-        description: str,
-        help_keywords: str,
-        help_message: str,
-        message_flow: str,
-        opt_in_keywords: str,
-        opt_in_message: str,
-        opt_out_keywords: str,
-        opt_out_message: str,
-        privacy_policy_link: str,
-        terms_and_conditions_link: str,
-        use_cases: Iterable[TenDlcCampaignUseCaseParam],
-        volume: str,
+        body: ten_dlc_add_campaign_params.Body,
         idempotency_key: str,
-        sandbox: bool | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -109,8 +94,9 @@ class TenDlcResource(SyncAPIResource):
         give it some. **The campaign you already have, and its numbers, are not
         touched** — including a campaign you run on from your organization.
 
-        **Each call files a new campaign**, which is charged when it is submitted. Send
-        an `Idempotency-Key` so a retried request does not file a second one.
+        **Each accepted creation adds a new campaign**, charged on submission. Reuse an
+        `Idempotency-Key` to replay a stored success. If the outcome is unclear, check
+        the market before retrying.
 
         To change a campaign, use
         `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{campaignId}`;
@@ -121,55 +107,8 @@ class TenDlcResource(SyncAPIResource):
         with `202`.
 
         Args:
-          description: What this programme sends. TCR description: what recipients will get and why, in
-              a sentence. The only one of these TCR takes verbatim as a description of the
-              programme, which is why it is asked for rather than derived from the customer's
-              name. Required when `compliance.campaign.inherit != true`.
-
-          help_keywords: Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-              `compliance.campaign.inherit != true`.
-
-          help_message: Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required
-              when `compliance.campaign.inherit != true`.
-
-          message_flow: Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
-              characters is refused, and carriers reject vague descriptions — say where opt-in
-              happens, that the box is unchecked by default, and that consent is not a
-              condition of purchase. Required when `compliance.campaign.inherit != true`.
-
-          opt_in_keywords: Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required
-              when `compliance.campaign.inherit != true`.
-
-          opt_in_message: Opt-in confirmation. TCR optinMessage. Should state message frequency and that
-              rates may apply. Its presence is what sets subscriberOptin. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_keywords: Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL,
-              UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_message: Opt-out confirmation. TCR optoutMessage. Its presence is what sets
-              subscriberOptout. Required when `compliance.campaign.inherit != true`.
-
-          privacy_policy_link: Privacy policy URL. TCR privacyPolicyLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          terms_and_conditions_link: Terms and conditions URL. TCR termsAndConditionsLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          use_cases: Use cases. What the campaign sends, and an example of each. One to five entries;
-              how they register is decided by volume, never declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          volume: Expected monthly volume. Required whenever the campaign's fields are written. A
-              whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers
-              and which fee tier applies: below the low-volume threshold it registers as
-              LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting
-              it registers the campaign at the higher-fee standard tier. Required when
-              `compliance.campaign.inherit != true`, whenever its block is written.
-
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          body: The campaign's fields, at the top level. Reuse an `Idempotency-Key` on identical
+              retries to replay a stored success.
 
           extra_headers: Send extra headers
 
@@ -190,24 +129,7 @@ class TenDlcResource(SyncAPIResource):
         }
         return self._post(
             "/v3/channels/sms/US/TEN_DLC/campaigns",
-            body=maybe_transform(
-                {
-                    "description": description,
-                    "help_keywords": help_keywords,
-                    "help_message": help_message,
-                    "message_flow": message_flow,
-                    "opt_in_keywords": opt_in_keywords,
-                    "opt_in_message": opt_in_message,
-                    "opt_out_keywords": opt_out_keywords,
-                    "opt_out_message": opt_out_message,
-                    "privacy_policy_link": privacy_policy_link,
-                    "terms_and_conditions_link": terms_and_conditions_link,
-                    "use_cases": use_cases,
-                    "volume": volume,
-                    "sandbox": sandbox,
-                },
-                ten_dlc_add_campaign_params.TenDlcAddCampaignParams,
-            ),
+            body=maybe_transform(body, ten_dlc_add_campaign_params.TenDlcAddCampaignParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -263,19 +185,7 @@ class TenDlcResource(SyncAPIResource):
         self,
         campaign_id: str,
         *,
-        description: str | Omit = omit,
-        help_keywords: str | Omit = omit,
-        help_message: str | Omit = omit,
-        message_flow: str | Omit = omit,
-        opt_in_keywords: str | Omit = omit,
-        opt_in_message: str | Omit = omit,
-        opt_out_keywords: str | Omit = omit,
-        opt_out_message: str | Omit = omit,
-        privacy_policy_link: str | Omit = omit,
-        sandbox: bool | Omit = omit,
-        terms_and_conditions_link: str | Omit = omit,
-        use_cases: Iterable[TenDlcCampaignUseCaseParam] | Omit = omit,
-        volume: str | Omit = omit,
+        body: ten_dlc_update_campaign_params.Body,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -312,55 +222,8 @@ class TenDlcResource(SyncAPIResource):
         Returns **the market**, in the shape `GET /v3/channels/sms/US/TEN_DLC` returns.
 
         Args:
-          description: What this programme sends. TCR description: what recipients will get and why, in
-              a sentence. The only one of these TCR takes verbatim as a description of the
-              programme, which is why it is asked for rather than derived from the customer's
-              name. Required when `compliance.campaign.inherit != true`.
-
-          help_keywords: Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-              `compliance.campaign.inherit != true`.
-
-          help_message: Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required
-              when `compliance.campaign.inherit != true`.
-
-          message_flow: Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
-              characters is refused, and carriers reject vague descriptions — say where opt-in
-              happens, that the box is unchecked by default, and that consent is not a
-              condition of purchase. Required when `compliance.campaign.inherit != true`.
-
-          opt_in_keywords: Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required
-              when `compliance.campaign.inherit != true`.
-
-          opt_in_message: Opt-in confirmation. TCR optinMessage. Should state message frequency and that
-              rates may apply. Its presence is what sets subscriberOptin. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_keywords: Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL,
-              UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_message: Opt-out confirmation. TCR optoutMessage. Its presence is what sets
-              subscriberOptout. Required when `compliance.campaign.inherit != true`.
-
-          privacy_policy_link: Privacy policy URL. TCR privacyPolicyLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
-
-          terms_and_conditions_link: Terms and conditions URL. TCR termsAndConditionsLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          use_cases: Use cases. What the campaign sends, and an example of each. One to five entries;
-              how they register is decided by volume, never declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          volume: Expected monthly volume. Required whenever the campaign's fields are written. A
-              whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers
-              and which fee tier applies: below the low-volume threshold it registers as
-              LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting
-              it registers the campaign at the higher-fee standard tier. Required when
-              `compliance.campaign.inherit != true`, whenever its block is written.
+          body: The fields to change, at the top level. Partial: a field left out keeps its
+              value.
 
           extra_headers: Send extra headers
 
@@ -383,24 +246,7 @@ class TenDlcResource(SyncAPIResource):
         }
         return self._patch(
             path_template("/v3/channels/sms/US/TEN_DLC/campaigns/{campaign_id}", campaign_id=campaign_id),
-            body=maybe_transform(
-                {
-                    "description": description,
-                    "help_keywords": help_keywords,
-                    "help_message": help_message,
-                    "message_flow": message_flow,
-                    "opt_in_keywords": opt_in_keywords,
-                    "opt_in_message": opt_in_message,
-                    "opt_out_keywords": opt_out_keywords,
-                    "opt_out_message": opt_out_message,
-                    "privacy_policy_link": privacy_policy_link,
-                    "sandbox": sandbox,
-                    "terms_and_conditions_link": terms_and_conditions_link,
-                    "use_cases": use_cases,
-                    "volume": volume,
-                },
-                ten_dlc_update_campaign_params.TenDlcUpdateCampaignParams,
-            ),
+            body=maybe_transform(body, ten_dlc_update_campaign_params.TenDlcUpdateCampaignParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -444,20 +290,8 @@ class AsyncTenDlcResource(AsyncAPIResource):
     async def add_campaign(
         self,
         *,
-        description: str,
-        help_keywords: str,
-        help_message: str,
-        message_flow: str,
-        opt_in_keywords: str,
-        opt_in_message: str,
-        opt_out_keywords: str,
-        opt_out_message: str,
-        privacy_policy_link: str,
-        terms_and_conditions_link: str,
-        use_cases: Iterable[TenDlcCampaignUseCaseParam],
-        volume: str,
+        body: ten_dlc_add_campaign_params.Body,
         idempotency_key: str,
-        sandbox: bool | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -492,8 +326,9 @@ class AsyncTenDlcResource(AsyncAPIResource):
         give it some. **The campaign you already have, and its numbers, are not
         touched** — including a campaign you run on from your organization.
 
-        **Each call files a new campaign**, which is charged when it is submitted. Send
-        an `Idempotency-Key` so a retried request does not file a second one.
+        **Each accepted creation adds a new campaign**, charged on submission. Reuse an
+        `Idempotency-Key` to replay a stored success. If the outcome is unclear, check
+        the market before retrying.
 
         To change a campaign, use
         `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{campaignId}`;
@@ -504,55 +339,8 @@ class AsyncTenDlcResource(AsyncAPIResource):
         with `202`.
 
         Args:
-          description: What this programme sends. TCR description: what recipients will get and why, in
-              a sentence. The only one of these TCR takes verbatim as a description of the
-              programme, which is why it is asked for rather than derived from the customer's
-              name. Required when `compliance.campaign.inherit != true`.
-
-          help_keywords: Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-              `compliance.campaign.inherit != true`.
-
-          help_message: Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required
-              when `compliance.campaign.inherit != true`.
-
-          message_flow: Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
-              characters is refused, and carriers reject vague descriptions — say where opt-in
-              happens, that the box is unchecked by default, and that consent is not a
-              condition of purchase. Required when `compliance.campaign.inherit != true`.
-
-          opt_in_keywords: Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required
-              when `compliance.campaign.inherit != true`.
-
-          opt_in_message: Opt-in confirmation. TCR optinMessage. Should state message frequency and that
-              rates may apply. Its presence is what sets subscriberOptin. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_keywords: Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL,
-              UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_message: Opt-out confirmation. TCR optoutMessage. Its presence is what sets
-              subscriberOptout. Required when `compliance.campaign.inherit != true`.
-
-          privacy_policy_link: Privacy policy URL. TCR privacyPolicyLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          terms_and_conditions_link: Terms and conditions URL. TCR termsAndConditionsLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          use_cases: Use cases. What the campaign sends, and an example of each. One to five entries;
-              how they register is decided by volume, never declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          volume: Expected monthly volume. Required whenever the campaign's fields are written. A
-              whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers
-              and which fee tier applies: below the low-volume threshold it registers as
-              LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting
-              it registers the campaign at the higher-fee standard tier. Required when
-              `compliance.campaign.inherit != true`, whenever its block is written.
-
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          body: The campaign's fields, at the top level. Reuse an `Idempotency-Key` on identical
+              retries to replay a stored success.
 
           extra_headers: Send extra headers
 
@@ -573,24 +361,7 @@ class AsyncTenDlcResource(AsyncAPIResource):
         }
         return await self._post(
             "/v3/channels/sms/US/TEN_DLC/campaigns",
-            body=await async_maybe_transform(
-                {
-                    "description": description,
-                    "help_keywords": help_keywords,
-                    "help_message": help_message,
-                    "message_flow": message_flow,
-                    "opt_in_keywords": opt_in_keywords,
-                    "opt_in_message": opt_in_message,
-                    "opt_out_keywords": opt_out_keywords,
-                    "opt_out_message": opt_out_message,
-                    "privacy_policy_link": privacy_policy_link,
-                    "terms_and_conditions_link": terms_and_conditions_link,
-                    "use_cases": use_cases,
-                    "volume": volume,
-                    "sandbox": sandbox,
-                },
-                ten_dlc_add_campaign_params.TenDlcAddCampaignParams,
-            ),
+            body=await async_maybe_transform(body, ten_dlc_add_campaign_params.TenDlcAddCampaignParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -646,19 +417,7 @@ class AsyncTenDlcResource(AsyncAPIResource):
         self,
         campaign_id: str,
         *,
-        description: str | Omit = omit,
-        help_keywords: str | Omit = omit,
-        help_message: str | Omit = omit,
-        message_flow: str | Omit = omit,
-        opt_in_keywords: str | Omit = omit,
-        opt_in_message: str | Omit = omit,
-        opt_out_keywords: str | Omit = omit,
-        opt_out_message: str | Omit = omit,
-        privacy_policy_link: str | Omit = omit,
-        sandbox: bool | Omit = omit,
-        terms_and_conditions_link: str | Omit = omit,
-        use_cases: Iterable[TenDlcCampaignUseCaseParam] | Omit = omit,
-        volume: str | Omit = omit,
+        body: ten_dlc_update_campaign_params.Body,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -695,55 +454,8 @@ class AsyncTenDlcResource(AsyncAPIResource):
         Returns **the market**, in the shape `GET /v3/channels/sms/US/TEN_DLC` returns.
 
         Args:
-          description: What this programme sends. TCR description: what recipients will get and why, in
-              a sentence. The only one of these TCR takes verbatim as a description of the
-              programme, which is why it is asked for rather than derived from the customer's
-              name. Required when `compliance.campaign.inherit != true`.
-
-          help_keywords: Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-              `compliance.campaign.inherit != true`.
-
-          help_message: Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required
-              when `compliance.campaign.inherit != true`.
-
-          message_flow: Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
-              characters is refused, and carriers reject vague descriptions — say where opt-in
-              happens, that the box is unchecked by default, and that consent is not a
-              condition of purchase. Required when `compliance.campaign.inherit != true`.
-
-          opt_in_keywords: Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required
-              when `compliance.campaign.inherit != true`.
-
-          opt_in_message: Opt-in confirmation. TCR optinMessage. Should state message frequency and that
-              rates may apply. Its presence is what sets subscriberOptin. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_keywords: Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL,
-              UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          opt_out_message: Opt-out confirmation. TCR optoutMessage. Its presence is what sets
-              subscriberOptout. Required when `compliance.campaign.inherit != true`.
-
-          privacy_policy_link: Privacy policy URL. TCR privacyPolicyLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
-
-          terms_and_conditions_link: Terms and conditions URL. TCR termsAndConditionsLink. Required when
-              `compliance.campaign.inherit != true`.
-
-          use_cases: Use cases. What the campaign sends, and an example of each. One to five entries;
-              how they register is decided by volume, never declared. Required when
-              `compliance.campaign.inherit != true`.
-
-          volume: Expected monthly volume. Required whenever the campaign's fields are written. A
-              whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers
-              and which fee tier applies: below the low-volume threshold it registers as
-              LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting
-              it registers the campaign at the higher-fee standard tier. Required when
-              `compliance.campaign.inherit != true`, whenever its block is written.
+          body: The fields to change, at the top level. Partial: a field left out keeps its
+              value.
 
           extra_headers: Send extra headers
 
@@ -766,24 +478,7 @@ class AsyncTenDlcResource(AsyncAPIResource):
         }
         return await self._patch(
             path_template("/v3/channels/sms/US/TEN_DLC/campaigns/{campaign_id}", campaign_id=campaign_id),
-            body=await async_maybe_transform(
-                {
-                    "description": description,
-                    "help_keywords": help_keywords,
-                    "help_message": help_message,
-                    "message_flow": message_flow,
-                    "opt_in_keywords": opt_in_keywords,
-                    "opt_in_message": opt_in_message,
-                    "opt_out_keywords": opt_out_keywords,
-                    "opt_out_message": opt_out_message,
-                    "privacy_policy_link": privacy_policy_link,
-                    "sandbox": sandbox,
-                    "terms_and_conditions_link": terms_and_conditions_link,
-                    "use_cases": use_cases,
-                    "volume": volume,
-                },
-                ten_dlc_update_campaign_params.TenDlcUpdateCampaignParams,
-            ),
+            body=await async_maybe_transform(body, ten_dlc_update_campaign_params.TenDlcUpdateCampaignParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
