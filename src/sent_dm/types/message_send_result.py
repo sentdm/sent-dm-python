@@ -1,6 +1,7 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import List, Optional
+from datetime import datetime
 
 from .._models import BaseModel
 from .message_recipient import MessageRecipient
@@ -24,6 +25,9 @@ class MessageSendResult(BaseModel):
     """
 
     recipients: Optional[List[MessageRecipient]] = None
+
+    scheduled_at: Optional[datetime] = None
+    """UTC release time when the message was scheduled. Omitted for immediate sends."""
 
     status: Optional[str] = None
     """QUEUED: the batch is accepted.

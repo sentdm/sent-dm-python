@@ -50,6 +50,12 @@ class MessageMedia(BaseModel):
     on an attachment nobody here has read.
     """
 
+    thumbnail_url: Optional[str] = FieldInfo(alias="thumbnailUrl", default=None)
+    """Outbound RCS only: the picture the phone shows while the file loads.
+
+    Null when none was given.
+    """
+
     url: Optional[str] = None
     """Where the file lives.
 

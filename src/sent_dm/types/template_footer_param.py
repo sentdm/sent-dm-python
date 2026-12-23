@@ -14,10 +14,10 @@ class TemplateFooterParam(TypedDict, total=False):
     """Footer section of a message template"""
 
     template: Required[str]
-    """The footer template text with optional variable placeholders"""
+    """Nonblank literal footer text. Placeholders are rejected."""
 
     type: Optional[str]
     """The type of footer (typically "text")"""
 
     variables: Optional[Iterable[TemplateVariableParam]]
-    """List of variables used in the footer template"""
+    """Omit or pass an empty list. Footers do not support variables."""

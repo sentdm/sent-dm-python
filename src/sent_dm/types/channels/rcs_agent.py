@@ -97,7 +97,7 @@ class RcsAgent(BaseModel):
 
     start_message: Optional[str] = None
 
-    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE", "INACTIVE"]] = None
+    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE"]] = None
     """
     Where the agent stands, in terms of who is holding it up — PROVISIONING,
     ACTION_NEEDED, PENDING_REVIEW or ACTIVE.

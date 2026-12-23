@@ -1,12 +1,35 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import List, Union, Optional
 from datetime import datetime
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
 from .template_definition import TemplateDefinition
 
-__all__ = ["Template"]
+__all__ = [
+    "Template",
+    "Pending",
+    "PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse",
+]
+
+
+class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(BaseModel):
+    """An edit of a template that is not what the template sends yet."""
+
+    reason: Optional[str] = None
+    """Why it was rejected"""
+
+    status: Optional[str] = None
+    """PENDING while it is in review, REJECTED once it was rejected"""
+
+    version: Optional[int] = None
+    """The edit's version number"""
+
+
+Pending: TypeAlias = Union[
+    PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, Optional[object], None
+]
 
 
 class Template(BaseModel):
@@ -69,6 +92,12 @@ class Template(BaseModel):
     media_urls or the template's mms body.
     """
 
+    content_format: Optional[str] = None
+    """
+    legacy for a template with a definition, or content for one written as content
+    (STL)
+    """
+
     created_at: Optional[datetime] = None
     """When the template was created"""
 
@@ -87,6 +116,12 @@ class Template(BaseModel):
     name: Optional[str] = None
     """Template display name"""
 
+    pending: Optional[Pending] = None
+    """
+    List and detail reads can return a newer version awaiting review (PENDING) or
+    rejected (REJECTED). Null otherwise, including on creation and update.
+    """
+
     slug: Optional[str] = None
     """
     The template's slug: a stable, URL-safe name a send can use in place of the id
@@ -95,10 +130,16 @@ class Template(BaseModel):
     """
 
     status: Optional[str] = None
-    """Template status: DRAFT, PENDING, APPROVED, REJECTED.
+    """Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or
+    REVOKED.
 
     A template created with submit_for_review: false starts as DRAFT and stays there
     until it is submitted.
+
+    Describes what the template sends, as do channels and variables: while an edit
+    of an approved template is in review, or after it was rejected, the template
+    stays APPROVED and keeps sending its approved content, and the edit is described
+    by pending.
     """
 
     updated_at: Optional[datetime] = None

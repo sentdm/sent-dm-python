@@ -8,7 +8,39 @@ from .._models import BaseModel
 from .template_body_content import TemplateBodyContent
 from .template_mms_body_content import TemplateMmsBodyContent
 
-__all__ = ["TemplateBody"]
+__all__ = ["TemplateBody", "MultiChannel", "Rcs", "SMS", "Whatsapp"]
+
+
+class MultiChannel(TemplateBodyContent):
+    """The shared body, used for every channel.
+
+    One half of the choice described above.
+    """
+
+    template: str  # type: ignore
+
+
+class Rcs(TemplateBodyContent):
+    """RCS-specific copy that overrides the chosen strategy for RCS only.
+
+    The one true override:
+    optional on top of either strategy, but it cannot be the only body present. Its length cap is
+    the higher one described on Template.
+    """
+
+    template: str  # type: ignore
+
+
+class SMS(TemplateBodyContent):
+    """The SMS body. It does not override multiChannel, it replaces it."""
+
+    template: str  # type: ignore
+
+
+class Whatsapp(TemplateBodyContent):
+    """The WhatsApp body. It does not override multiChannel, it replaces it."""
+
+    template: str  # type: ignore
 
 
 class TemplateBody(BaseModel):
@@ -36,21 +68,21 @@ class TemplateBody(BaseModel):
     on MMS rather than adding to it.
     """
 
-    multi_channel: Optional[TemplateBodyContent] = FieldInfo(alias="multiChannel", default=None)
+    multi_channel: Optional[MultiChannel] = FieldInfo(alias="multiChannel", default=None)
     """The shared body, used for every channel.
 
     One half of the choice described above.
     """
 
-    rcs: Optional[TemplateBodyContent] = None
+    rcs: Optional[Rcs] = None
     """RCS-specific copy that overrides the chosen strategy for RCS only.
 
     The one true override: optional on top of either strategy, but it cannot be the
     only body present. Its length cap is the higher one described on Template.
     """
 
-    sms: Optional[TemplateBodyContent] = None
+    sms: Optional[SMS] = None
     """The SMS body. It does not override multiChannel, it replaces it."""
 
-    whatsapp: Optional[TemplateBodyContent] = None
+    whatsapp: Optional[Whatsapp] = None
     """The WhatsApp body. It does not override multiChannel, it replaces it."""

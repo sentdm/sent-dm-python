@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
@@ -11,9 +11,14 @@ __all__ = ["TemplateVariablePropsParam"]
 
 
 class TemplateVariablePropsParam(TypedDict, total=False):
-    media_type: Required[Annotated[str, PropertyInfo(alias="mediaType")]]
+    alt: Optional[str]
 
-    sample: Required[str]
+    media_type: Annotated[str, PropertyInfo(alias="mediaType")]
+    """Media format. A header media slot can supply a sample without a static URL."""
+
+    regex: Optional[str]
+
+    sample: str
     """
     Example value substituted into the template when previewing it and when
     submitting it to Meta for review. Free text by nature, so the converter accepts
@@ -22,12 +27,8 @@ class TemplateVariablePropsParam(TypedDict, total=False):
     back out as a JSON string.
     """
 
-    url: Required[str]
-
-    variable_type: Required[Annotated[str, PropertyInfo(alias="variableType")]]
-
-    alt: Optional[str]
-
-    regex: Optional[str]
-
     short_url: Annotated[Optional[str], PropertyInfo(alias="shortUrl")]
+
+    url: str
+
+    variable_type: Annotated[str, PropertyInfo(alias="variableType")]

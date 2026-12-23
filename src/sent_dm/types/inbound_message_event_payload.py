@@ -1,11 +1,38 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import List, Union, Optional
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
 from .inbound_media import InboundMedia
 
-__all__ = ["InboundMessageEventPayload"]
+__all__ = [
+    "InboundMessageEventPayload",
+    "FlowResponse",
+    "FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload",
+]
+
+
+class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(BaseModel):
+    """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
+
+    answers: Optional[object] = None
+    """The answers as WhatsApp returns them, keyed by the Flow's own field names."""
+
+    flow_id: Optional[str] = None
+
+    in_reply_to: Optional[str] = None
+    """
+    The Sent message whose Flow was submitted; null when the reply names none this
+    account sent.
+    """
+
+    template_id: Optional[str] = None
+
+
+FlowResponse: TypeAlias = Union[
+    FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, Optional[object], None
+]
 
 
 class InboundMessageEventPayload(BaseModel):
@@ -29,10 +56,18 @@ class InboundMessageEventPayload(BaseModel):
     currency: Optional[str] = None
     """The currency of price: always USD. Sent with price and omitted without it."""
 
+    flow_response: Optional[FlowResponse] = None
+    """WhatsApp only: what the contact submitted in a Flow.
+
+    Omitted on every other message, so their payloads keep the shape they have
+    always had.
+    """
+
     media: Optional[List[InboundMedia]] = None
     """
     Attachments the contact sent, present only on channels that carry them (mms
-    today) and omitted entirely otherwise.
+    today) and omitted otherwise. Some inbound MMS routes forward text only: their
+    attachments are unavailable both here and on the stored message.
 
     Each url points at the carrier's own copy of the file — sent.dm records where
     the attachment is, not the attachment itself. The link is unauthenticated and

@@ -43,13 +43,13 @@ class TestTemplates:
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -58,7 +58,7 @@ class TestTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "url",
+                                "url": "https://example.com",
                             }
                         ],
                         "subject": "subject",
@@ -70,13 +70,13 @@ class TestTemplates:
                             {
                                 "name": "name",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "John",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "text",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "variable",
                                 "id": 0,
@@ -84,13 +84,13 @@ class TestTemplates:
                             {
                                 "name": "company",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "SentDM",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "text",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "variable",
                                 "id": 1,
@@ -98,19 +98,19 @@ class TestTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -118,19 +118,19 @@ class TestTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -138,19 +138,19 @@ class TestTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -166,33 +166,33 @@ class TestTemplates:
                     {
                         "props": {
                             "active_for": 1,
+                            "autofill_text": "autofillText",
                             "country_code": "x",
                             "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
                             "phone_number": "x",
                             "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
                             "text": "text",
-                            "url": "url",
+                            "url": "https://",
                             "url_type": "x",
                             "variables": [
                                 {
                                     "name": "x",
                                     "props": {
+                                        "alt": "alt",
                                         "media_type": "x",
+                                        "regex": "regex",
                                         "sample": "x",
+                                        "short_url": "shortUrl",
                                         "url": "x",
                                         "variable_type": "x",
-                                        "alt": "alt",
-                                        "regex": "regex",
-                                        "short_url": "shortUrl",
                                     },
                                     "type": "x",
                                     "id": 0,
                                 }
                             ],
-                            "autofill_text": "autofillText",
-                            "otp_type": "otpType",
-                            "package_name": "packageName",
-                            "signature_hash": "signatureHash",
                         },
                         "type": "x",
                         "id": 0,
@@ -200,19 +200,19 @@ class TestTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -220,8 +220,7 @@ class TestTemplates:
                     ],
                 },
                 "header": {
-                    "template": "template",
-                    "example_url": "example_url",
+                    "example_url": "https://example.com",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -229,18 +228,19 @@ class TestTemplates:
                         "name": "x",
                     },
                     "static_resource": True,
+                    "template": "template",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -353,13 +353,13 @@ class TestTemplates:
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -368,25 +368,25 @@ class TestTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "url",
+                                "url": "https://example.com",
                             }
                         ],
                         "subject": "subject",
                     },
                     "multi_channel": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -394,19 +394,19 @@ class TestTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -414,19 +414,19 @@ class TestTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -434,19 +434,19 @@ class TestTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -462,33 +462,33 @@ class TestTemplates:
                     {
                         "props": {
                             "active_for": 1,
+                            "autofill_text": "autofillText",
                             "country_code": "x",
                             "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
                             "phone_number": "x",
                             "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
                             "text": "text",
-                            "url": "url",
+                            "url": "https://",
                             "url_type": "x",
                             "variables": [
                                 {
                                     "name": "x",
                                     "props": {
+                                        "alt": "alt",
                                         "media_type": "x",
+                                        "regex": "regex",
                                         "sample": "x",
+                                        "short_url": "shortUrl",
                                         "url": "x",
                                         "variable_type": "x",
-                                        "alt": "alt",
-                                        "regex": "regex",
-                                        "short_url": "shortUrl",
                                     },
                                     "type": "x",
                                     "id": 0,
                                 }
                             ],
-                            "autofill_text": "autofillText",
-                            "otp_type": "otpType",
-                            "package_name": "packageName",
-                            "signature_hash": "signatureHash",
                         },
                         "type": "x",
                         "id": 0,
@@ -496,19 +496,19 @@ class TestTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -516,8 +516,7 @@ class TestTemplates:
                     ],
                 },
                 "header": {
-                    "template": "template",
-                    "example_url": "example_url",
+                    "example_url": "https://example.com",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -525,18 +524,19 @@ class TestTemplates:
                         "name": "x",
                     },
                     "static_resource": True,
+                    "template": "template",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -599,8 +599,8 @@ class TestTemplates:
         template = client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -710,13 +710,13 @@ class TestAsyncTemplates:
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -725,7 +725,7 @@ class TestAsyncTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "url",
+                                "url": "https://example.com",
                             }
                         ],
                         "subject": "subject",
@@ -737,13 +737,13 @@ class TestAsyncTemplates:
                             {
                                 "name": "name",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "John",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "text",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "variable",
                                 "id": 0,
@@ -751,13 +751,13 @@ class TestAsyncTemplates:
                             {
                                 "name": "company",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "SentDM",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "text",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "variable",
                                 "id": 1,
@@ -765,19 +765,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -785,19 +785,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -805,19 +805,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -833,33 +833,33 @@ class TestAsyncTemplates:
                     {
                         "props": {
                             "active_for": 1,
+                            "autofill_text": "autofillText",
                             "country_code": "x",
                             "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
                             "phone_number": "x",
                             "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
                             "text": "text",
-                            "url": "url",
+                            "url": "https://",
                             "url_type": "x",
                             "variables": [
                                 {
                                     "name": "x",
                                     "props": {
+                                        "alt": "alt",
                                         "media_type": "x",
+                                        "regex": "regex",
                                         "sample": "x",
+                                        "short_url": "shortUrl",
                                         "url": "x",
                                         "variable_type": "x",
-                                        "alt": "alt",
-                                        "regex": "regex",
-                                        "short_url": "shortUrl",
                                     },
                                     "type": "x",
                                     "id": 0,
                                 }
                             ],
-                            "autofill_text": "autofillText",
-                            "otp_type": "otpType",
-                            "package_name": "packageName",
-                            "signature_hash": "signatureHash",
                         },
                         "type": "x",
                         "id": 0,
@@ -867,19 +867,19 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -887,8 +887,7 @@ class TestAsyncTemplates:
                     ],
                 },
                 "header": {
-                    "template": "template",
-                    "example_url": "example_url",
+                    "example_url": "https://example.com",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -896,18 +895,19 @@ class TestAsyncTemplates:
                         "name": "x",
                     },
                     "static_resource": True,
+                    "template": "template",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -1020,13 +1020,13 @@ class TestAsyncTemplates:
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -1035,25 +1035,25 @@ class TestAsyncTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "url",
+                                "url": "https://example.com",
                             }
                         ],
                         "subject": "subject",
                     },
                     "multi_channel": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -1061,19 +1061,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "rcs": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -1081,19 +1081,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "sms": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -1101,19 +1101,19 @@ class TestAsyncTemplates:
                         ],
                     },
                     "whatsapp": {
-                        "template": "template",
+                        "template": "x",
                         "type": "type",
                         "variables": [
                             {
                                 "name": "x",
                                 "props": {
+                                    "alt": "alt",
                                     "media_type": "x",
+                                    "regex": "regex",
                                     "sample": "x",
+                                    "short_url": "shortUrl",
                                     "url": "x",
                                     "variable_type": "x",
-                                    "alt": "alt",
-                                    "regex": "regex",
-                                    "short_url": "shortUrl",
                                 },
                                 "type": "x",
                                 "id": 0,
@@ -1129,33 +1129,33 @@ class TestAsyncTemplates:
                     {
                         "props": {
                             "active_for": 1,
+                            "autofill_text": "autofillText",
                             "country_code": "x",
                             "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
                             "phone_number": "x",
                             "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
                             "text": "text",
-                            "url": "url",
+                            "url": "https://",
                             "url_type": "x",
                             "variables": [
                                 {
                                     "name": "x",
                                     "props": {
+                                        "alt": "alt",
                                         "media_type": "x",
+                                        "regex": "regex",
                                         "sample": "x",
+                                        "short_url": "shortUrl",
                                         "url": "x",
                                         "variable_type": "x",
-                                        "alt": "alt",
-                                        "regex": "regex",
-                                        "short_url": "shortUrl",
                                     },
                                     "type": "x",
                                     "id": 0,
                                 }
                             ],
-                            "autofill_text": "autofillText",
-                            "otp_type": "otpType",
-                            "package_name": "packageName",
-                            "signature_hash": "signatureHash",
                         },
                         "type": "x",
                         "id": 0,
@@ -1163,19 +1163,19 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -1183,8 +1183,7 @@ class TestAsyncTemplates:
                     ],
                 },
                 "header": {
-                    "template": "template",
-                    "example_url": "example_url",
+                    "example_url": "https://example.com",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -1192,18 +1191,19 @@ class TestAsyncTemplates:
                         "name": "x",
                     },
                     "static_resource": True,
+                    "template": "template",
                     "type": "type",
                     "variables": [
                         {
                             "name": "x",
                             "props": {
+                                "alt": "alt",
                                 "media_type": "x",
+                                "regex": "regex",
                                 "sample": "x",
+                                "short_url": "shortUrl",
                                 "url": "x",
                                 "variable_type": "x",
-                                "alt": "alt",
-                                "regex": "regex",
-                                "short_url": "shortUrl",
                             },
                             "type": "x",
                             "id": 0,
@@ -1266,8 +1266,8 @@ class TestAsyncTemplates:
         template = await async_client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",

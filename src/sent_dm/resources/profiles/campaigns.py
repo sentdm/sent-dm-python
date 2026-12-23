@@ -81,8 +81,8 @@ class CampaignsResource(SyncAPIResource):
         Args:
           campaign: Campaign data for create or update operation
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -149,8 +149,8 @@ class CampaignsResource(SyncAPIResource):
         Args:
           campaign: Campaign data for create or update operation
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -257,12 +257,15 @@ class CampaignsResource(SyncAPIResource):
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
-        Deletes a campaign by ID from the brand of the specified profile. The profile
-        must belong to the authenticated organization.
+        Deletes a campaign from the profile's own brand. A profile with only an
+        inherited brand can list campaigns but gets 404 here. Numbers are detached
+        before deregistration. If some remain bound, the campaign stays and the request
+        can return 400 with other numbers already detached. Check assignments before
+        retrying.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -346,8 +349,8 @@ class AsyncCampaignsResource(AsyncAPIResource):
         Args:
           campaign: Campaign data for create or update operation
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -414,8 +417,8 @@ class AsyncCampaignsResource(AsyncAPIResource):
         Args:
           campaign: Campaign data for create or update operation
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -522,12 +525,15 @@ class AsyncCampaignsResource(AsyncAPIResource):
         which models a profile's markets, compliance, brand, campaigns and billing
         explicitly.
 
-        Deletes a campaign by ID from the brand of the specified profile. The profile
-        must belong to the authenticated organization.
+        Deletes a campaign from the profile's own brand. A profile with only an
+        inherited brand can list campaigns but gets 404 here. Numbers are detached
+        before deregistration. If some remain bound, the campaign stays and the request
+        can return 400 with other numbers already detached. Check assignments before
+        retrying.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
