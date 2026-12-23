@@ -11,7 +11,7 @@ __all__ = ["UserUpdateRoleParams"]
 
 class UserUpdateRoleParams(TypedDict, total=False):
     role: str
-    """User role: admin, billing, or developer (required)"""
+    """Required: admin, billing or developer. Matched ignoring case."""
 
     sandbox: bool
     """Set to true to simulate this change.

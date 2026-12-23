@@ -163,22 +163,15 @@ class ProfilesResource(SyncAPIResource):
               on switches to profile billing. Supplying a contact does not update invoice
               delivery.
 
-          billing_model:
-              Billing model: profile, organization, or profile_and_organization (default:
-              profile). Explicitly selecting either profile billing model requires
-              billing_contact. Omitting the model does not.
-
-              - "organization": the organization's billing details are used; no profile-level
-                billing info needed.
-              - "profile": the profile is billed independently.
-              - "profile_and_organization": the profile is billed first with the organization
-                as fallback.
+          billing_model: Omission defaults to profile without requiring billing_contact. Explicit profile
+              or profile_and_organization requires billing_contact. Use organization for
+              organization billing.
 
           brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
-          icon: Profile icon URL (optional)
+          icon: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
 
           inherit_tcr_brand: Whether this profile inherits TCR brand from organization (default: false)
 
@@ -336,8 +329,17 @@ class ProfilesResource(SyncAPIResource):
         Number transfers involve separate operations. If release or association fails,
         other profile edits may already be saved and the old number may have been
         released. Check assignments before retrying. Replace an existing US SMS sender
-        with a US number. Blank SMS input is ignored. Set `short_name` to `""` to clear
-        it. Omission, null and whitespace-only input leave it unchanged.
+        with a US number. Without a US sender, a first non-US assignment adds a sender
+        in that market and `sending_phone_number` stays null. Check
+        `GET /v3/channels/sms` for market senders. A number being released cannot be the
+        final sender on the other channel. A WhatsApp-only change cannot release a
+        number used by SMS in any market, MMS or voice. Configure WhatsApp on the
+        profile before assigning a WhatsApp number. Changing the number clears its old
+        Meta phone number ID. The new number needs registration before it can send. An
+        empty `sending_phone_number` releases the current US sender when paired with
+        another supported edit. Empty input alone returns 400. Whitespace alone is
+        ignored. Set `short_name` to `""` to clear it. Omission, null and
+        whitespace-only input leave it unchanged.
 
         ## Brand Management
 
@@ -351,9 +353,11 @@ class ProfilesResource(SyncAPIResource):
 
         Only `billing_model` changes billing. Switching to `profile` or
         `profile_and_organization` requires `billing_contact`. It is validated for
-        compatibility but does not change the invoice recipient. A request with only
-        `billing_contact` returns `400`. Do not send `payment_details`: this route does
-        not register a card. Manage payment methods in the dashboard.
+        compatibility but does not change the invoice recipient. Sandbox checks billing
+        transitions only for an existing profile you administer in this organization. A
+        request with only `billing_contact` returns `400`. Do not send
+        `payment_details`: this route does not register a card. Manage payment methods
+        in the dashboard.
 
         ## Deprecated fields
 
@@ -399,7 +403,7 @@ class ProfilesResource(SyncAPIResource):
 
           description: Profile description (optional)
 
-          icon: Profile icon URL (optional)
+          icon: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
 
           inherit_tcr_brand: Whether this profile inherits TCR brand from organization (optional)
 
@@ -414,8 +418,11 @@ class ProfilesResource(SyncAPIResource):
               and replay handling still apply.
 
           sending_phone_number: Direct phone number for SMS sending (optional). Replace a US sender with another
-              US number. Blank input leaves the current number in place and does not count as
-              a change.
+              US number. With no US sender, a first non-US assignment appears in GET
+              /v3/channels/sms and leaves the profile's US sending_phone_number null. An empty
+              string alongside another supported edit releases the current US sender. Empty
+              input alone returns 400. Omission, null and whitespace leave the number
+              unchanged.
 
           sending_phone_number_profile_id: Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot
               send from another profile's SMS number. This field reads back as null. A request
@@ -428,7 +435,9 @@ class ProfilesResource(SyncAPIResource):
               name must be 3–11 ASCII letters, digits and spaces, including at least one
               letter. Whitespace alone is ignored.
 
-          whatsapp_phone_number: Direct phone number for WhatsApp sending (optional)
+          whatsapp_phone_number: Direct phone number for WhatsApp sending (optional). An empty string clears it.
+              The profile changes after the inventory transfer succeeds. A replacement needs
+              its own Meta registration before it can send.
 
           extra_headers: Send extra headers
 
@@ -801,22 +810,15 @@ class AsyncProfilesResource(AsyncAPIResource):
               on switches to profile billing. Supplying a contact does not update invoice
               delivery.
 
-          billing_model:
-              Billing model: profile, organization, or profile_and_organization (default:
-              profile). Explicitly selecting either profile billing model requires
-              billing_contact. Omitting the model does not.
-
-              - "organization": the organization's billing details are used; no profile-level
-                billing info needed.
-              - "profile": the profile is billed independently.
-              - "profile_and_organization": the profile is billed first with the organization
-                as fallback.
+          billing_model: Omission defaults to profile without requiring billing_contact. Explicit profile
+              or profile_and_organization requires billing_contact. Use organization for
+              organization billing.
 
           brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
-          icon: Profile icon URL (optional)
+          icon: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
 
           inherit_tcr_brand: Whether this profile inherits TCR brand from organization (default: false)
 
@@ -974,8 +976,17 @@ class AsyncProfilesResource(AsyncAPIResource):
         Number transfers involve separate operations. If release or association fails,
         other profile edits may already be saved and the old number may have been
         released. Check assignments before retrying. Replace an existing US SMS sender
-        with a US number. Blank SMS input is ignored. Set `short_name` to `""` to clear
-        it. Omission, null and whitespace-only input leave it unchanged.
+        with a US number. Without a US sender, a first non-US assignment adds a sender
+        in that market and `sending_phone_number` stays null. Check
+        `GET /v3/channels/sms` for market senders. A number being released cannot be the
+        final sender on the other channel. A WhatsApp-only change cannot release a
+        number used by SMS in any market, MMS or voice. Configure WhatsApp on the
+        profile before assigning a WhatsApp number. Changing the number clears its old
+        Meta phone number ID. The new number needs registration before it can send. An
+        empty `sending_phone_number` releases the current US sender when paired with
+        another supported edit. Empty input alone returns 400. Whitespace alone is
+        ignored. Set `short_name` to `""` to clear it. Omission, null and
+        whitespace-only input leave it unchanged.
 
         ## Brand Management
 
@@ -989,9 +1000,11 @@ class AsyncProfilesResource(AsyncAPIResource):
 
         Only `billing_model` changes billing. Switching to `profile` or
         `profile_and_organization` requires `billing_contact`. It is validated for
-        compatibility but does not change the invoice recipient. A request with only
-        `billing_contact` returns `400`. Do not send `payment_details`: this route does
-        not register a card. Manage payment methods in the dashboard.
+        compatibility but does not change the invoice recipient. Sandbox checks billing
+        transitions only for an existing profile you administer in this organization. A
+        request with only `billing_contact` returns `400`. Do not send
+        `payment_details`: this route does not register a card. Manage payment methods
+        in the dashboard.
 
         ## Deprecated fields
 
@@ -1037,7 +1050,7 @@ class AsyncProfilesResource(AsyncAPIResource):
 
           description: Profile description (optional)
 
-          icon: Profile icon URL (optional)
+          icon: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
 
           inherit_tcr_brand: Whether this profile inherits TCR brand from organization (optional)
 
@@ -1052,8 +1065,11 @@ class AsyncProfilesResource(AsyncAPIResource):
               and replay handling still apply.
 
           sending_phone_number: Direct phone number for SMS sending (optional). Replace a US sender with another
-              US number. Blank input leaves the current number in place and does not count as
-              a change.
+              US number. With no US sender, a first non-US assignment appears in GET
+              /v3/channels/sms and leaves the profile's US sending_phone_number null. An empty
+              string alongside another supported edit releases the current US sender. Empty
+              input alone returns 400. Omission, null and whitespace leave the number
+              unchanged.
 
           sending_phone_number_profile_id: Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot
               send from another profile's SMS number. This field reads back as null. A request
@@ -1066,7 +1082,9 @@ class AsyncProfilesResource(AsyncAPIResource):
               name must be 3–11 ASCII letters, digits and spaces, including at least one
               letter. Whitespace alone is ignored.
 
-          whatsapp_phone_number: Direct phone number for WhatsApp sending (optional)
+          whatsapp_phone_number: Direct phone number for WhatsApp sending (optional). An empty string clears it.
+              The profile changes after the inventory transfer succeeds. A replacement needs
+              its own Meta registration before it can send.
 
           extra_headers: Send extra headers
 

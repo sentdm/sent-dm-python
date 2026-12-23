@@ -58,7 +58,7 @@ class TestTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "https://example.com",
+                                "url": "url",
                             }
                         ],
                         "subject": "subject",
@@ -171,7 +171,7 @@ class TestTemplates:
                             "phone_number": "x",
                             "quick_reply_type": "x",
                             "text": "text",
-                            "url": "https://",
+                            "url": "url",
                             "url_type": "x",
                             "variables": [
                                 {
@@ -221,7 +221,7 @@ class TestTemplates:
                 },
                 "header": {
                     "template": "template",
-                    "example_url": "https://example.com",
+                    "example_url": "example_url",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -368,7 +368,7 @@ class TestTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "https://example.com",
+                                "url": "url",
                             }
                         ],
                         "subject": "subject",
@@ -467,7 +467,7 @@ class TestTemplates:
                             "phone_number": "x",
                             "quick_reply_type": "x",
                             "text": "text",
-                            "url": "https://",
+                            "url": "url",
                             "url_type": "x",
                             "variables": [
                                 {
@@ -517,7 +517,7 @@ class TestTemplates:
                 },
                 "header": {
                     "template": "template",
-                    "example_url": "https://example.com",
+                    "example_url": "example_url",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -725,7 +725,7 @@ class TestAsyncTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "https://example.com",
+                                "url": "url",
                             }
                         ],
                         "subject": "subject",
@@ -838,7 +838,7 @@ class TestAsyncTemplates:
                             "phone_number": "x",
                             "quick_reply_type": "x",
                             "text": "text",
-                            "url": "https://",
+                            "url": "url",
                             "url_type": "x",
                             "variables": [
                                 {
@@ -888,7 +888,7 @@ class TestAsyncTemplates:
                 },
                 "header": {
                     "template": "template",
-                    "example_url": "https://example.com",
+                    "example_url": "example_url",
                     "location": {
                         "address": "x",
                         "latitude": "x",
@@ -1035,7 +1035,7 @@ class TestAsyncTemplates:
                         "media": [
                             {
                                 "media_type": "mediaType",
-                                "url": "https://example.com",
+                                "url": "url",
                             }
                         ],
                         "subject": "subject",
@@ -1134,7 +1134,7 @@ class TestAsyncTemplates:
                             "phone_number": "x",
                             "quick_reply_type": "x",
                             "text": "text",
-                            "url": "https://",
+                            "url": "url",
                             "url_type": "x",
                             "variables": [
                                 {
@@ -1184,7 +1184,7 @@ class TestAsyncTemplates:
                 },
                 "header": {
                     "template": "template",
-                    "example_url": "https://example.com",
+                    "example_url": "example_url",
                     "location": {
                         "address": "x",
                         "latitude": "x",

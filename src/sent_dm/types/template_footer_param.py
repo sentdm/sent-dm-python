@@ -20,4 +20,4 @@ class TemplateFooterParam(TypedDict, total=False):
     """The type of footer (typically "text")"""
 
     variables: Optional[Iterable[TemplateVariableParam]]
-    """Omit or pass an empty list. Footers do not support variables."""
+    """Footer text cannot contain variables. Omit this list or leave it empty."""

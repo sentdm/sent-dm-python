@@ -5,9 +5,8 @@ from __future__ import annotations
 from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
-from .market_compliance_param import MarketComplianceParam
 
-__all__ = ["MarketUpdateParams"]
+__all__ = ["MarketUpdateParams", "Body"]
 
 
 class MarketUpdateParams(TypedDict, total=False):
@@ -15,15 +14,26 @@ class MarketUpdateParams(TypedDict, total=False):
 
     country: Required[str]
 
-    compliance: MarketComplianceParam
-    """The compliance values a market registers with.
+    body: Required[Body]
+    """Base for v3 request DTOs.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
-    own requirements for answers. Upload files separately.
+    The API key is not bound here: CustomerV3AuthenticationHandler reads it from the
+    headers and endpoints read the customer from the CustomerId claim. An endpoint
+    that takes no input uses FastEndpoints' EmptyRequest, because a request DTO with
+    nothing to bind fails on its first request.
     """
-
-    sandbox: bool
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
+
+
+class Body(total=False):
+    """Base for v3 request DTOs.
+
+    The API key is not bound here: CustomerV3AuthenticationHandler reads it from
+    the headers and endpoints read the customer from the CustomerId claim. An endpoint that takes no input
+    uses FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on its first request.
+    """
+
+    pass

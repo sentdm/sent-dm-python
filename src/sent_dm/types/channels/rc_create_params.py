@@ -84,7 +84,10 @@ class RcCreateParams(TypedDict, total=False):
     """
 
     official_address: RcsAddressParam
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     opt_in_process_description: str
     """How recipients opt in, in prose. The carriers read this one."""

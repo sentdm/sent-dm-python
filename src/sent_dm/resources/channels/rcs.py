@@ -185,7 +185,8 @@ class RcsResource(SyncAPIResource):
           logo_url: Publicly reachable logo. It has to be fetchable without authentication at review
               time, so a URL behind a login passes this call and fails the review.
 
-          official_address: The registered address of the company behind the agent.
+          official_address: For a new application supply street, city, state, postal_code and country. Older
+              records may omit address fields.
 
           opt_in_process_description: How recipients opt in, in prose. The carriers read this one.
 
@@ -417,7 +418,8 @@ class AsyncRcsResource(AsyncAPIResource):
           logo_url: Publicly reachable logo. It has to be fetchable without authentication at review
               time, so a URL behind a login passes this call and fails the review.
 
-          official_address: The registered address of the company behind the agent.
+          official_address: For a new application supply street, city, state, postal_code and country. Older
+              records may omit address fields.
 
           opt_in_process_description: How recipients opt in, in prose. The carriers read this one.
 

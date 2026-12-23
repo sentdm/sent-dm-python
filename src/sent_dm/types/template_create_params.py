@@ -22,7 +22,7 @@ class TemplateCreateParams(TypedDict, total=False):
     category: Optional[str]
     """
     Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-    if not provided)
+    if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
     """
 
     creation_source: Optional[str]
@@ -44,7 +44,8 @@ class TemplateCreateParams(TypedDict, total=False):
     """Template display name (optional).
 
     When omitted or blank, a name is generated from the template's content. It can
-    be changed afterwards with PUT /v3/templates/{id}.
+    be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after
+    trimming.
     """
 
     sandbox: bool

@@ -351,8 +351,8 @@ class SenderProfilesResource(SyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
-              letters, numbers and spaces, with at least one letter.
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -491,6 +491,9 @@ class SenderProfilesResource(SyncAPIResource):
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
+
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -965,8 +968,8 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
-              letters, numbers and spaces, with at least one letter.
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -1105,6 +1108,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
+
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 

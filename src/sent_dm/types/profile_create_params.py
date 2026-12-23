@@ -44,16 +44,10 @@ class ProfileCreateParams(TypedDict, total=False):
     """
 
     billing_model: Optional[str]
-    """
-    Billing model: profile, organization, or profile_and_organization (default:
-    profile). Explicitly selecting either profile billing model requires
-    billing_contact. Omitting the model does not.
+    """Omission defaults to profile without requiring billing_contact.
 
-    - "organization": the organization's billing details are used; no profile-level
-      billing info needed.
-    - "profile": the profile is billed independently.
-    - "profile_and_organization": the profile is billed first with the organization
-      as fallback.
+    Explicit profile or profile_and_organization requires billing_contact. Use
+    organization for organization billing.
     """
 
     brand: Optional[BrandsBrandDataParam]
@@ -63,7 +57,7 @@ class ProfileCreateParams(TypedDict, total=False):
     """Profile description (optional)"""
 
     icon: Optional[str]
-    """Profile icon URL (optional)"""
+    """HTTP or HTTPS icon URL. On PATCH, an empty string clears it."""
 
     inherit_contacts: Optional[bool]
 

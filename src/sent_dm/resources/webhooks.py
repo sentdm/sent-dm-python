@@ -103,6 +103,8 @@ class WebhooksResource(SyncAPIResource):
               is_inheritable set with it is refused. Only the account the agent runs on can
               set it, and only on a version 2 webhook.
 
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
           event_filters: Keys must be recognized customer event parents. Values are subtype lists.
 
           is_inheritable: Also delivers every sender profile's events to this webhook, at the same URL and
@@ -228,6 +230,8 @@ class WebhooksResource(SyncAPIResource):
         schedule.
 
         Args:
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
           event_filters: Keys must be recognized customer event parents. Values are subtype lists.
 
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -349,8 +353,11 @@ class WebhooksResource(SyncAPIResource):
     ) -> None:
         """Deletes a webhook you own.
 
-        A sandbox request returns 204 without deleting
-        anything. Inherited webhooks return 409 CONFLICT_016. Use the owning
+        Omit the body for a live deletion. Set
+        `sandbox: true` in an application/json body or use `?sandbox=true` to simulate.
+        True in either place prevents deletion and returns 204 with `X-Sandbox: true`.
+        Malformed JSON, unsupported body types and invalid or repeated sandbox query
+        values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning
         organization's credentials.
 
         Args:
@@ -699,6 +706,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
               is_inheritable set with it is refused. Only the account the agent runs on can
               set it, and only on a version 2 webhook.
 
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
           event_filters: Keys must be recognized customer event parents. Values are subtype lists.
 
           is_inheritable: Also delivers every sender profile's events to this webhook, at the same URL and
@@ -824,6 +833,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
         schedule.
 
         Args:
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
           event_filters: Keys must be recognized customer event parents. Values are subtype lists.
 
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
@@ -945,8 +956,11 @@ class AsyncWebhooksResource(AsyncAPIResource):
     ) -> None:
         """Deletes a webhook you own.
 
-        A sandbox request returns 204 without deleting
-        anything. Inherited webhooks return 409 CONFLICT_016. Use the owning
+        Omit the body for a live deletion. Set
+        `sandbox: true` in an application/json body or use `?sandbox=true` to simulate.
+        True in either place prevents deletion and returns 204 with `X-Sandbox: true`.
+        Malformed JSON, unsupported body types and invalid or repeated sandbox query
+        values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning
         organization's credentials.
 
         Args:

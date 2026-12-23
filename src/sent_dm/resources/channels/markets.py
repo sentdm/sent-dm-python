@@ -23,7 +23,6 @@ from ...types.channels import (
     market_list_numbers_params,
     market_replace_numbers_params,
 )
-from ...types.channels.market_compliance_param import MarketComplianceParam
 from ...types.channels.sms_number_request_param import SMSNumberRequestParam
 from ...types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
 from ...types.channels.api_response_of_market_numbers import APIResponseOfMarketNumbers
@@ -156,8 +155,7 @@ class MarketsResource(SyncAPIResource):
         *,
         channel: str,
         country: str,
-        compliance: MarketComplianceParam | Omit = omit,
-        sandbox: bool | Omit = omit,
+        body: market_update_params.Body,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -246,9 +244,12 @@ class MarketsResource(SyncAPIResource):
         key to write one of your profiles' markets.
 
         Args:
-          compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets use keys from their own requirements for answers.
-              Upload files separately.
+          body:
+              Base for v3 request DTOs. The API key is not bound here:
+              CustomerV3AuthenticationHandler reads it from the headers and endpoints read the
+              customer from the CustomerId claim. An endpoint that takes no input uses
+              FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on
+              its first request.
 
           extra_headers: Send extra headers
 
@@ -275,13 +276,7 @@ class MarketsResource(SyncAPIResource):
         }
         return self._patch(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            body=maybe_transform(
-                {
-                    "compliance": compliance,
-                    "sandbox": sandbox,
-                },
-                market_update_params.MarketUpdateParams,
-            ),
+            body=maybe_transform(body, market_update_params.MarketUpdateParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -723,8 +718,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         *,
         channel: str,
         country: str,
-        compliance: MarketComplianceParam | Omit = omit,
-        sandbox: bool | Omit = omit,
+        body: market_update_params.Body,
         idempotency_key: str | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -813,9 +807,12 @@ class AsyncMarketsResource(AsyncAPIResource):
         key to write one of your profiles' markets.
 
         Args:
-          compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets use keys from their own requirements for answers.
-              Upload files separately.
+          body:
+              Base for v3 request DTOs. The API key is not bound here:
+              CustomerV3AuthenticationHandler reads it from the headers and endpoints read the
+              customer from the CustomerId claim. An endpoint that takes no input uses
+              FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on
+              its first request.
 
           extra_headers: Send extra headers
 
@@ -842,13 +839,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         }
         return await self._patch(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            body=await async_maybe_transform(
-                {
-                    "compliance": compliance,
-                    "sandbox": sandbox,
-                },
-                market_update_params.MarketUpdateParams,
-            ),
+            body=await async_maybe_transform(body, market_update_params.MarketUpdateParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),

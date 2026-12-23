@@ -13,7 +13,10 @@ __all__ = ["TemplateUpdateParams"]
 
 class TemplateUpdateParams(TypedDict, total=False):
     category: Optional[str]
-    """Template category: MARKETING, UTILITY, AUTHENTICATION"""
+    """
+    Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+    MARKETING, UTILITY or AUTHENTICATION.
+    """
 
     definition: Optional[TemplateDefinitionParam]
     """

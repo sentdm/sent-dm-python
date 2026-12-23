@@ -16,4 +16,7 @@ class TemplateMediaItem(BaseModel):
     """Optional, case-insensitive: image, video, document or contact."""
 
     url: Optional[str] = None
-    """Public HTTPS URL with a DNS hostname. IP literals are refused."""
+    """When supplied, use a public HTTPS URL with a DNS hostname.
+
+    IP literals are refused.
+    """

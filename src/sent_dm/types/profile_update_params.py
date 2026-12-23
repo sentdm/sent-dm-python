@@ -60,7 +60,7 @@ class ProfileUpdateParams(TypedDict, total=False):
     """Profile description (optional)"""
 
     icon: Optional[str]
-    """Profile icon URL (optional)"""
+    """HTTP or HTTPS icon URL. On PATCH, an empty string clears it."""
 
     inherit_contacts: Optional[bool]
 
@@ -90,8 +90,11 @@ class ProfileUpdateParams(TypedDict, total=False):
     sending_phone_number: Optional[str]
     """Direct phone number for SMS sending (optional).
 
-    Replace a US sender with another US number. Blank input leaves the current
-    number in place and does not count as a change.
+    Replace a US sender with another US number. With no US sender, a first non-US
+    assignment appears in GET /v3/channels/sms and leaves the profile's US
+    sending_phone_number null. An empty string alongside another supported edit
+    releases the current US sender. Empty input alone returns 400. Omission, null
+    and whitespace leave the number unchanged.
     """
 
     sending_phone_number_profile_id: Optional[str]
@@ -115,7 +118,11 @@ class ProfileUpdateParams(TypedDict, total=False):
     """
 
     whatsapp_phone_number: Optional[str]
-    """Direct phone number for WhatsApp sending (optional)"""
+    """Direct phone number for WhatsApp sending (optional).
+
+    An empty string clears it. The profile changes after the inventory transfer
+    succeeds. A replacement needs its own Meta registration before it can send.
+    """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 

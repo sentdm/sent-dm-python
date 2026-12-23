@@ -30,13 +30,16 @@ class AgentCreateParams(TypedDict, total=False):
     """
     Text sessions only: what the caller hears as soon as the call is answered,
     before the agent's first turn. 1 to 4,096 characters. Omit it and the agent
-    speaks first.
+    speaks first. Up to 4096 characters after trimming.
     """
 
     limits: Optional[VoiceAgentLimitsSpecParam]
 
     name: Optional[str]
-    """A name for your own reference, 1 to 100 characters."""
+    """A name for your own reference, 1 to 100 characters.
+
+    Up to 100 characters after trimming.
+    """
 
     sandbox: bool
     """Set to true to simulate this change.
@@ -48,7 +51,7 @@ class AgentCreateParams(TypedDict, total=False):
     """
     text: Sent turns the caller's speech into text and the agent's text into speech,
     so the agent exchanges text frames. audio: the agent receives and sends the
-    sound itself.
+    sound itself. Use text or audio. Trimmed and matched ignoring case.
     """
 
     speech: Optional[VoiceAgentSpeechSpecParam]
@@ -77,7 +80,7 @@ class AgentCreateParams(TypedDict, total=False):
     a public host, at most 2,048 characters. The host is looked up when the agent is
     saved and must resolve to a public address. The handshake is signed with the
     agent's signing_secret. Leave it out and the agent dials in instead, connecting
-    to the gateway with your API key.
+    to the gateway with your API key. Up to 2048 characters after trimming.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

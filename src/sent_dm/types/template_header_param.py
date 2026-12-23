@@ -73,4 +73,4 @@ class TemplateHeaderParam(TypedDict, total=False):
     """
 
     variables: Optional[Iterable[TemplateVariableParam]]
-    """List of variables used in the header template"""
+    """A text header accepts one variable. A location header can contain four."""

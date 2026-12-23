@@ -90,7 +90,7 @@ class TemplatesResource(SyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
           creation_source: Reserved after trimming, ignoring case: from-org-template,
               from-inherited-template, from-agent and from-mcp.
@@ -102,7 +102,7 @@ class TemplatesResource(SyncAPIResource):
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
@@ -230,7 +230,8 @@ class TemplatesResource(SyncAPIResource):
         display names reserve the `sent*` prefix.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
@@ -469,7 +470,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
           creation_source: Reserved after trimming, ignoring case: from-org-template,
               from-inherited-template, from-agent and from-mcp.
@@ -481,7 +482,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
@@ -609,7 +610,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
         display names reserve the `sent*` prefix.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons

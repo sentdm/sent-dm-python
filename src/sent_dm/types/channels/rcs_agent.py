@@ -70,7 +70,10 @@ class RcsAgent(BaseModel):
     help_message: Optional[str] = None
 
     official_address: Optional[RcsAddress] = None
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     opt_in_process_description: Optional[str] = None
 

@@ -82,9 +82,10 @@ class SenderProfileCreateParams(TypedDict, total=False):
     """
 
     short_name: str
-    """Short name, which is also the SMS sender id — required.
+    """SMS sender ID.
 
-    3–11 characters of letters, numbers and spaces, with at least one letter.
+    After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+    letter.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

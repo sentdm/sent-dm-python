@@ -17,4 +17,7 @@ class TemplateMediaItemParam(TypedDict, total=False):
     """Optional, case-insensitive: image, video, document or contact."""
 
     url: str
-    """Public HTTPS URL with a DNS hostname. IP literals are refused."""
+    """When supplied, use a public HTTPS URL with a DNS hostname.
+
+    IP literals are refused.
+    """

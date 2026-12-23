@@ -29,5 +29,10 @@ class SenderProfileUpdateParams(TypedDict, total=False):
     """
 
     short_name: Optional[str]
+    """SMS sender ID.
+
+    After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+    letter.
+    """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

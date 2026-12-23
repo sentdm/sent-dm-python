@@ -71,4 +71,4 @@ class TemplateHeader(BaseModel):
     """
 
     variables: Optional[List[TemplateVariable]] = None
-    """List of variables used in the header template"""
+    """A text header accepts one variable. A location header can contain four."""

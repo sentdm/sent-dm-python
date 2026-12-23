@@ -145,11 +145,12 @@ class UsersResource(SyncAPIResource):
         /v3/users/{userId}.
 
         Args:
-          email: User email address (required)
+          email: One email address, up to 254 characters after trimming. No display name,
+              internal whitespace, controls, commas or semicolons.
 
           name: User full name (required)
 
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
@@ -254,7 +255,7 @@ class UsersResource(SyncAPIResource):
         your own role or demote the last admin.
 
         Args:
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
@@ -417,11 +418,12 @@ class AsyncUsersResource(AsyncAPIResource):
         /v3/users/{userId}.
 
         Args:
-          email: User email address (required)
+          email: One email address, up to 254 characters after trimming. No display name,
+              internal whitespace, controls, commas or semicolons.
 
           name: User full name (required)
 
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
@@ -526,7 +528,7 @@ class AsyncUsersResource(AsyncAPIResource):
         your own role or demote the last admin.
 
         Args:
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.

@@ -61,10 +61,9 @@ class SenderProfileSMSParam(TypedDict, total=False):
     """
 
     number_type: Optional[str]
-    """
-    Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to
-    country availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile
-    creation.
+    """Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC.
+
+    Availability depends on the market.
     """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]

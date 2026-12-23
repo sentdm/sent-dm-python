@@ -24,6 +24,7 @@ class WebhookCreateParams(TypedDict, total=False):
     display_name: str
 
     endpoint_url: str
+    """Supply an absolute HTTP or HTTPS URL."""
 
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
     """Keys must be recognized customer event parents. Values are subtype lists."""
