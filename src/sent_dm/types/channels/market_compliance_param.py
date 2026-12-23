@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from typing_extensions import Literal, TypedDict, Required
-
 from typing import Iterable
-
-from ..._types import SequenceNotStr
+from typing_extensions import Literal, Required, TypedDict
 
 __all__ = ["MarketComplianceParam", "Brand", "Campaign", "CampaignUseCase"]
+
 
 class Brand(TypedDict, total=False):
     """Business identity.
 
     The identity the registration is filed against. Omit to have none; { "inherit": true } to register under your organization's.
     """
+
     business_name: str
     """Public-facing name.
 
@@ -128,8 +127,9 @@ class Brand(TypedDict, total=False):
     is written.
     """
 
+
 class CampaignUseCase(TypedDict, total=False):
-    sample_messages: Required[SequenceNotStr[str]]
+    sample_messages: Required[Iterable[object]]
     """Sample messages.
 
     TCR sample1..sample5 for this use case. One to five, each 20 to 1024 characters
@@ -137,17 +137,33 @@ class CampaignUseCase(TypedDict, total=False):
     campaign, and at least two when a high-volume campaign has a single use case.
     """
 
-    use_case: Required[Literal["MARKETING", "ACCOUNT_NOTIFICATION", "CUSTOMER_CARE", "FRAUD_ALERT", "2FA", "DELIVERY_NOTIFICATION", "SECURITY_ALERT", "M2M", "HIGHER_EDUCATION", "POLLING_VOTING", "PUBLIC_SERVICE_ANNOUNCEMENT"]]
+    use_case: Required[
+        Literal[
+            "MARKETING",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "FRAUD_ALERT",
+            "2FA",
+            "DELIVERY_NOTIFICATION",
+            "SECURITY_ALERT",
+            "M2M",
+            "HIGHER_EDUCATION",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+        ]
+    ]
     """Use case.
 
     What this entry sends. MIXED and LOW_VOLUME are refused — volume decides those.
     """
+
 
 class Campaign(TypedDict, total=False):
     """Messaging campaign.
 
     What the programme sends and how recipients consented. Omit to run on your organization's; supplying it takes one of your own. { "inherit": true } says so outright. Required when `compliance.campaign.inherit != true`.
     """
+
     description: str
     """What this programme sends.
 
@@ -251,11 +267,13 @@ class Campaign(TypedDict, total=False):
     is written.
     """
 
+
 class MarketComplianceParam(TypedDict, total=False):
     """The compliance values a market registers with.
 
     `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
     """
+
     brand: Brand
     """Business identity.
 

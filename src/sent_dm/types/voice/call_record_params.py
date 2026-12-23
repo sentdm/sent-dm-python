@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated
+from typing_extensions import Annotated, TypedDict
 
 from ..._utils import PropertyInfo
 
 __all__ = ["CallRecordParams"]
 
+
 class CallRecordParams(TypedDict, total=False):
-    action: Literal["start", "stop"]
+    action: str
     """start or stop, trimmed and matched ignoring case."""
 
     sandbox: bool

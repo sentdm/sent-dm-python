@@ -2,52 +2,42 @@
 
 from __future__ import annotations
 
+from typing import Dict, Optional
+
 import httpx
 
-from .._resource import SyncAPIResource, AsyncAPIResource
-
+from ..types import (
+    webhook_list_params,
+    webhook_test_params,
+    webhook_create_params,
+    webhook_delete_params,
+    webhook_update_params,
+    webhook_list_events_params,
+    webhook_rotate_secret_params,
+    webhook_toggle_status_params,
+)
+from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, SequenceNotStr, omit, not_given
+from .._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
 from .._compat import cached_property
-
-from ..types.api_response_webhook import APIResponseWebhook
-
-from .._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
-
-from .._base_client import make_request_options, AsyncPaginator
-
-from typing import Optional, Dict, List
-
-from .._types import Omit, omit, SequenceNotStr, NotGiven
-
-from typing_extensions import Literal
-
+from .._resource import SyncAPIResource, AsyncAPIResource
+from .._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from ..pagination import SyncWebhooksPage, AsyncWebhooksPage, SyncWebhookEventsPage, AsyncWebhookEventsPage
+from .._base_client import AsyncPaginator, make_request_options
+from ..types.webhook_delivery import WebhookDelivery
 from ..types.webhook_response import WebhookResponse
-
-from ..pagination import SyncWebhooksPage, SyncWebhookEventsPage, AsyncWebhooksPage, AsyncWebhookEventsPage
-
+from ..types.api_response_webhook import APIResponseWebhook
+from ..types.api_response_of_webhook_test import APIResponseOfWebhookTest
+from ..types.api_response_of_webhook_secret import APIResponseOfWebhookSecret
+from ..types.webhook_sender_profile_config_param import WebhookSenderProfileConfigParam
 from ..types.api_response_of_webhook_event_types_list import APIResponseOfWebhookEventTypesList
 
-from ..types.webhook_delivery import WebhookDelivery
-
-from ..types.api_response_of_webhook_secret import APIResponseOfWebhookSecret
-
-from ..types.api_response_of_webhook_test import APIResponseOfWebhookTest
-
-from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from ..types import webhook_create_params, webhook_update_params
-
-from typing_extensions import Literal, overload
-from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ..types import webhook_create_params
-from ..types import webhook_update_params
-from ..types import webhook_list_params
-from ..types import webhook_delete_params
-from ..types import webhook_list_events_params
-from ..types import webhook_rotate_secret_params
-from ..types import webhook_test_params
-from ..types import webhook_toggle_status_params
-
 __all__ = ["WebhooksResource", "AsyncWebhooksResource"]
+
 
 class WebhooksResource(SyncAPIResource):
     """Delivery reports and inbound messages, pushed to you.
@@ -56,6 +46,7 @@ class WebhooksResource(SyncAPIResource):
 
     **Verify the signature.** Every delivery is signed with your endpoint's secret; an unverified endpoint is one anybody can post to. `rotate-secret` replaces it, `test` sends a specimen event, and `GET /v3/webhooks/{id}/events` shows what we tried to deliver and what your endpoint answered — which is the first place to look when something appears to be missing.
     """
+
     @cached_property
     def with_raw_response(self) -> WebhooksResourceWithRawResponse:
         """
@@ -75,27 +66,29 @@ class WebhooksResource(SyncAPIResource):
         """
         return WebhooksResourceWithStreamingResponse(self)
 
-    def create(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    display_name: str | Omit = omit,
-    endpoint_url: str | Omit = omit,
-    event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
-    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]] | Omit = omit,
-    is_inheritable: bool | Omit = omit,
-    retry_count: int | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_profile: Optional[webhook_create_params.SenderProfile] | Omit = omit,
-    timeout_seconds: int | Omit = omit,
-    webhook_version: Optional[int] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    def create(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        display_name: str | Omit = omit,
+        endpoint_url: str | Omit = omit,
+        event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
+        event_types: SequenceNotStr[str] | Omit = omit,
+        is_inheritable: bool | Omit = omit,
+        retry_count: int | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
+        timeout_seconds: int | Omit = omit,
+        webhook_version: Optional[int] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
         Deliveries are
@@ -122,8 +115,8 @@ class WebhooksResource(SyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          sender_profile: Legacy selection. Event types and filters are validated. Use is_inheritable to
-              include sender profiles.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           timeout_seconds: Accepted and ignored: the delivery timeout is fixed.
 
@@ -137,39 +130,51 @@ class WebhooksResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/webhooks",
-            body=maybe_transform({
-                "agent_id": agent_id,
-                "display_name": display_name,
-                "endpoint_url": endpoint_url,
-                "event_filters": event_filters,
-                "event_types": event_types,
-                "is_inheritable": is_inheritable,
-                "retry_count": retry_count,
-                "sandbox": sandbox,
-                "sender_profile": sender_profile,
-                "timeout_seconds": timeout_seconds,
-                "webhook_version": webhook_version,
-            }, webhook_create_params.WebhookCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "display_name": display_name,
+                    "endpoint_url": endpoint_url,
+                    "event_filters": event_filters,
+                    "event_types": event_types,
+                    "is_inheritable": is_inheritable,
+                    "retry_count": retry_count,
+                    "sandbox": sandbox,
+                    "sender_profile": sender_profile,
+                    "timeout_seconds": timeout_seconds,
+                    "webhook_version": webhook_version,
+                },
+                webhook_create_params.WebhookCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    def retrieve(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    def retrieve(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """
         Retrieves a single webhook by ID for the authenticated customer.
 
@@ -183,38 +188,38 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/webhooks/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    def update(self,
-    id: str,
-    *,
-    display_name: str | Omit = omit,
-    endpoint_url: str | Omit = omit,
-    event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
-    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]] | Omit = omit,
-    is_inheritable: Optional[bool] | Omit = omit,
-    retry_count: int | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_profile: Optional[webhook_update_params.SenderProfile] | Omit = omit,
-    timeout_seconds: int | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    def update(
+        self,
+        id: str,
+        *,
+        display_name: str | Omit = omit,
+        endpoint_url: str | Omit = omit,
+        event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
+        event_types: SequenceNotStr[str] | Omit = omit,
+        is_inheritable: Optional[bool] | Omit = omit,
+        retry_count: int | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
+        timeout_seconds: int | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Updates an existing webhook for the authenticated customer.
 
         sender_profile,
@@ -232,9 +237,8 @@ class WebhooksResource(SyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          sender_profile: Accepted and ignored. A version 1 webhook keeps the sender profile selection and
-              the copies it already has, and other changes to it are still copied onto them.
-              To reach sender profiles, set is_inheritable.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           extra_headers: Send extra headers
 
@@ -245,44 +249,54 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._put(
             path_template("/v3/webhooks/{id}", id=id),
-            body=maybe_transform({
-                "display_name": display_name,
-                "endpoint_url": endpoint_url,
-                "event_filters": event_filters,
-                "event_types": event_types,
-                "is_inheritable": is_inheritable,
-                "retry_count": retry_count,
-                "sandbox": sandbox,
-                "sender_profile": sender_profile,
-                "timeout_seconds": timeout_seconds,
-            }, webhook_update_params.WebhookUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "display_name": display_name,
+                    "endpoint_url": endpoint_url,
+                    "event_filters": event_filters,
+                    "event_types": event_types,
+                    "is_inheritable": is_inheritable,
+                    "retry_count": retry_count,
+                    "sandbox": sandbox,
+                    "sender_profile": sender_profile,
+                    "timeout_seconds": timeout_seconds,
+                },
+                webhook_update_params.WebhookUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    def list(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    is_active: Optional[bool] | Omit = omit,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    search: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncWebhooksPage[WebhookResponse]:
+    def list(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        is_active: Optional[bool] | Omit = omit,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        search: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SyncWebhooksPage[WebhookResponse]:
         """
         Retrieves a paginated list of webhooks for the authenticated customer.
 
@@ -297,33 +311,42 @@ class WebhooksResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             "/v3/webhooks",
-            page = SyncWebhooksPage[WebhookResponse],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "agent_id": agent_id,
-                "is_active": is_active,
-                "page": page,
-                "page_size": page_size,
-                "search": search,
-            }, webhook_list_params.WebhookListParams)),
+            page=SyncWebhooksPage[WebhookResponse],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "agent_id": agent_id,
+                        "is_active": is_active,
+                        "page": page,
+                        "page_size": page_size,
+                        "search": search,
+                    },
+                    webhook_list_params.WebhookListParams,
+                ),
+            ),
             model=WebhookResponse,
         )
 
-    def delete(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    def delete(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """Deletes a webhook you own.
 
         A sandbox request returns 204 without deleting
@@ -343,31 +366,29 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._delete(
             path_template("/v3/webhooks/{id}", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, webhook_delete_params.WebhookDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, webhook_delete_params.WebhookDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
-    def list_event_types(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookEventTypesList:
+    def list_event_types(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookEventTypesList:
         """
         Retrieves all available webhook event types that can be subscribed to.
 
@@ -380,28 +401,30 @@ class WebhooksResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/webhooks/event-types",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookEventTypesList,
         )
 
-    def list_events(self,
-    id: str,
-    *,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    search: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncWebhookEventsPage[WebhookDelivery]:
+    def list_events(
+        self,
+        id: str,
+        *,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        search: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SyncWebhookEventsPage[WebhookDelivery]:
         """Pages through a window of up to 1,000 delivery events.
 
         Totals and `has_more`
@@ -419,35 +442,42 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             path_template("/v3/webhooks/{id}/events", id=id),
-            page = SyncWebhookEventsPage[WebhookDelivery],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "page": page,
-                "page_size": page_size,
-                "search": search,
-            }, webhook_list_events_params.WebhookListEventsParams)),
+            page=SyncWebhookEventsPage[WebhookDelivery],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "page": page,
+                        "page_size": page_size,
+                        "search": search,
+                    },
+                    webhook_list_events_params.WebhookListEventsParams,
+                ),
+            ),
             model=WebhookDelivery,
         )
 
-    def rotate_secret(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookSecret:
+    def rotate_secret(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookSecret:
         """Generates a new signing secret for a webhook you own.
 
         Update your receiver
@@ -467,35 +497,40 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/webhooks/{id}/rotate-secret", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, webhook_rotate_secret_params.WebhookRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, webhook_rotate_secret_params.WebhookRotateSecretParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookSecret,
         )
 
-    def test(self,
-    id: str,
-    *,
-    event_type: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookTest:
+    def test(
+        self,
+        id: str,
+        *,
+        event_type: str | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookTest:
         """Sends a test event to the specified webhook endpoint to verify connectivity.
 
         A
@@ -516,36 +551,46 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/webhooks/{id}/test", id=id),
-            body=maybe_transform({
-                "event_type": event_type,
-                "sandbox": sandbox,
-            }, webhook_test_params.WebhookTestParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "event_type": event_type,
+                    "sandbox": sandbox,
+                },
+                webhook_test_params.WebhookTestParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookTest,
         )
 
-    def toggle_status(self,
-    id: str,
-    *,
-    is_active: bool | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    def toggle_status(
+        self,
+        id: str,
+        *,
+        is_active: bool | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Activates or deactivates a webhook you own.
 
         Inherited webhooks return 409
@@ -564,22 +609,31 @@ class WebhooksResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._patch(
             path_template("/v3/webhooks/{id}/toggle-status", id=id),
-            body=maybe_transform({
-                "is_active": is_active,
-                "sandbox": sandbox,
-            }, webhook_toggle_status_params.WebhookToggleStatusParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "is_active": is_active,
+                    "sandbox": sandbox,
+                },
+                webhook_toggle_status_params.WebhookToggleStatusParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
+
 
 class AsyncWebhooksResource(AsyncAPIResource):
     """Delivery reports and inbound messages, pushed to you.
@@ -588,6 +642,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
     **Verify the signature.** Every delivery is signed with your endpoint's secret; an unverified endpoint is one anybody can post to. `rotate-secret` replaces it, `test` sends a specimen event, and `GET /v3/webhooks/{id}/events` shows what we tried to deliver and what your endpoint answered — which is the first place to look when something appears to be missing.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncWebhooksResourceWithRawResponse:
         """
@@ -607,27 +662,29 @@ class AsyncWebhooksResource(AsyncAPIResource):
         """
         return AsyncWebhooksResourceWithStreamingResponse(self)
 
-    async def create(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    display_name: str | Omit = omit,
-    endpoint_url: str | Omit = omit,
-    event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
-    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]] | Omit = omit,
-    is_inheritable: bool | Omit = omit,
-    retry_count: int | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_profile: Optional[webhook_create_params.SenderProfile] | Omit = omit,
-    timeout_seconds: int | Omit = omit,
-    webhook_version: Optional[int] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    async def create(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        display_name: str | Omit = omit,
+        endpoint_url: str | Omit = omit,
+        event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
+        event_types: SequenceNotStr[str] | Omit = omit,
+        is_inheritable: bool | Omit = omit,
+        retry_count: int | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
+        timeout_seconds: int | Omit = omit,
+        webhook_version: Optional[int] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Creates a new webhook endpoint for the authenticated customer.
 
         Deliveries are
@@ -654,8 +711,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          sender_profile: Legacy selection. Event types and filters are validated. Use is_inheritable to
-              include sender profiles.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           timeout_seconds: Accepted and ignored: the delivery timeout is fixed.
 
@@ -669,39 +726,51 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/webhooks",
-            body=await async_maybe_transform({
-                "agent_id": agent_id,
-                "display_name": display_name,
-                "endpoint_url": endpoint_url,
-                "event_filters": event_filters,
-                "event_types": event_types,
-                "is_inheritable": is_inheritable,
-                "retry_count": retry_count,
-                "sandbox": sandbox,
-                "sender_profile": sender_profile,
-                "timeout_seconds": timeout_seconds,
-                "webhook_version": webhook_version,
-            }, webhook_create_params.WebhookCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "display_name": display_name,
+                    "endpoint_url": endpoint_url,
+                    "event_filters": event_filters,
+                    "event_types": event_types,
+                    "is_inheritable": is_inheritable,
+                    "retry_count": retry_count,
+                    "sandbox": sandbox,
+                    "sender_profile": sender_profile,
+                    "timeout_seconds": timeout_seconds,
+                    "webhook_version": webhook_version,
+                },
+                webhook_create_params.WebhookCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    async def retrieve(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    async def retrieve(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """
         Retrieves a single webhook by ID for the authenticated customer.
 
@@ -715,38 +784,38 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/webhooks/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    async def update(self,
-    id: str,
-    *,
-    display_name: str | Omit = omit,
-    endpoint_url: str | Omit = omit,
-    event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
-    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]] | Omit = omit,
-    is_inheritable: Optional[bool] | Omit = omit,
-    retry_count: int | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_profile: Optional[webhook_update_params.SenderProfile] | Omit = omit,
-    timeout_seconds: int | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    async def update(
+        self,
+        id: str,
+        *,
+        display_name: str | Omit = omit,
+        endpoint_url: str | Omit = omit,
+        event_filters: Optional[Dict[str, SequenceNotStr[str]]] | Omit = omit,
+        event_types: SequenceNotStr[str] | Omit = omit,
+        is_inheritable: Optional[bool] | Omit = omit,
+        retry_count: int | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_profile: Optional[WebhookSenderProfileConfigParam] | Omit = omit,
+        timeout_seconds: int | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Updates an existing webhook for the authenticated customer.
 
         sender_profile,
@@ -764,9 +833,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
           sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
               and replay handling still apply.
 
-          sender_profile: Accepted and ignored. A version 1 webhook keeps the sender profile selection and
-              the copies it already has, and other changes to it are still copied onto them.
-              To reach sender profiles, set is_inheritable.
+          sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
+              webhook once received.
 
           extra_headers: Send extra headers
 
@@ -777,44 +845,54 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._put(
             path_template("/v3/webhooks/{id}", id=id),
-            body=await async_maybe_transform({
-                "display_name": display_name,
-                "endpoint_url": endpoint_url,
-                "event_filters": event_filters,
-                "event_types": event_types,
-                "is_inheritable": is_inheritable,
-                "retry_count": retry_count,
-                "sandbox": sandbox,
-                "sender_profile": sender_profile,
-                "timeout_seconds": timeout_seconds,
-            }, webhook_update_params.WebhookUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "display_name": display_name,
+                    "endpoint_url": endpoint_url,
+                    "event_filters": event_filters,
+                    "event_types": event_types,
+                    "is_inheritable": is_inheritable,
+                    "retry_count": retry_count,
+                    "sandbox": sandbox,
+                    "sender_profile": sender_profile,
+                    "timeout_seconds": timeout_seconds,
+                },
+                webhook_update_params.WebhookUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
 
-    def list(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    is_active: Optional[bool] | Omit = omit,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    search: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[WebhookResponse, AsyncWebhooksPage[WebhookResponse]]:
+    def list(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        is_active: Optional[bool] | Omit = omit,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        search: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncPaginator[WebhookResponse, AsyncWebhooksPage[WebhookResponse]]:
         """
         Retrieves a paginated list of webhooks for the authenticated customer.
 
@@ -829,33 +907,42 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             "/v3/webhooks",
-            page = AsyncWebhooksPage[WebhookResponse],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "agent_id": agent_id,
-                "is_active": is_active,
-                "page": page,
-                "page_size": page_size,
-                "search": search,
-            }, webhook_list_params.WebhookListParams)),
+            page=AsyncWebhooksPage[WebhookResponse],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "agent_id": agent_id,
+                        "is_active": is_active,
+                        "page": page,
+                        "page_size": page_size,
+                        "search": search,
+                    },
+                    webhook_list_params.WebhookListParams,
+                ),
+            ),
             model=WebhookResponse,
         )
 
-    async def delete(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    async def delete(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """Deletes a webhook you own.
 
         A sandbox request returns 204 without deleting
@@ -875,31 +962,29 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/webhooks/{id}", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, webhook_delete_params.WebhookDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, webhook_delete_params.WebhookDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
-    async def list_event_types(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookEventTypesList:
+    async def list_event_types(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookEventTypesList:
         """
         Retrieves all available webhook event types that can be subscribed to.
 
@@ -912,28 +997,30 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/webhooks/event-types",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookEventTypesList,
         )
 
-    def list_events(self,
-    id: str,
-    *,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    search: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[WebhookDelivery, AsyncWebhookEventsPage[WebhookDelivery]]:
+    def list_events(
+        self,
+        id: str,
+        *,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        search: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncPaginator[WebhookDelivery, AsyncWebhookEventsPage[WebhookDelivery]]:
         """Pages through a window of up to 1,000 delivery events.
 
         Totals and `has_more`
@@ -951,35 +1038,42 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             path_template("/v3/webhooks/{id}/events", id=id),
-            page = AsyncWebhookEventsPage[WebhookDelivery],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "page": page,
-                "page_size": page_size,
-                "search": search,
-            }, webhook_list_events_params.WebhookListEventsParams)),
+            page=AsyncWebhookEventsPage[WebhookDelivery],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "page": page,
+                        "page_size": page_size,
+                        "search": search,
+                    },
+                    webhook_list_events_params.WebhookListEventsParams,
+                ),
+            ),
             model=WebhookDelivery,
         )
 
-    async def rotate_secret(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookSecret:
+    async def rotate_secret(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookSecret:
         """Generates a new signing secret for a webhook you own.
 
         Update your receiver
@@ -999,35 +1093,42 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/webhooks/{id}/rotate-secret", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, webhook_rotate_secret_params.WebhookRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {"sandbox": sandbox}, webhook_rotate_secret_params.WebhookRotateSecretParams
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookSecret,
         )
 
-    async def test(self,
-    id: str,
-    *,
-    event_type: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWebhookTest:
+    async def test(
+        self,
+        id: str,
+        *,
+        event_type: str | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfWebhookTest:
         """Sends a test event to the specified webhook endpoint to verify connectivity.
 
         A
@@ -1048,36 +1149,46 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/webhooks/{id}/test", id=id),
-            body=await async_maybe_transform({
-                "event_type": event_type,
-                "sandbox": sandbox,
-            }, webhook_test_params.WebhookTestParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "event_type": event_type,
+                    "sandbox": sandbox,
+                },
+                webhook_test_params.WebhookTestParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfWebhookTest,
         )
 
-    async def toggle_status(self,
-    id: str,
-    *,
-    is_active: bool | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseWebhook:
+    async def toggle_status(
+        self,
+        id: str,
+        *,
+        is_active: bool | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseWebhook:
         """Activates or deactivates a webhook you own.
 
         Inherited webhooks return 409
@@ -1096,22 +1207,31 @@ class AsyncWebhooksResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._patch(
             path_template("/v3/webhooks/{id}/toggle-status", id=id),
-            body=await async_maybe_transform({
-                "is_active": is_active,
-                "sandbox": sandbox,
-            }, webhook_toggle_status_params.WebhookToggleStatusParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "is_active": is_active,
+                    "sandbox": sandbox,
+                },
+                webhook_toggle_status_params.WebhookToggleStatusParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseWebhook,
         )
+
 
 class WebhooksResourceWithRawResponse:
     def __init__(self, webhooks: WebhooksResource) -> None:
@@ -1148,6 +1268,7 @@ class WebhooksResourceWithRawResponse:
             webhooks.toggle_status,
         )
 
+
 class AsyncWebhooksResourceWithRawResponse:
     def __init__(self, webhooks: AsyncWebhooksResource) -> None:
         self._webhooks = webhooks
@@ -1183,6 +1304,7 @@ class AsyncWebhooksResourceWithRawResponse:
             webhooks.toggle_status,
         )
 
+
 class WebhooksResourceWithStreamingResponse:
     def __init__(self, webhooks: WebhooksResource) -> None:
         self._webhooks = webhooks
@@ -1217,6 +1339,7 @@ class WebhooksResourceWithStreamingResponse:
         self.toggle_status = to_streamed_response_wrapper(
             webhooks.toggle_status,
         )
+
 
 class AsyncWebhooksResourceWithStreamingResponse:
     def __init__(self, webhooks: AsyncWebhooksResource) -> None:

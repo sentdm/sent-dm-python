@@ -1,30 +1,26 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .voice_agents_list import VoiceAgentsList
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from ..error_detail import ErrorDetail
+from typing import Optional
 
 from ..._models import BaseModel
-
 from ..api_meta import APIMeta
+from ..error_detail import ErrorDetail
+from .voice_agents_list import VoiceAgentsList
 
-__all__ = ["APIResponseOfVoiceAgentsList", "Data", "Error"]
+__all__ = ["APIResponseOfVoiceAgentsList"]
 
-Data: TypeAlias = Union[VoiceAgentsList, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfVoiceAgentsList(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
-    """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    data: Optional[VoiceAgentsList] = None
+    """A page of the account's agents.
+
+    The agent itself is VoiceAgentResponse, shared with the admin API.
+    """
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

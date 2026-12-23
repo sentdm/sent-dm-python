@@ -1,22 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
-
-from .profile_settings import ProfileSettings
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .._models import BaseModel
-
-from .account_channels import AccountChannels
-
+from typing import List, Optional
 from datetime import datetime
 
+from .._models import BaseModel
 from .account_profile import AccountProfile
+from .account_channels import AccountChannels
+from .profile_settings import ProfileSettings
 
-__all__ = ["Account", "Settings"]
+__all__ = ["Account"]
 
-Settings: TypeAlias = Union[ProfileSettings, Optional[object], None]
 
 class Account(BaseModel):
     """
@@ -24,6 +17,7 @@ class Account(BaseModel):
     Returns organization (with profiles), user (standalone), or profile (child of an organization)
     data depending on the API key type. Always includes messaging channel configuration.
     """
+
     id: Optional[str] = None
     """Customer ID (organization, account, or profile)"""
 
@@ -96,8 +90,8 @@ class Account(BaseModel):
     inventory — an alphanumeric sender ID or a short code.
     """
 
-    settings: Optional[Settings] = None
-    """Profile settings (only for profile type)"""
+    settings: Optional[ProfileSettings] = None
+    """Profile configuration settings"""
 
     short_name: Optional[str] = None
     """Short name / abbreviation (only for profile type)"""

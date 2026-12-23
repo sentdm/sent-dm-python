@@ -2,34 +2,29 @@
 
 from __future__ import annotations
 
-from typing import Union, Optional
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .error_detail import ErrorDetail
+from typing import Optional
 
 from .._models import BaseModel
-
 from .api_meta import APIMeta
+from .error_detail import ErrorDetail
 
-__all__ = ["APIResponseOfWebhookEventTypesList", "Data", "Error"]
+__all__ = ["APIResponseOfWebhookEventTypesList"]
 
-Data: TypeAlias = Union["WebhookEventTypesList", Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfWebhookEventTypesList(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
-    """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    data: Optional["WebhookEventTypesList"] = None
+    """The webhook event types a customer can subscribe to."""
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""
 
     success: Optional[bool] = None
     """Indicates whether the request was successful"""
+
 
 from .webhook_event_types_list import WebhookEventTypesList

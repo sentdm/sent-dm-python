@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required, Annotated
-
-from .campaign_data_param import CampaignDataParam
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
+from .campaign_data_param import CampaignDataParam
 
 __all__ = ["CampaignCreateParams"]
+
 
 class CampaignCreateParams(TypedDict, total=False):
     campaign: Required[CampaignDataParam]

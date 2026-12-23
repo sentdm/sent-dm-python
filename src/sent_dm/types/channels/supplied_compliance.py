@@ -1,16 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
-from typing import Optional, Dict, List, TYPE_CHECKING
-
-from .supplied_campaign import SuppliedCampaign
-
-from .supplied_document import SuppliedDocument
+from typing import TYPE_CHECKING, Dict, List, Optional
 
 from pydantic import Field as FieldInfo
 
+from ..._models import BaseModel
+from .supplied_campaign import SuppliedCampaign
+from .supplied_document import SuppliedDocument
+
 __all__ = ["SuppliedCompliance"]
+
 
 class SuppliedCompliance(BaseModel):
     """
@@ -28,6 +27,7 @@ class SuppliedCompliance(BaseModel):
     absent says they were not fetched; empty says the market has been given none. The parent object is null
     only when the market registers with nobody and compliance was not computed — nothing to show at all.
     """
+
     brand: Optional[Dict[str, object]] = None
     """The identity this market registers under, with inherit saying whose it is.
 
@@ -100,10 +100,11 @@ class SuppliedCompliance(BaseModel):
     if TYPE_CHECKING:
         # Some versions of Pydantic <2.8.0 have a bug and don’t allow assigning a
         # value to this field, so for compatibility we avoid doing it at runtime.
-        __pydantic_extra__: Dict[str, Optional[object]] = FieldInfo(init=False)# pyright: ignore[reportIncompatibleVariableOverride]
+        __pydantic_extra__: Dict[str, Optional[object]] = FieldInfo(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
+
         # Stub to indicate that arbitrary properties are accepted.
         # To access properties that are not valid identifiers you can use `getattr`, e.g.
         # `getattr(obj, '$type')`
-        def __getattr__(self, attr: str) -> Optional[object]:    ...
+        def __getattr__(self, attr: str) -> Optional[object]: ...
     else:
         __pydantic_extra__: Dict[str, Optional[object]]

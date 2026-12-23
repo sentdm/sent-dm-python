@@ -2,24 +2,18 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required, Literal, Annotated
-
-from typing import Optional, Iterable
+from typing import Iterable, Optional
+from typing_extensions import Literal, Required, Annotated, TypedDict
 
 from ..._types import SequenceNotStr
-
-from .market_compliance_param import MarketComplianceParam
-
-from .sms_number_request_param import SMSNumberRequestParam
-
 from ..._utils import PropertyInfo
+from .market_compliance_param import MarketComplianceParam
+from .sms_number_request_param import SMSNumberRequestParam
 
 __all__ = ["SMSCreateParams"]
 
-class SMSCreateParams(TypedDict, total=False):
-    country: Required[str]
-    """ISO 3166-1 alpha-2 country."""
 
+class SMSCreateParams(TypedDict, total=False):
     number_type: Required[Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"]]
     """Sender type. Decides the provisioning flow and what compliance is asked for.
 
@@ -65,6 +59,9 @@ class SMSCreateParams(TypedDict, total=False):
     `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
     own requirements for answers. Upload files separately.
     """
+
+    country: str
+    """ISO 3166-1 alpha-2 country."""
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]
     """

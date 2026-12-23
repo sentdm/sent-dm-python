@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from typing import Optional
-
 from typing_extensions import TypedDict
 
 __all__ = ["VoiceAgentSpeechSpecParam"]
+
 
 class VoiceAgentSpeechSpecParam(TypedDict, total=False):
     language: Optional[str]

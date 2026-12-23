@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
+from typing import List, Optional
+
 from .._models import BaseModel
-
-from typing import Optional, List
-
 from .compliance_setup_step import ComplianceSetupStep
 
 __all__ = ["ComplianceRequirements"]
+
 
 class ComplianceRequirements(BaseModel):
     """
     Everything a market expects of a sender, for one channel, country and sender type.
     """
+
     channel: Optional[str] = None
     """Channel the requirements apply to — sms, whatsapp or rcs.
 
@@ -62,5 +63,6 @@ class ComplianceRequirements(BaseModel):
     today, and publishing a shape the API never sends is the same mistake as
     publishing a field it does not have.
     """
+
 
 from .compliance_requirement import ComplianceRequirement

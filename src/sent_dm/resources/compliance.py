@@ -3,30 +3,26 @@
 from __future__ import annotations
 
 import typing_extensions
+from typing import Optional
 
 import httpx
 
-from .._resource import SyncAPIResource, AsyncAPIResource
-
+from ..types import compliance_retrieve_requirements_params
+from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from .._utils import maybe_transform, strip_not_given, async_maybe_transform
 from .._compat import cached_property
-
+from .._resource import SyncAPIResource, AsyncAPIResource
+from .._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from .._base_client import make_request_options
 from ..types.api_response_of_compliance_requirements import APIResponseOfComplianceRequirements
 
-from .._utils import strip_not_given, is_given, maybe_transform, async_maybe_transform
-
-from .._base_client import make_request_options
-
-from typing import Optional
-
-from .._types import Omit, omit, NotGiven
-
-from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ..types import compliance_retrieve_requirements_params
-
 __all__ = ["ComplianceResource", "AsyncComplianceResource"]
+
 
 class ComplianceResource(SyncAPIResource):
     """What a market demands, before you have it.
@@ -37,6 +33,7 @@ class ComplianceResource(SyncAPIResource):
 
     What you supplied, as opposed to what is asked of you, is reported on the market under **Channels**.
     """
+
     @cached_property
     def with_raw_response(self) -> ComplianceResourceWithRawResponse:
         """
@@ -57,18 +54,20 @@ class ComplianceResource(SyncAPIResource):
         return ComplianceResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    def retrieve_requirements(self,
-    *,
-    channel: Optional[str] | Omit = omit,
-    country: Optional[str] | Omit = omit,
-    type: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfComplianceRequirements:
+    def retrieve_requirements(
+        self,
+        *,
+        channel: Optional[str] | Omit = omit,
+        country: Optional[str] | Omit = omit,
+        type: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfComplianceRequirements:
         """
         **Deprecated.** Use `GET /v3/channels/{channel}/{country}/compliance` instead,
         and expect this to be removed in a future release. It answers exactly as before,
@@ -155,18 +154,26 @@ class ComplianceResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/compliance/requirements",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "channel": channel,
-                "country": country,
-                "type": type,
-            }, compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams)),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "channel": channel,
+                        "country": country,
+                        "type": type,
+                    },
+                    compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams,
+                ),
+            ),
             cast_to=APIResponseOfComplianceRequirements,
         )
+
 
 class AsyncComplianceResource(AsyncAPIResource):
     """What a market demands, before you have it.
@@ -177,6 +184,7 @@ class AsyncComplianceResource(AsyncAPIResource):
 
     What you supplied, as opposed to what is asked of you, is reported on the market under **Channels**.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncComplianceResourceWithRawResponse:
         """
@@ -197,18 +205,20 @@ class AsyncComplianceResource(AsyncAPIResource):
         return AsyncComplianceResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    async def retrieve_requirements(self,
-    *,
-    channel: Optional[str] | Omit = omit,
-    country: Optional[str] | Omit = omit,
-    type: Optional[str] | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfComplianceRequirements:
+    async def retrieve_requirements(
+        self,
+        *,
+        channel: Optional[str] | Omit = omit,
+        country: Optional[str] | Omit = omit,
+        type: Optional[str] | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfComplianceRequirements:
         """
         **Deprecated.** Use `GET /v3/channels/{channel}/{country}/compliance` instead,
         and expect this to be removed in a future release. It answers exactly as before,
@@ -295,55 +305,66 @@ class AsyncComplianceResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/compliance/requirements",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=await async_maybe_transform({
-                "channel": channel,
-                "country": country,
-                "type": type,
-            }, compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams)),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "channel": channel,
+                        "country": country,
+                        "type": type,
+                    },
+                    compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams,
+                ),
+            ),
             cast_to=APIResponseOfComplianceRequirements,
         )
+
 
 class ComplianceResourceWithRawResponse:
     def __init__(self, compliance: ComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
+            to_raw_response_wrapper(
+                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
+            )
         )
-        )
+
 
 class AsyncComplianceResourceWithRawResponse:
     def __init__(self, compliance: AsyncComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
+            async_to_raw_response_wrapper(
+                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
+            )
         )
-        )
+
 
 class ComplianceResourceWithStreamingResponse:
     def __init__(self, compliance: ComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
+            to_streamed_response_wrapper(
+                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
+            )
         )
-        )
+
 
 class AsyncComplianceResourceWithStreamingResponse:
     def __init__(self, compliance: AsyncComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
+            )
         )

@@ -2,45 +2,32 @@
 
 from __future__ import annotations
 
-import httpx
-
-from .._resource import SyncAPIResource, AsyncAPIResource
-
-from .._compat import cached_property
-
-from .._utils import path_template, strip_not_given, is_given, maybe_transform, async_maybe_transform
-
-from ..types.api_response_of_cancelled_message import APIResponseOfCancelledMessage
-
-from .._base_client import make_request_options
-
-from .._types import Omit, omit, NotGiven, SequenceNotStr
-
-from ..types.message_send_response import MessageSendResponse
-
-from ..types.api_response_of_message_activities import APIResponseOfMessageActivities
-
-from ..types.api_response_of_message import APIResponseOfMessage
-
-from typing import Optional, List, Dict, Iterable, Union
-
-from typing_extensions import Literal
-
-from ..types.message_channel_options_param import MessageChannelOptionsParam
-
+from typing import Dict, Union, Iterable, Optional
 from datetime import datetime
 
-from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+import httpx
 
-from ..types import message_send_params
-
-from typing_extensions import Literal, overload
-from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ..types import message_cancel_params
-from ..types import message_resend_params
-from ..types import message_send_params
+from ..types import message_send_params, message_cancel_params, message_resend_params
+from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from .._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
+from .._compat import cached_property
+from .._resource import SyncAPIResource, AsyncAPIResource
+from .._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from .._base_client import make_request_options
+from ..types.template_ref_param import TemplateRefParam
+from ..types.message_send_response import MessageSendResponse
+from ..types.api_response_of_message import APIResponseOfMessage
+from ..types.message_channel_options_param import MessageChannelOptionsParam
+from ..types.api_response_of_cancelled_message import APIResponseOfCancelledMessage
+from ..types.api_response_of_message_activities import APIResponseOfMessageActivities
 
 __all__ = ["MessagesResource", "AsyncMessagesResource"]
+
 
 class MessagesResource(SyncAPIResource):
     """Send a message and follow what happened to it.
@@ -53,6 +40,7 @@ class MessagesResource(SyncAPIResource):
 
     **A scheduled message can be called off.** `POST /v3/messages/{id}/cancel` cancels a send you scheduled with `scheduled_at`, as long as it has not been released yet. Cancelling is free, fires `message.cancelled`, and is final — a cancelled message cannot be resent.
     """
+
     @cached_property
     def with_raw_response(self) -> MessagesResourceWithRawResponse:
         """
@@ -72,18 +60,20 @@ class MessagesResource(SyncAPIResource):
         """
         return MessagesResourceWithStreamingResponse(self)
 
-    def cancel(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCancelledMessage:
+    def cancel(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfCancelledMessage:
         """
         Calls off a message you scheduled with `scheduled_at`, before it is released for
         sending. The message moves to `CANCELLED`, which is terminal, and it is never
@@ -129,34 +119,39 @@ class MessagesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/messages/{id}/cancel", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, message_cancel_params.MessageCancelParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, message_cancel_params.MessageCancelParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfCancelledMessage,
         )
 
-    def resend(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> MessageSendResponse:
+    def resend(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MessageSendResponse:
         """
         Resends a message you already sent, as a new message, without rebuilding the
         request. The typical use is recovering a BLOCKED message — for example one
@@ -205,32 +200,37 @@ class MessagesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/messages/{id}/resend", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, message_resend_params.MessageResendParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, message_resend_params.MessageResendParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=MessageSendResponse,
         )
 
-    def retrieve_activities(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMessageActivities:
+    def retrieve_activities(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfMessageActivities:
         """Retrieves the activity log for a specific message.
 
         Activities track the message
@@ -249,28 +249,28 @@ class MessagesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/messages/{id}/activities", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfMessageActivities,
         )
 
-    def retrieve_status(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMessage:
+    def retrieve_status(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfMessage:
         """Retrieves the current status and details of a message by ID.
 
         Includes delivery
@@ -291,38 +291,38 @@ class MessagesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/messages/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfMessage,
         )
 
-    def send(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    channel: Optional[List[Literal["sent", "sms", "whatsapp", "rcs", "mms"]]] | Omit = omit,
-    channels: Optional[Dict[str, Iterable[MessageChannelOptionsParam]]] | Omit = omit,
-    media_urls: Optional[SequenceNotStr[str]] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    scheduled_at: Union[str, datetime, None] | Omit = omit,
-    subject: Optional[str] | Omit = omit,
-    template: Optional[message_send_params.Template] | Omit = omit,
-    text: Optional[str] | Omit = omit,
-    to: SequenceNotStr[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> MessageSendResponse:
+    def send(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        channel: Optional[SequenceNotStr[str]] | Omit = omit,
+        channels: Optional[Dict[str, Iterable[MessageChannelOptionsParam]]] | Omit = omit,
+        media_urls: Optional[SequenceNotStr[str]] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        scheduled_at: Union[str, datetime, None] | Omit = omit,
+        subject: Optional[str] | Omit = omit,
+        template: Optional[TemplateRefParam] | Omit = omit,
+        text: Optional[str] | Omit = omit,
+        to: SequenceNotStr[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MessageSendResponse:
         """Sends a template or plain text to one or more recipients.
 
         A `202` confirms
@@ -444,8 +444,8 @@ class MessagesResource(SyncAPIResource):
               every other channel. Most handsets render it above the body, some ignore it
               entirely.
 
-          template: Supply exactly one of template and text. Identify a template by exactly one of
-              id, slug or name.
+          template: SDK-style template reference: resolve by id, by slug or by name (exactly one),
+              with optional parameters.
 
           text: Plain-text (free-form) message body. Provide either Template or this.
 
@@ -460,27 +460,38 @@ class MessagesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/messages",
-            body=maybe_transform({
-                "agent_id": agent_id,
-                "channel": channel,
-                "channels": channels,
-                "media_urls": media_urls,
-                "sandbox": sandbox,
-                "scheduled_at": scheduled_at,
-                "subject": subject,
-                "template": template,
-                "text": text,
-                "to": to,
-            }, message_send_params.MessageSendParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "channel": channel,
+                    "channels": channels,
+                    "media_urls": media_urls,
+                    "sandbox": sandbox,
+                    "scheduled_at": scheduled_at,
+                    "subject": subject,
+                    "template": template,
+                    "text": text,
+                    "to": to,
+                },
+                message_send_params.MessageSendParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=MessageSendResponse,
         )
+
 
 class AsyncMessagesResource(AsyncAPIResource):
     """Send a message and follow what happened to it.
@@ -493,6 +504,7 @@ class AsyncMessagesResource(AsyncAPIResource):
 
     **A scheduled message can be called off.** `POST /v3/messages/{id}/cancel` cancels a send you scheduled with `scheduled_at`, as long as it has not been released yet. Cancelling is free, fires `message.cancelled`, and is final — a cancelled message cannot be resent.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncMessagesResourceWithRawResponse:
         """
@@ -512,18 +524,20 @@ class AsyncMessagesResource(AsyncAPIResource):
         """
         return AsyncMessagesResourceWithStreamingResponse(self)
 
-    async def cancel(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCancelledMessage:
+    async def cancel(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfCancelledMessage:
         """
         Calls off a message you scheduled with `scheduled_at`, before it is released for
         sending. The message moves to `CANCELLED`, which is terminal, and it is never
@@ -569,34 +583,39 @@ class AsyncMessagesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/messages/{id}/cancel", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, message_cancel_params.MessageCancelParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, message_cancel_params.MessageCancelParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfCancelledMessage,
         )
 
-    async def resend(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> MessageSendResponse:
+    async def resend(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MessageSendResponse:
         """
         Resends a message you already sent, as a new message, without rebuilding the
         request. The typical use is recovering a BLOCKED message — for example one
@@ -645,32 +664,37 @@ class AsyncMessagesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/messages/{id}/resend", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, message_resend_params.MessageResendParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, message_resend_params.MessageResendParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=MessageSendResponse,
         )
 
-    async def retrieve_activities(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMessageActivities:
+    async def retrieve_activities(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfMessageActivities:
         """Retrieves the activity log for a specific message.
 
         Activities track the message
@@ -689,28 +713,28 @@ class AsyncMessagesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/messages/{id}/activities", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfMessageActivities,
         )
 
-    async def retrieve_status(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMessage:
+    async def retrieve_status(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfMessage:
         """Retrieves the current status and details of a message by ID.
 
         Includes delivery
@@ -731,38 +755,38 @@ class AsyncMessagesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/messages/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfMessage,
         )
 
-    async def send(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    channel: Optional[List[Literal["sent", "sms", "whatsapp", "rcs", "mms"]]] | Omit = omit,
-    channels: Optional[Dict[str, Iterable[MessageChannelOptionsParam]]] | Omit = omit,
-    media_urls: Optional[SequenceNotStr[str]] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    scheduled_at: Union[str, datetime, None] | Omit = omit,
-    subject: Optional[str] | Omit = omit,
-    template: Optional[message_send_params.Template] | Omit = omit,
-    text: Optional[str] | Omit = omit,
-    to: SequenceNotStr[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> MessageSendResponse:
+    async def send(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        channel: Optional[SequenceNotStr[str]] | Omit = omit,
+        channels: Optional[Dict[str, Iterable[MessageChannelOptionsParam]]] | Omit = omit,
+        media_urls: Optional[SequenceNotStr[str]] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        scheduled_at: Union[str, datetime, None] | Omit = omit,
+        subject: Optional[str] | Omit = omit,
+        template: Optional[TemplateRefParam] | Omit = omit,
+        text: Optional[str] | Omit = omit,
+        to: SequenceNotStr[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MessageSendResponse:
         """Sends a template or plain text to one or more recipients.
 
         A `202` confirms
@@ -884,8 +908,8 @@ class AsyncMessagesResource(AsyncAPIResource):
               every other channel. Most handsets render it above the body, some ignore it
               entirely.
 
-          template: Supply exactly one of template and text. Identify a template by exactly one of
-              id, slug or name.
+          template: SDK-style template reference: resolve by id, by slug or by name (exactly one),
+              with optional parameters.
 
           text: Plain-text (free-form) message body. Provide either Template or this.
 
@@ -900,27 +924,38 @@ class AsyncMessagesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/messages",
-            body=await async_maybe_transform({
-                "agent_id": agent_id,
-                "channel": channel,
-                "channels": channels,
-                "media_urls": media_urls,
-                "sandbox": sandbox,
-                "scheduled_at": scheduled_at,
-                "subject": subject,
-                "template": template,
-                "text": text,
-                "to": to,
-            }, message_send_params.MessageSendParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "channel": channel,
+                    "channels": channels,
+                    "media_urls": media_urls,
+                    "sandbox": sandbox,
+                    "scheduled_at": scheduled_at,
+                    "subject": subject,
+                    "template": template,
+                    "text": text,
+                    "to": to,
+                },
+                message_send_params.MessageSendParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=MessageSendResponse,
         )
+
 
 class MessagesResourceWithRawResponse:
     def __init__(self, messages: MessagesResource) -> None:
@@ -942,6 +977,7 @@ class MessagesResourceWithRawResponse:
             messages.send,
         )
 
+
 class AsyncMessagesResourceWithRawResponse:
     def __init__(self, messages: AsyncMessagesResource) -> None:
         self._messages = messages
@@ -962,6 +998,7 @@ class AsyncMessagesResourceWithRawResponse:
             messages.send,
         )
 
+
 class MessagesResourceWithStreamingResponse:
     def __init__(self, messages: MessagesResource) -> None:
         self._messages = messages
@@ -981,6 +1018,7 @@ class MessagesResourceWithStreamingResponse:
         self.send = to_streamed_response_wrapper(
             messages.send,
         )
+
 
 class AsyncMessagesResourceWithStreamingResponse:
     def __init__(self, messages: AsyncMessagesResource) -> None:

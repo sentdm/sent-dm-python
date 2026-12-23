@@ -1,14 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
-from typing import Optional, List
-
-from .message_recipient import MessageRecipient
-
+from typing import List, Optional
 from datetime import datetime
 
+from .._models import BaseModel
+from .message_recipient import MessageRecipient
+
 __all__ = ["MessageSendResult"]
+
 
 class MessageSendResult(BaseModel):
     """
@@ -24,6 +23,7 @@ class MessageSendResult(BaseModel):
     scheduled_at is a ScheduledSendMessageResponse, and the endpoint decides which of the two to
     answer with. From always returns this type.
     """
+
     recipients: Optional[List[MessageRecipient]] = None
 
     scheduled_at: Optional[datetime] = None

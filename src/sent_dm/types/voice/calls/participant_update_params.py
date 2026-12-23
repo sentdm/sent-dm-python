@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required, Annotated
+from typing_extensions import Required, Annotated, TypedDict
 
 from ...._utils import PropertyInfo
 
 __all__ = ["ParticipantUpdateParams"]
+
 
 class ParticipantUpdateParams(TypedDict, total=False):
     id: Required[str]

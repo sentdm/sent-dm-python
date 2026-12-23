@@ -1,30 +1,23 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .webhook_secret import WebhookSecret
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .error_detail import ErrorDetail
+from typing import Optional
 
 from .._models import BaseModel
-
 from .api_meta import APIMeta
+from .error_detail import ErrorDetail
+from .webhook_secret import WebhookSecret
 
-__all__ = ["APIResponseOfWebhookSecret", "Data", "Error"]
+__all__ = ["APIResponseOfWebhookSecret"]
 
-Data: TypeAlias = Union[WebhookSecret, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfWebhookSecret(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
+
+    data: Optional[WebhookSecret] = None
     """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

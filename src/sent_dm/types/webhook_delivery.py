@@ -1,32 +1,25 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import Union, Optional
-
-from .message_event import MessageEvent
-
-from .inbound_message_event import InboundMessageEvent
-
-from .template_event import TemplateEvent
-
-from .channel_event import ChannelEvent
-
-from .contact_event import ContactEvent
-
-from .link_event import LinkEvent
-
-from .call_event import CallEvent
-
-from .agent_event import AgentEvent
-
-from typing_extensions import TypeAliasType, TypeAlias
+from datetime import datetime
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
-
-from datetime import datetime
+from .call_event import CallEvent
+from .link_event import LinkEvent
+from .agent_event import AgentEvent
+from .channel_event import ChannelEvent
+from .contact_event import ContactEvent
+from .message_event import MessageEvent
+from .template_event import TemplateEvent
+from .inbound_message_event import InboundMessageEvent
 
 __all__ = ["WebhookDelivery", "EventData"]
 
-EventData: TypeAlias = Union[MessageEvent, InboundMessageEvent, TemplateEvent, ChannelEvent, ContactEvent, LinkEvent, CallEvent, AgentEvent, Optional[object], None]
+EventData: TypeAlias = Union[
+    MessageEvent, InboundMessageEvent, TemplateEvent, ChannelEvent, ContactEvent, LinkEvent, CallEvent, AgentEvent
+]
+
 
 class WebhookDelivery(BaseModel):
     id: Optional[str] = None

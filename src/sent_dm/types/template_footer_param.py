@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Optional, Iterable
+from typing import Iterable, Optional
+from typing_extensions import Required, TypedDict
 
 from .template_variable_param import TemplateVariableParam
 
-from typing_extensions import TypedDict, Required
-
 __all__ = ["TemplateFooterParam"]
+
 
 class TemplateFooterParam(TypedDict, total=False):
     """Footer section of a message template"""
+
     template: Required[str]
     """Nonblank literal footer text. Placeholders are rejected."""
 

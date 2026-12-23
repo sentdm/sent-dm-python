@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
 __all__ = ["UserInviteParams"]
+
 
 class UserInviteParams(TypedDict, total=False):
     email: str
@@ -15,7 +16,7 @@ class UserInviteParams(TypedDict, total=False):
     name: str
     """User full name (required)"""
 
-    role: Literal["admin", "billing", "developer"]
+    role: str
     """User role: admin, billing, or developer (required)"""
 
     sandbox: bool

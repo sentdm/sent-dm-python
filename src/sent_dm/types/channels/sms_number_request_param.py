@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from typing import Optional
-
 from typing_extensions import TypedDict
 
 __all__ = ["SMSNumberRequestParam"]
+
 
 class SMSNumberRequestParam(TypedDict, total=False):
     """
     One entry of numbers: how many numbers to assign in one area code, or in any area code when
     AreaCode is omitted.
     """
+
     area_code: Optional[str]
     """The area code, e.g.
 

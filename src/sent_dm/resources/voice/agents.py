@@ -2,45 +2,40 @@
 
 from __future__ import annotations
 
+from typing import Iterable, Optional
+
 import httpx
 
-from ..._resource import SyncAPIResource, AsyncAPIResource
-
+from ..._types import Body, Omit, Query, Headers, NoneType, NotGiven, SequenceNotStr, omit, not_given
+from ..._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
 from ..._compat import cached_property
-
-from ...types.voice.api_response_of_voice_agent import APIResponseOfVoiceAgent
-
-from ..._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
-
-from ..._base_client import make_request_options, AsyncPaginator
-
-from typing import Optional, Iterable
-
-from ..._types import Omit, omit, SequenceNotStr, NotGiven
-
-from typing_extensions import Literal
-
-from ...types.voice.voice_agent_party_spec_param import VoiceAgentPartySpecParam
-
-from ...types.voice.voice_agent import VoiceAgent
-
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from ..._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
 from ...pagination import SyncVoiceAgentsPage, AsyncVoiceAgentsPage
-
+from ...types.voice import (
+    agent_list_params,
+    agent_create_params,
+    agent_delete_params,
+    agent_update_params,
+    agent_rotate_secret_params,
+)
+from ..._base_client import AsyncPaginator, make_request_options
+from ...types.voice.voice_agent import VoiceAgent
+from ...types.voice.api_response_of_voice_agent import APIResponseOfVoiceAgent
+from ...types.voice.voice_agent_audio_spec_param import VoiceAgentAudioSpecParam
+from ...types.voice.voice_agent_party_spec_param import VoiceAgentPartySpecParam
+from ...types.voice.voice_agent_limits_spec_param import VoiceAgentLimitsSpecParam
+from ...types.voice.voice_agent_speech_spec_param import VoiceAgentSpeechSpecParam
 from ...types.voice.api_response_of_voice_agent_secret import APIResponseOfVoiceAgentSecret
-
-from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from ...types.voice import agent_create_params, agent_update_params
-
-from typing_extensions import Literal, overload
-from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ...types.voice import agent_create_params
-from ...types.voice import agent_update_params
-from ...types.voice import agent_list_params
-from ...types.voice import agent_delete_params
-from ...types.voice import agent_rotate_secret_params
+from ...types.voice.voice_agent_transcripts_spec_param import VoiceAgentTranscriptsSpecParam
 
 __all__ = ["AgentsResource", "AsyncAgentsResource"]
+
 
 class AgentsResource(SyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -51,6 +46,7 @@ class AgentsResource(SyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
+
     @cached_property
     def with_raw_response(self) -> AgentsResourceWithRawResponse:
         """
@@ -70,28 +66,30 @@ class AgentsResource(SyncAPIResource):
         """
         return AgentsResourceWithStreamingResponse(self)
 
-    def create(self,
-    *,
-    audio: Optional[agent_create_params.Audio] | Omit = omit,
-    fallback: Optional[agent_create_params.Fallback] | Omit = omit,
-    greeting: Optional[str] | Omit = omit,
-    limits: Optional[agent_create_params.Limits] | Omit = omit,
-    name: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    session_type: Literal["text", "audio"] | Omit = omit,
-    speech: Optional[agent_create_params.Speech] | Omit = omit,
-    tools: Optional[SequenceNotStr[str]] | Omit = omit,
-    transcripts: Optional[agent_create_params.Transcripts] | Omit = omit,
-    transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
-    websocket_url: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    def create(
+        self,
+        *,
+        audio: Optional[VoiceAgentAudioSpecParam] | Omit = omit,
+        fallback: Optional[VoiceAgentPartySpecParam] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
+        limits: Optional[VoiceAgentLimitsSpecParam] | Omit = omit,
+        name: Optional[str] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        session_type: Optional[str] | Omit = omit,
+        speech: Optional[VoiceAgentSpeechSpecParam] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        transcripts: Optional[VoiceAgentTranscriptsSpecParam] | Omit = omit,
+        transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
+        websocket_url: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         Creates an agent that answers phone calls through the Sent Voice Gateway.
         `session_type` says whether Sent carries the call as text (the caller's speech
@@ -154,40 +152,52 @@ class AgentsResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/voice/agents",
-            body=maybe_transform({
-                "audio": audio,
-                "fallback": fallback,
-                "greeting": greeting,
-                "limits": limits,
-                "name": name,
-                "sandbox": sandbox,
-                "session_type": session_type,
-                "speech": speech,
-                "tools": tools,
-                "transcripts": transcripts,
-                "transfer_targets": transfer_targets,
-                "websocket_url": websocket_url,
-            }, agent_create_params.AgentCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "audio": audio,
+                    "fallback": fallback,
+                    "greeting": greeting,
+                    "limits": limits,
+                    "name": name,
+                    "sandbox": sandbox,
+                    "session_type": session_type,
+                    "speech": speech,
+                    "tools": tools,
+                    "transcripts": transcripts,
+                    "transfer_targets": transfer_targets,
+                    "websocket_url": websocket_url,
+                },
+                agent_create_params.AgentCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    def retrieve(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    def retrieve(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         The agent as stored, without its signing secret.
 
@@ -201,41 +211,41 @@ class AgentsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/voice/agents/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    def update(self,
-    id: str,
-    *,
-    audio: Optional[agent_update_params.Audio] | Omit = omit,
-    fallback: Optional[agent_update_params.Fallback] | Omit = omit,
-    greeting: Optional[str] | Omit = omit,
-    limits: Optional[agent_update_params.Limits] | Omit = omit,
-    name: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    session_type: Literal["text", "audio"] | Omit = omit,
-    speech: Optional[agent_update_params.Speech] | Omit = omit,
-    tools: Optional[SequenceNotStr[str]] | Omit = omit,
-    transcripts: Optional[agent_update_params.Transcripts] | Omit = omit,
-    transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
-    websocket_url: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    def update(
+        self,
+        id: str,
+        *,
+        audio: Optional[VoiceAgentAudioSpecParam] | Omit = omit,
+        fallback: Optional[VoiceAgentPartySpecParam] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
+        limits: Optional[VoiceAgentLimitsSpecParam] | Omit = omit,
+        name: str | Omit = omit,
+        sandbox: bool | Omit = omit,
+        session_type: str | Omit = omit,
+        speech: Optional[VoiceAgentSpeechSpecParam] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        transcripts: Optional[VoiceAgentTranscriptsSpecParam] | Omit = omit,
+        transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
+        websocket_url: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         Changes the fields you name and answers with the agent as stored, the same shape
         `GET` returns.
@@ -290,44 +300,54 @@ class AgentsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._patch(
             path_template("/v3/voice/agents/{id}", id=id),
-            body=maybe_transform({
-                "audio": audio,
-                "fallback": fallback,
-                "greeting": greeting,
-                "limits": limits,
-                "name": name,
-                "sandbox": sandbox,
-                "session_type": session_type,
-                "speech": speech,
-                "tools": tools,
-                "transcripts": transcripts,
-                "transfer_targets": transfer_targets,
-                "websocket_url": websocket_url,
-            }, agent_update_params.AgentUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "audio": audio,
+                    "fallback": fallback,
+                    "greeting": greeting,
+                    "limits": limits,
+                    "name": name,
+                    "sandbox": sandbox,
+                    "session_type": session_type,
+                    "speech": speech,
+                    "tools": tools,
+                    "transcripts": transcripts,
+                    "transfer_targets": transfer_targets,
+                    "websocket_url": websocket_url,
+                },
+                agent_update_params.AgentUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    def list(self,
-    *,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncVoiceAgentsPage[VoiceAgent]:
+    def list(
+        self,
+        *,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SyncVoiceAgentsPage[VoiceAgent]:
         """Your voice agents, newest first.
 
         `page` and `page_size` (1 to 100, default 20)
@@ -344,30 +364,39 @@ class AgentsResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             "/v3/voice/agents",
-            page = SyncVoiceAgentsPage[VoiceAgent],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "page": page,
-                "page_size": page_size,
-            }, agent_list_params.AgentListParams)),
+            page=SyncVoiceAgentsPage[VoiceAgent],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "page": page,
+                        "page_size": page_size,
+                    },
+                    agent_list_params.AgentListParams,
+                ),
+            ),
             model=VoiceAgent,
         )
 
-    def delete(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    def delete(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """Removes the agent.
 
         Calls it already took keep their `agent_id`.
@@ -394,34 +423,32 @@ class AgentsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._delete(
             path_template("/v3/voice/agents/{id}", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, agent_delete_params.AgentDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, agent_delete_params.AgentDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
-    def rotate_secret(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgentSecret:
+    def rotate_secret(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgentSecret:
         """Generates a new `signing_secret` for the agent and returns it.
 
         The previous
@@ -444,21 +471,25 @@ class AgentsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/voice/agents/{id}/rotate-secret", id=id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, agent_rotate_secret_params.AgentRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, agent_rotate_secret_params.AgentRotateSecretParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgentSecret,
         )
+
 
 class AsyncAgentsResource(AsyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -469,6 +500,7 @@ class AsyncAgentsResource(AsyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncAgentsResourceWithRawResponse:
         """
@@ -488,28 +520,30 @@ class AsyncAgentsResource(AsyncAPIResource):
         """
         return AsyncAgentsResourceWithStreamingResponse(self)
 
-    async def create(self,
-    *,
-    audio: Optional[agent_create_params.Audio] | Omit = omit,
-    fallback: Optional[agent_create_params.Fallback] | Omit = omit,
-    greeting: Optional[str] | Omit = omit,
-    limits: Optional[agent_create_params.Limits] | Omit = omit,
-    name: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    session_type: Literal["text", "audio"] | Omit = omit,
-    speech: Optional[agent_create_params.Speech] | Omit = omit,
-    tools: Optional[SequenceNotStr[str]] | Omit = omit,
-    transcripts: Optional[agent_create_params.Transcripts] | Omit = omit,
-    transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
-    websocket_url: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    async def create(
+        self,
+        *,
+        audio: Optional[VoiceAgentAudioSpecParam] | Omit = omit,
+        fallback: Optional[VoiceAgentPartySpecParam] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
+        limits: Optional[VoiceAgentLimitsSpecParam] | Omit = omit,
+        name: Optional[str] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        session_type: Optional[str] | Omit = omit,
+        speech: Optional[VoiceAgentSpeechSpecParam] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        transcripts: Optional[VoiceAgentTranscriptsSpecParam] | Omit = omit,
+        transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
+        websocket_url: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         Creates an agent that answers phone calls through the Sent Voice Gateway.
         `session_type` says whether Sent carries the call as text (the caller's speech
@@ -572,40 +606,52 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/voice/agents",
-            body=await async_maybe_transform({
-                "audio": audio,
-                "fallback": fallback,
-                "greeting": greeting,
-                "limits": limits,
-                "name": name,
-                "sandbox": sandbox,
-                "session_type": session_type,
-                "speech": speech,
-                "tools": tools,
-                "transcripts": transcripts,
-                "transfer_targets": transfer_targets,
-                "websocket_url": websocket_url,
-            }, agent_create_params.AgentCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "audio": audio,
+                    "fallback": fallback,
+                    "greeting": greeting,
+                    "limits": limits,
+                    "name": name,
+                    "sandbox": sandbox,
+                    "session_type": session_type,
+                    "speech": speech,
+                    "tools": tools,
+                    "transcripts": transcripts,
+                    "transfer_targets": transfer_targets,
+                    "websocket_url": websocket_url,
+                },
+                agent_create_params.AgentCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    async def retrieve(self,
-    id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    async def retrieve(
+        self,
+        id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         The agent as stored, without its signing secret.
 
@@ -619,41 +665,41 @@ class AsyncAgentsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/voice/agents/{id}", id=id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    async def update(self,
-    id: str,
-    *,
-    audio: Optional[agent_update_params.Audio] | Omit = omit,
-    fallback: Optional[agent_update_params.Fallback] | Omit = omit,
-    greeting: Optional[str] | Omit = omit,
-    limits: Optional[agent_update_params.Limits] | Omit = omit,
-    name: str | Omit = omit,
-    sandbox: bool | Omit = omit,
-    session_type: Literal["text", "audio"] | Omit = omit,
-    speech: Optional[agent_update_params.Speech] | Omit = omit,
-    tools: Optional[SequenceNotStr[str]] | Omit = omit,
-    transcripts: Optional[agent_update_params.Transcripts] | Omit = omit,
-    transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
-    websocket_url: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgent:
+    async def update(
+        self,
+        id: str,
+        *,
+        audio: Optional[VoiceAgentAudioSpecParam] | Omit = omit,
+        fallback: Optional[VoiceAgentPartySpecParam] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
+        limits: Optional[VoiceAgentLimitsSpecParam] | Omit = omit,
+        name: str | Omit = omit,
+        sandbox: bool | Omit = omit,
+        session_type: str | Omit = omit,
+        speech: Optional[VoiceAgentSpeechSpecParam] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        transcripts: Optional[VoiceAgentTranscriptsSpecParam] | Omit = omit,
+        transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]] | Omit = omit,
+        websocket_url: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgent:
         """
         Changes the fields you name and answers with the agent as stored, the same shape
         `GET` returns.
@@ -708,44 +754,54 @@ class AsyncAgentsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._patch(
             path_template("/v3/voice/agents/{id}", id=id),
-            body=await async_maybe_transform({
-                "audio": audio,
-                "fallback": fallback,
-                "greeting": greeting,
-                "limits": limits,
-                "name": name,
-                "sandbox": sandbox,
-                "session_type": session_type,
-                "speech": speech,
-                "tools": tools,
-                "transcripts": transcripts,
-                "transfer_targets": transfer_targets,
-                "websocket_url": websocket_url,
-            }, agent_update_params.AgentUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "audio": audio,
+                    "fallback": fallback,
+                    "greeting": greeting,
+                    "limits": limits,
+                    "name": name,
+                    "sandbox": sandbox,
+                    "session_type": session_type,
+                    "speech": speech,
+                    "tools": tools,
+                    "transcripts": transcripts,
+                    "transfer_targets": transfer_targets,
+                    "websocket_url": websocket_url,
+                },
+                agent_update_params.AgentUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgent,
         )
 
-    def list(self,
-    *,
-    page: int | Omit = omit,
-    page_size: int | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[VoiceAgent, AsyncVoiceAgentsPage[VoiceAgent]]:
+    def list(
+        self,
+        *,
+        page: int | Omit = omit,
+        page_size: int | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncPaginator[VoiceAgent, AsyncVoiceAgentsPage[VoiceAgent]]:
         """Your voice agents, newest first.
 
         `page` and `page_size` (1 to 100, default 20)
@@ -762,30 +818,39 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get_api_list(
             "/v3/voice/agents",
-            page = AsyncVoiceAgentsPage[VoiceAgent],
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
-                "page": page,
-                "page_size": page_size,
-            }, agent_list_params.AgentListParams)),
+            page=AsyncVoiceAgentsPage[VoiceAgent],
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "page": page,
+                        "page_size": page_size,
+                    },
+                    agent_list_params.AgentListParams,
+                ),
+            ),
             model=VoiceAgent,
         )
 
-    async def delete(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    async def delete(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """Removes the agent.
 
         Calls it already took keep their `agent_id`.
@@ -812,34 +877,32 @@ class AsyncAgentsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/voice/agents/{id}", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, agent_delete_params.AgentDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, agent_delete_params.AgentDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
-    async def rotate_secret(self,
-    id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceAgentSecret:
+    async def rotate_secret(
+        self,
+        id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceAgentSecret:
         """Generates a new `signing_secret` for the agent and returns it.
 
         The previous
@@ -862,21 +925,25 @@ class AsyncAgentsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-          raise ValueError(
-            f'Expected a non-empty value for `id` but received {id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/voice/agents/{id}/rotate-secret", id=id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, agent_rotate_secret_params.AgentRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, agent_rotate_secret_params.AgentRotateSecretParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceAgentSecret,
         )
+
 
 class AgentsResourceWithRawResponse:
     def __init__(self, agents: AgentsResource) -> None:
@@ -901,6 +968,7 @@ class AgentsResourceWithRawResponse:
             agents.rotate_secret,
         )
 
+
 class AsyncAgentsResourceWithRawResponse:
     def __init__(self, agents: AsyncAgentsResource) -> None:
         self._agents = agents
@@ -924,6 +992,7 @@ class AsyncAgentsResourceWithRawResponse:
             agents.rotate_secret,
         )
 
+
 class AgentsResourceWithStreamingResponse:
     def __init__(self, agents: AgentsResource) -> None:
         self._agents = agents
@@ -946,6 +1015,7 @@ class AgentsResourceWithStreamingResponse:
         self.rotate_secret = to_streamed_response_wrapper(
             agents.rotate_secret,
         )
+
 
 class AsyncAgentsResourceWithStreamingResponse:
     def __init__(self, agents: AsyncAgentsResource) -> None:

@@ -2,22 +2,24 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Union
+from typing import Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-
 from .template_definition_param import TemplateDefinitionParam
 
-__all__ = ["TemplateUpdateParams", "Definition"]
+__all__ = ["TemplateUpdateParams"]
+
 
 class TemplateUpdateParams(TypedDict, total=False):
-    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]]
+    category: Optional[str]
     """Template category: MARKETING, UTILITY, AUTHENTICATION"""
 
-    definition: Optional[Definition]
-    """Template definition including header, body, footer, and buttons"""
+    definition: Optional[TemplateDefinitionParam]
+    """
+    Complete definition of a message template including header, body, footer, and
+    buttons
+    """
 
     language: Optional[str]
     """Template language code (e.g., en_US)"""
@@ -41,5 +43,3 @@ class TemplateUpdateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-Definition: TypeAlias = Union[TemplateDefinitionParam, Optional[object]]

@@ -2,34 +2,24 @@
 
 from __future__ import annotations
 
-from .template_body_param import TemplateBodyParam
-
-from typing import Optional, Iterable, Union
-
-from .template_button_param import TemplateButtonParam
-
-from .authentication_config_param import AuthenticationConfigParam
-
-from typing_extensions import TypeAliasType, TypeAlias, TypedDict, Required, Annotated
-
-from .template_footer_param import TemplateFooterParam
-
-from .template_header_param import TemplateHeaderParam
+from typing import Iterable, Optional
+from typing_extensions import Required, Annotated, TypedDict
 
 from .._utils import PropertyInfo
+from .template_body_param import TemplateBodyParam
+from .template_button_param import TemplateButtonParam
+from .template_footer_param import TemplateFooterParam
+from .template_header_param import TemplateHeaderParam
+from .authentication_config_param import AuthenticationConfigParam
 
-__all__ = ["TemplateDefinitionParam", "AuthenticationConfig", "Footer", "Header"]
+__all__ = ["TemplateDefinitionParam"]
 
-AuthenticationConfig: TypeAlias = Union[AuthenticationConfigParam, Optional[object]]
-
-Footer: TypeAlias = Union[TemplateFooterParam, Optional[object]]
-
-Header: TypeAlias = Union[TemplateHeaderParam, Optional[object]]
 
 class TemplateDefinitionParam(TypedDict, total=False):
     """
     Complete definition of a message template including header, body, footer, and buttons
     """
+
     body: Required[TemplateBodyParam]
     """Body section of a message template.
 
@@ -43,8 +33,8 @@ class TemplateDefinitionParam(TypedDict, total=False):
     the copy, but cannot stand alone.
     """
 
-    authentication_config: Annotated[Optional[AuthenticationConfig], PropertyInfo(alias="authenticationConfig")]
-    """Configuration specific to AUTHENTICATION category templates (optional)"""
+    authentication_config: Annotated[Optional[AuthenticationConfigParam], PropertyInfo(alias="authenticationConfig")]
+    """Configuration for AUTHENTICATION category templates"""
 
     buttons: Optional[Iterable[TemplateButtonParam]]
     """Optional list of interactive buttons (e.g., quick replies, URLs, phone numbers)"""
@@ -52,8 +42,8 @@ class TemplateDefinitionParam(TypedDict, total=False):
     definition_version: Annotated[Optional[str], PropertyInfo(alias="definitionVersion")]
     """The version of the template definition format"""
 
-    footer: Optional[Footer]
-    """Optional template footer with optional variables"""
+    footer: Optional[TemplateFooterParam]
+    """Footer section of a message template"""
 
-    header: Optional[Header]
-    """Optional template header with optional variables"""
+    header: Optional[TemplateHeaderParam]
+    """Header section of a message template"""

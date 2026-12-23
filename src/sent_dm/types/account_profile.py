@@ -1,17 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
-
 from datetime import datetime
 
+from .._models import BaseModel
 from .profile_settings import ProfileSettings
 
 __all__ = ["AccountProfile"]
 
+
 class AccountProfile(BaseModel):
     """Profile (sender profile) response for v3 API"""
+
     id: Optional[str] = None
     """Profile unique identifier"""
 

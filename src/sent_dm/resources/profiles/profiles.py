@@ -3,43 +3,44 @@
 from __future__ import annotations
 
 import typing_extensions
+from typing import Optional
 
 import httpx
 
-from ..._resource import SyncAPIResource, AsyncAPIResource
-
-from .campaigns import CampaignsResource, AsyncCampaignsResource, CampaignsResourceWithRawResponse, AsyncCampaignsResourceWithRawResponse, CampaignsResourceWithStreamingResponse, AsyncCampaignsResourceWithStreamingResponse
-
+from ...types import (
+    profile_create_params,
+    profile_delete_params,
+    profile_update_params,
+    profile_complete_params,
+)
+from ..._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
+from ..._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
 from ..._compat import cached_property
-
-from ...types.api_response_of_profile_detail import APIResponseOfProfileDetail
-
-from ..._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
-
+from .campaigns import (
+    CampaignsResource,
+    AsyncCampaignsResource,
+    CampaignsResourceWithRawResponse,
+    AsyncCampaignsResourceWithRawResponse,
+    CampaignsResourceWithStreamingResponse,
+    AsyncCampaignsResourceWithStreamingResponse,
+)
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from ..._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
 from ..._base_client import make_request_options
-
-from typing import Optional
-
-from ..._types import Omit, omit, NotGiven
-
-from typing_extensions import Literal
-
+from ...types.payment_details_param import PaymentDetailsParam
+from ...types.brands_brand_data_param import BrandsBrandDataParam
+from ...types.billing_contact_info_param import BillingContactInfoParam
 from ...types.api_response_of_profiles_list import APIResponseOfProfilesList
-
+from ...types.api_response_of_profile_detail import APIResponseOfProfileDetail
 from ...types.api_response_of_profile_completion_result import APIResponseOfProfileCompletionResult
 
-from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from ...types import profile_create_params, profile_update_params
-
-from typing_extensions import Literal, overload
-from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ...types import profile_create_params
-from ...types import profile_update_params
-from ...types import profile_delete_params
-from ...types import profile_complete_params
-
 __all__ = ["ProfilesResource", "AsyncProfilesResource"]
+
 
 class ProfilesResource(SyncAPIResource):
     """**Deprecated — use Sender Profiles.**
@@ -48,6 +49,7 @@ class ProfilesResource(SyncAPIResource):
 
     New integrations should not start here.
     """
+
     @cached_property
     def campaigns(self) -> CampaignsResource:
         """**Deprecated — use Sender Profiles.**
@@ -78,32 +80,34 @@ class ProfilesResource(SyncAPIResource):
         return ProfilesResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    def create(self,
-    *,
-    allow_contact_sharing: Optional[bool] | Omit = omit,
-    allow_template_sharing: Optional[bool] | Omit = omit,
-    billing_contact: Optional[profile_create_params.BillingContact] | Omit = omit,
-    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]] | Omit = omit,
-    brand: Optional[profile_create_params.Brand] | Omit = omit,
-    description: Optional[str] | Omit = omit,
-    icon: Optional[str] | Omit = omit,
-    inherit_contacts: Optional[bool] | Omit = omit,
-    inherit_tcr_brand: Optional[bool] | Omit = omit,
-    inherit_tcr_campaign: Optional[bool] | Omit = omit,
-    inherit_templates: Optional[bool] | Omit = omit,
-    name: str | Omit = omit,
-    payment_details: Optional[profile_create_params.PaymentDetails] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    short_name: Optional[str] | Omit = omit,
-    whatsapp_business_account: Optional[profile_create_params.WhatsappBusinessAccount] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    def create(
+        self,
+        *,
+        allow_contact_sharing: Optional[bool] | Omit = omit,
+        allow_template_sharing: Optional[bool] | Omit = omit,
+        billing_contact: Optional[BillingContactInfoParam] | Omit = omit,
+        billing_model: Optional[str] | Omit = omit,
+        brand: Optional[BrandsBrandDataParam] | Omit = omit,
+        description: Optional[str] | Omit = omit,
+        icon: Optional[str] | Omit = omit,
+        inherit_contacts: Optional[bool] | Omit = omit,
+        inherit_tcr_brand: Optional[bool] | Omit = omit,
+        inherit_tcr_campaign: Optional[bool] | Omit = omit,
+        inherit_templates: Optional[bool] | Omit = omit,
+        name: str | Omit = omit,
+        payment_details: Optional[PaymentDetailsParam] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        short_name: Optional[str] | Omit = omit,
+        whatsapp_business_account: Optional[profile_create_params.WhatsappBusinessAccount] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -156,9 +160,9 @@ class ProfilesResource(SyncAPIResource):
               one are logged, so we can tell when nobody sends them any more and the fields
               can go for real.
 
-          billing_contact: Required for validation when explicitly selecting profile or
-              profile_and_organization. This legacy field does not change the invoice
-              recipient.
+          billing_contact: Legacy contact validated on explicit profile billing selections at creation and
+              on switches to profile billing. Supplying a contact does not update invoice
+              delivery.
 
           billing_model:
               Billing model: profile, organization, or profile_and_organization (default:
@@ -171,9 +175,7 @@ class ProfilesResource(SyncAPIResource):
               - "profile_and_organization": the profile is billed first with the organization
                 as fallback.
 
-          brand: Brand and KYC information for this profile (optional). When provided, creates
-              the brand associated with this profile. Cannot be set when inherit_tcr_brand is
-              true.
+          brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
@@ -195,8 +197,10 @@ class ProfilesResource(SyncAPIResource):
               only letters, numbers, and spaces, and include at least one letter. Example:
               "SALES", "Mkt 2", "Support1".
 
-          whatsapp_business_account: Direct WhatsApp Business Account credentials for this profile. When omitted, the
-              profile is created without a WhatsApp account.
+          whatsapp_business_account: Direct WhatsApp Business Account credentials for a profile. An omitted account
+              leaves WhatsApp unconfigured; it is never inherited. Credentials must be
+              obtained from Meta Business Manager by creating a System User with
+              whatsapp_business_messaging and whatsapp_business_management scopes.
 
           extra_headers: Send extra headers
 
@@ -206,45 +210,57 @@ class ProfilesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/profiles",
-            body=maybe_transform({
-                "allow_contact_sharing": allow_contact_sharing,
-                "allow_template_sharing": allow_template_sharing,
-                "billing_contact": billing_contact,
-                "billing_model": billing_model,
-                "brand": brand,
-                "description": description,
-                "icon": icon,
-                "inherit_contacts": inherit_contacts,
-                "inherit_tcr_brand": inherit_tcr_brand,
-                "inherit_tcr_campaign": inherit_tcr_campaign,
-                "inherit_templates": inherit_templates,
-                "name": name,
-                "payment_details": payment_details,
-                "sandbox": sandbox,
-                "short_name": short_name,
-                "whatsapp_business_account": whatsapp_business_account,
-            }, profile_create_params.ProfileCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "allow_contact_sharing": allow_contact_sharing,
+                    "allow_template_sharing": allow_template_sharing,
+                    "billing_contact": billing_contact,
+                    "billing_model": billing_model,
+                    "brand": brand,
+                    "description": description,
+                    "icon": icon,
+                    "inherit_contacts": inherit_contacts,
+                    "inherit_tcr_brand": inherit_tcr_brand,
+                    "inherit_tcr_campaign": inherit_tcr_campaign,
+                    "inherit_templates": inherit_templates,
+                    "name": name,
+                    "payment_details": payment_details,
+                    "sandbox": sandbox,
+                    "short_name": short_name,
+                    "whatsapp_business_account": whatsapp_business_account,
+                },
+                profile_create_params.ProfileCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    def retrieve(self,
-    profile_id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    def retrieve(
+        self,
+        profile_id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -266,50 +282,50 @@ class ProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    def update(self,
-    profile_id: str,
-    *,
-    allow_contact_sharing: Optional[bool] | Omit = omit,
-    allow_number_change_during_onboarding: Optional[bool] | Omit = omit,
-    allow_template_sharing: Optional[bool] | Omit = omit,
-    billing_contact: Optional[profile_update_params.BillingContact] | Omit = omit,
-    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]] | Omit = omit,
-    brand: Optional[profile_update_params.Brand] | Omit = omit,
-    description: Optional[str] | Omit = omit,
-    icon: Optional[str] | Omit = omit,
-    inherit_contacts: Optional[bool] | Omit = omit,
-    inherit_tcr_brand: Optional[bool] | Omit = omit,
-    inherit_tcr_campaign: Optional[bool] | Omit = omit,
-    inherit_templates: Optional[bool] | Omit = omit,
-    name: Optional[str] | Omit = omit,
-    payment_details: Optional[profile_update_params.PaymentDetails] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sending_phone_number: Optional[str] | Omit = omit,
-    sending_phone_number_profile_id: Optional[str] | Omit = omit,
-    sending_whatsapp_number_profile_id: Optional[str] | Omit = omit,
-    short_name: Optional[str] | Omit = omit,
-    whatsapp_phone_number: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    def update(
+        self,
+        profile_id: str,
+        *,
+        allow_contact_sharing: Optional[bool] | Omit = omit,
+        allow_number_change_during_onboarding: Optional[bool] | Omit = omit,
+        allow_template_sharing: Optional[bool] | Omit = omit,
+        billing_contact: Optional[BillingContactInfoParam] | Omit = omit,
+        billing_model: Optional[str] | Omit = omit,
+        brand: Optional[BrandsBrandDataParam] | Omit = omit,
+        description: Optional[str] | Omit = omit,
+        icon: Optional[str] | Omit = omit,
+        inherit_contacts: Optional[bool] | Omit = omit,
+        inherit_tcr_brand: Optional[bool] | Omit = omit,
+        inherit_tcr_campaign: Optional[bool] | Omit = omit,
+        inherit_templates: Optional[bool] | Omit = omit,
+        name: Optional[str] | Omit = omit,
+        payment_details: Optional[PaymentDetailsParam] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sending_phone_number: Optional[str] | Omit = omit,
+        sending_phone_number_profile_id: Optional[str] | Omit = omit,
+        sending_whatsapp_number_profile_id: Optional[str] | Omit = omit,
+        short_name: Optional[str] | Omit = omit,
+        whatsapp_phone_number: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -369,8 +385,9 @@ class ProfilesResource(SyncAPIResource):
 
           allow_number_change_during_onboarding: Whether number changes are allowed during onboarding (optional)
 
-          billing_contact: Required when switching to profile or profile_and_organization. Validated but
-              never saved. A request with only this field returns 400, including in sandbox.
+          billing_contact: Legacy contact validated on explicit profile billing selections at creation and
+              on switches to profile billing. Supplying a contact does not update invoice
+              delivery.
 
           billing_model: Billing model: profile, organization, or profile_and_organization (optional).
               Switching to either profile billing model requires billing_contact.
@@ -381,10 +398,7 @@ class ProfilesResource(SyncAPIResource):
               - "profile_and_organization": the profile is billed first with the organization
                 as fallback.
 
-          brand: Brand and KYC information for this profile (optional). When provided, creates or
-              updates the brand associated with this profile. Cannot be set when
-              inherit_tcr_brand is true. Once a brand has been submitted to TCR it cannot be
-              modified.
+          brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
@@ -428,51 +442,61 @@ class ProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._patch(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            body=maybe_transform({
-                "allow_contact_sharing": allow_contact_sharing,
-                "allow_number_change_during_onboarding": allow_number_change_during_onboarding,
-                "allow_template_sharing": allow_template_sharing,
-                "billing_contact": billing_contact,
-                "billing_model": billing_model,
-                "brand": brand,
-                "description": description,
-                "icon": icon,
-                "inherit_contacts": inherit_contacts,
-                "inherit_tcr_brand": inherit_tcr_brand,
-                "inherit_tcr_campaign": inherit_tcr_campaign,
-                "inherit_templates": inherit_templates,
-                "name": name,
-                "payment_details": payment_details,
-                "sandbox": sandbox,
-                "sending_phone_number": sending_phone_number,
-                "sending_phone_number_profile_id": sending_phone_number_profile_id,
-                "sending_whatsapp_number_profile_id": sending_whatsapp_number_profile_id,
-                "short_name": short_name,
-                "whatsapp_phone_number": whatsapp_phone_number,
-            }, profile_update_params.ProfileUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "allow_contact_sharing": allow_contact_sharing,
+                    "allow_number_change_during_onboarding": allow_number_change_during_onboarding,
+                    "allow_template_sharing": allow_template_sharing,
+                    "billing_contact": billing_contact,
+                    "billing_model": billing_model,
+                    "brand": brand,
+                    "description": description,
+                    "icon": icon,
+                    "inherit_contacts": inherit_contacts,
+                    "inherit_tcr_brand": inherit_tcr_brand,
+                    "inherit_tcr_campaign": inherit_tcr_campaign,
+                    "inherit_templates": inherit_templates,
+                    "name": name,
+                    "payment_details": payment_details,
+                    "sandbox": sandbox,
+                    "sending_phone_number": sending_phone_number,
+                    "sending_phone_number_profile_id": sending_phone_number_profile_id,
+                    "sending_whatsapp_number_profile_id": sending_whatsapp_number_profile_id,
+                    "short_name": short_name,
+                    "whatsapp_phone_number": whatsapp_phone_number,
+                },
+                profile_update_params.ProfileUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfilesList:
+    def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfilesList:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -494,27 +518,29 @@ class ProfilesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/profiles",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfilesList,
         )
 
     @typing_extensions.deprecated("deprecated")
-    def delete(self,
-    profile_id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    def delete(
+        self,
+        profile_id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -548,36 +574,34 @@ class ProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._delete(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, profile_delete_params.ProfileDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, profile_delete_params.ProfileDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
     @typing_extensions.deprecated("deprecated")
-    def complete(self,
-    profile_id: str,
-    *,
-    web_hook_url: str,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileCompletionResult:
+    def complete(
+        self,
+        profile_id: str,
+        *,
+        web_hook_url: str,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileCompletionResult:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -636,22 +660,31 @@ class ProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/profiles/{profile_id}/complete", profile_id=profile_id),
-            body=maybe_transform({
-                "web_hook_url": web_hook_url,
-                "sandbox": sandbox,
-            }, profile_complete_params.ProfileCompleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "web_hook_url": web_hook_url,
+                    "sandbox": sandbox,
+                },
+                profile_complete_params.ProfileCompleteParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileCompletionResult,
         )
+
 
 class AsyncProfilesResource(AsyncAPIResource):
     """**Deprecated — use Sender Profiles.**
@@ -660,6 +693,7 @@ class AsyncProfilesResource(AsyncAPIResource):
 
     New integrations should not start here.
     """
+
     @cached_property
     def campaigns(self) -> AsyncCampaignsResource:
         """**Deprecated — use Sender Profiles.**
@@ -690,32 +724,34 @@ class AsyncProfilesResource(AsyncAPIResource):
         return AsyncProfilesResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    async def create(self,
-    *,
-    allow_contact_sharing: Optional[bool] | Omit = omit,
-    allow_template_sharing: Optional[bool] | Omit = omit,
-    billing_contact: Optional[profile_create_params.BillingContact] | Omit = omit,
-    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]] | Omit = omit,
-    brand: Optional[profile_create_params.Brand] | Omit = omit,
-    description: Optional[str] | Omit = omit,
-    icon: Optional[str] | Omit = omit,
-    inherit_contacts: Optional[bool] | Omit = omit,
-    inherit_tcr_brand: Optional[bool] | Omit = omit,
-    inherit_tcr_campaign: Optional[bool] | Omit = omit,
-    inherit_templates: Optional[bool] | Omit = omit,
-    name: str | Omit = omit,
-    payment_details: Optional[profile_create_params.PaymentDetails] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    short_name: Optional[str] | Omit = omit,
-    whatsapp_business_account: Optional[profile_create_params.WhatsappBusinessAccount] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    async def create(
+        self,
+        *,
+        allow_contact_sharing: Optional[bool] | Omit = omit,
+        allow_template_sharing: Optional[bool] | Omit = omit,
+        billing_contact: Optional[BillingContactInfoParam] | Omit = omit,
+        billing_model: Optional[str] | Omit = omit,
+        brand: Optional[BrandsBrandDataParam] | Omit = omit,
+        description: Optional[str] | Omit = omit,
+        icon: Optional[str] | Omit = omit,
+        inherit_contacts: Optional[bool] | Omit = omit,
+        inherit_tcr_brand: Optional[bool] | Omit = omit,
+        inherit_tcr_campaign: Optional[bool] | Omit = omit,
+        inherit_templates: Optional[bool] | Omit = omit,
+        name: str | Omit = omit,
+        payment_details: Optional[PaymentDetailsParam] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        short_name: Optional[str] | Omit = omit,
+        whatsapp_business_account: Optional[profile_create_params.WhatsappBusinessAccount] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -768,9 +804,9 @@ class AsyncProfilesResource(AsyncAPIResource):
               one are logged, so we can tell when nobody sends them any more and the fields
               can go for real.
 
-          billing_contact: Required for validation when explicitly selecting profile or
-              profile_and_organization. This legacy field does not change the invoice
-              recipient.
+          billing_contact: Legacy contact validated on explicit profile billing selections at creation and
+              on switches to profile billing. Supplying a contact does not update invoice
+              delivery.
 
           billing_model:
               Billing model: profile, organization, or profile_and_organization (default:
@@ -783,9 +819,7 @@ class AsyncProfilesResource(AsyncAPIResource):
               - "profile_and_organization": the profile is billed first with the organization
                 as fallback.
 
-          brand: Brand and KYC information for this profile (optional). When provided, creates
-              the brand associated with this profile. Cannot be set when inherit_tcr_brand is
-              true.
+          brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
@@ -807,8 +841,10 @@ class AsyncProfilesResource(AsyncAPIResource):
               only letters, numbers, and spaces, and include at least one letter. Example:
               "SALES", "Mkt 2", "Support1".
 
-          whatsapp_business_account: Direct WhatsApp Business Account credentials for this profile. When omitted, the
-              profile is created without a WhatsApp account.
+          whatsapp_business_account: Direct WhatsApp Business Account credentials for a profile. An omitted account
+              leaves WhatsApp unconfigured; it is never inherited. Credentials must be
+              obtained from Meta Business Manager by creating a System User with
+              whatsapp_business_messaging and whatsapp_business_management scopes.
 
           extra_headers: Send extra headers
 
@@ -818,45 +854,57 @@ class AsyncProfilesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/profiles",
-            body=await async_maybe_transform({
-                "allow_contact_sharing": allow_contact_sharing,
-                "allow_template_sharing": allow_template_sharing,
-                "billing_contact": billing_contact,
-                "billing_model": billing_model,
-                "brand": brand,
-                "description": description,
-                "icon": icon,
-                "inherit_contacts": inherit_contacts,
-                "inherit_tcr_brand": inherit_tcr_brand,
-                "inherit_tcr_campaign": inherit_tcr_campaign,
-                "inherit_templates": inherit_templates,
-                "name": name,
-                "payment_details": payment_details,
-                "sandbox": sandbox,
-                "short_name": short_name,
-                "whatsapp_business_account": whatsapp_business_account,
-            }, profile_create_params.ProfileCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "allow_contact_sharing": allow_contact_sharing,
+                    "allow_template_sharing": allow_template_sharing,
+                    "billing_contact": billing_contact,
+                    "billing_model": billing_model,
+                    "brand": brand,
+                    "description": description,
+                    "icon": icon,
+                    "inherit_contacts": inherit_contacts,
+                    "inherit_tcr_brand": inherit_tcr_brand,
+                    "inherit_tcr_campaign": inherit_tcr_campaign,
+                    "inherit_templates": inherit_templates,
+                    "name": name,
+                    "payment_details": payment_details,
+                    "sandbox": sandbox,
+                    "short_name": short_name,
+                    "whatsapp_business_account": whatsapp_business_account,
+                },
+                profile_create_params.ProfileCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    async def retrieve(self,
-    profile_id: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    async def retrieve(
+        self,
+        profile_id: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -878,50 +926,50 @@ class AsyncProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    async def update(self,
-    profile_id: str,
-    *,
-    allow_contact_sharing: Optional[bool] | Omit = omit,
-    allow_number_change_during_onboarding: Optional[bool] | Omit = omit,
-    allow_template_sharing: Optional[bool] | Omit = omit,
-    billing_contact: Optional[profile_update_params.BillingContact] | Omit = omit,
-    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]] | Omit = omit,
-    brand: Optional[profile_update_params.Brand] | Omit = omit,
-    description: Optional[str] | Omit = omit,
-    icon: Optional[str] | Omit = omit,
-    inherit_contacts: Optional[bool] | Omit = omit,
-    inherit_tcr_brand: Optional[bool] | Omit = omit,
-    inherit_tcr_campaign: Optional[bool] | Omit = omit,
-    inherit_templates: Optional[bool] | Omit = omit,
-    name: Optional[str] | Omit = omit,
-    payment_details: Optional[profile_update_params.PaymentDetails] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sending_phone_number: Optional[str] | Omit = omit,
-    sending_phone_number_profile_id: Optional[str] | Omit = omit,
-    sending_whatsapp_number_profile_id: Optional[str] | Omit = omit,
-    short_name: Optional[str] | Omit = omit,
-    whatsapp_phone_number: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileDetail:
+    async def update(
+        self,
+        profile_id: str,
+        *,
+        allow_contact_sharing: Optional[bool] | Omit = omit,
+        allow_number_change_during_onboarding: Optional[bool] | Omit = omit,
+        allow_template_sharing: Optional[bool] | Omit = omit,
+        billing_contact: Optional[BillingContactInfoParam] | Omit = omit,
+        billing_model: Optional[str] | Omit = omit,
+        brand: Optional[BrandsBrandDataParam] | Omit = omit,
+        description: Optional[str] | Omit = omit,
+        icon: Optional[str] | Omit = omit,
+        inherit_contacts: Optional[bool] | Omit = omit,
+        inherit_tcr_brand: Optional[bool] | Omit = omit,
+        inherit_tcr_campaign: Optional[bool] | Omit = omit,
+        inherit_templates: Optional[bool] | Omit = omit,
+        name: Optional[str] | Omit = omit,
+        payment_details: Optional[PaymentDetailsParam] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sending_phone_number: Optional[str] | Omit = omit,
+        sending_phone_number_profile_id: Optional[str] | Omit = omit,
+        sending_whatsapp_number_profile_id: Optional[str] | Omit = omit,
+        short_name: Optional[str] | Omit = omit,
+        whatsapp_phone_number: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileDetail:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -981,8 +1029,9 @@ class AsyncProfilesResource(AsyncAPIResource):
 
           allow_number_change_during_onboarding: Whether number changes are allowed during onboarding (optional)
 
-          billing_contact: Required when switching to profile or profile_and_organization. Validated but
-              never saved. A request with only this field returns 400, including in sandbox.
+          billing_contact: Legacy contact validated on explicit profile billing selections at creation and
+              on switches to profile billing. Supplying a contact does not update invoice
+              delivery.
 
           billing_model: Billing model: profile, organization, or profile_and_organization (optional).
               Switching to either profile billing model requires billing_contact.
@@ -993,10 +1042,7 @@ class AsyncProfilesResource(AsyncAPIResource):
               - "profile_and_organization": the profile is billed first with the organization
                 as fallback.
 
-          brand: Brand and KYC information for this profile (optional). When provided, creates or
-              updates the brand associated with this profile. Cannot be set when
-              inherit_tcr_brand is true. Once a brand has been submitted to TCR it cannot be
-              modified.
+          brand: Brand and KYC data grouped into contact, business, and compliance sections
 
           description: Profile description (optional)
 
@@ -1040,51 +1086,61 @@ class AsyncProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._patch(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            body=await async_maybe_transform({
-                "allow_contact_sharing": allow_contact_sharing,
-                "allow_number_change_during_onboarding": allow_number_change_during_onboarding,
-                "allow_template_sharing": allow_template_sharing,
-                "billing_contact": billing_contact,
-                "billing_model": billing_model,
-                "brand": brand,
-                "description": description,
-                "icon": icon,
-                "inherit_contacts": inherit_contacts,
-                "inherit_tcr_brand": inherit_tcr_brand,
-                "inherit_tcr_campaign": inherit_tcr_campaign,
-                "inherit_templates": inherit_templates,
-                "name": name,
-                "payment_details": payment_details,
-                "sandbox": sandbox,
-                "sending_phone_number": sending_phone_number,
-                "sending_phone_number_profile_id": sending_phone_number_profile_id,
-                "sending_whatsapp_number_profile_id": sending_whatsapp_number_profile_id,
-                "short_name": short_name,
-                "whatsapp_phone_number": whatsapp_phone_number,
-            }, profile_update_params.ProfileUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "allow_contact_sharing": allow_contact_sharing,
+                    "allow_number_change_during_onboarding": allow_number_change_during_onboarding,
+                    "allow_template_sharing": allow_template_sharing,
+                    "billing_contact": billing_contact,
+                    "billing_model": billing_model,
+                    "brand": brand,
+                    "description": description,
+                    "icon": icon,
+                    "inherit_contacts": inherit_contacts,
+                    "inherit_tcr_brand": inherit_tcr_brand,
+                    "inherit_tcr_campaign": inherit_tcr_campaign,
+                    "inherit_templates": inherit_templates,
+                    "name": name,
+                    "payment_details": payment_details,
+                    "sandbox": sandbox,
+                    "sending_phone_number": sending_phone_number,
+                    "sending_phone_number_profile_id": sending_phone_number_profile_id,
+                    "sending_whatsapp_number_profile_id": sending_whatsapp_number_profile_id,
+                    "short_name": short_name,
+                    "whatsapp_phone_number": whatsapp_phone_number,
+                },
+                profile_update_params.ProfileUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileDetail,
         )
 
     @typing_extensions.deprecated("deprecated")
-    async def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfilesList:
+    async def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfilesList:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -1106,27 +1162,29 @@ class AsyncProfilesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/profiles",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfilesList,
         )
 
     @typing_extensions.deprecated("deprecated")
-    async def delete(self,
-    profile_id: str,
-    *,
-    sandbox: bool | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+    async def delete(
+        self,
+        profile_id: str,
+        *,
+        sandbox: bool | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -1160,36 +1218,34 @@ class AsyncProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/profiles/{profile_id}", profile_id=profile_id),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, profile_delete_params.ProfileDeleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, profile_delete_params.ProfileDeleteParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=NoneType,
         )
 
     @typing_extensions.deprecated("deprecated")
-    async def complete(self,
-    profile_id: str,
-    *,
-    web_hook_url: str,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfProfileCompletionResult:
+    async def complete(
+        self,
+        profile_id: str,
+        *,
+        web_hook_url: str,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfProfileCompletionResult:
         """
         **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be
         removed in a future release. It still behaves exactly as before, so nothing
@@ -1248,56 +1304,65 @@ class AsyncProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not profile_id:
-          raise ValueError(
-            f'Expected a non-empty value for `profile_id` but received {profile_id!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `profile_id` but received {profile_id!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/profiles/{profile_id}/complete", profile_id=profile_id),
-            body=await async_maybe_transform({
-                "web_hook_url": web_hook_url,
-                "sandbox": sandbox,
-            }, profile_complete_params.ProfileCompleteParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "web_hook_url": web_hook_url,
+                    "sandbox": sandbox,
+                },
+                profile_complete_params.ProfileCompleteParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfProfileCompletionResult,
         )
+
 
 class ProfilesResourceWithRawResponse:
     def __init__(self, profiles: ProfilesResource) -> None:
         self._profiles = profiles
 
         self.create = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.create , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.create,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.retrieve = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.retrieve , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.retrieve,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.update = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.update , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.update,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.list = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.list , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.delete = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.delete , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.delete,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.complete = (  # pyright: ignore[reportDeprecated]
-        to_raw_response_wrapper(
-            profiles.complete , # pyright: ignore[reportDeprecated],
-        )
+            to_raw_response_wrapper(
+                profiles.complete,  # pyright: ignore[reportDeprecated],
+            )
         )
 
     @cached_property
@@ -1310,39 +1375,40 @@ class ProfilesResourceWithRawResponse:
         """
         return CampaignsResourceWithRawResponse(self._profiles.campaigns)
 
+
 class AsyncProfilesResourceWithRawResponse:
     def __init__(self, profiles: AsyncProfilesResource) -> None:
         self._profiles = profiles
 
         self.create = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.create , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.create,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.retrieve = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.retrieve , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.retrieve,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.update = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.update , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.update,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.list = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.list , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.delete = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.delete , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.delete,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.complete = (  # pyright: ignore[reportDeprecated]
-        async_to_raw_response_wrapper(
-            profiles.complete , # pyright: ignore[reportDeprecated],
-        )
+            async_to_raw_response_wrapper(
+                profiles.complete,  # pyright: ignore[reportDeprecated],
+            )
         )
 
     @cached_property
@@ -1355,39 +1421,40 @@ class AsyncProfilesResourceWithRawResponse:
         """
         return AsyncCampaignsResourceWithRawResponse(self._profiles.campaigns)
 
+
 class ProfilesResourceWithStreamingResponse:
     def __init__(self, profiles: ProfilesResource) -> None:
         self._profiles = profiles
 
         self.create = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.create , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.create,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.retrieve = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.retrieve , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.retrieve,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.update = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.update , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.update,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.list = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.list , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.delete = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.delete , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.delete,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.complete = (  # pyright: ignore[reportDeprecated]
-        to_streamed_response_wrapper(
-            profiles.complete , # pyright: ignore[reportDeprecated],
-        )
+            to_streamed_response_wrapper(
+                profiles.complete,  # pyright: ignore[reportDeprecated],
+            )
         )
 
     @cached_property
@@ -1400,39 +1467,40 @@ class ProfilesResourceWithStreamingResponse:
         """
         return CampaignsResourceWithStreamingResponse(self._profiles.campaigns)
 
+
 class AsyncProfilesResourceWithStreamingResponse:
     def __init__(self, profiles: AsyncProfilesResource) -> None:
         self._profiles = profiles
 
         self.create = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.create , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.create,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.retrieve = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.retrieve , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.retrieve,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.update = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.update , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.update,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.list = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.list , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.delete = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.delete , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.delete,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.complete = (  # pyright: ignore[reportDeprecated]
-        async_to_streamed_response_wrapper(
-            profiles.complete , # pyright: ignore[reportDeprecated],
-        )
+            async_to_streamed_response_wrapper(
+                profiles.complete,  # pyright: ignore[reportDeprecated],
+            )
         )
 
     @cached_property

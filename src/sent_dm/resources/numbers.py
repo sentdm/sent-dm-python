@@ -4,30 +4,28 @@ from __future__ import annotations
 
 import httpx
 
-from .._resource import SyncAPIResource, AsyncAPIResource
-
+from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from .._utils import path_template, strip_not_given
 from .._compat import cached_property
-
-from .._utils import path_template, strip_not_given, is_given
-
+from .._resource import SyncAPIResource, AsyncAPIResource
+from .._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from .._base_client import make_request_options
 from ..types.api_response_of_number_lookup_result import APIResponseOfNumberLookupResult
 
-from .._base_client import make_request_options
-
-from .._types import Omit, omit, NotGiven
-
-from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-
 __all__ = ["NumbersResource", "AsyncNumbersResource"]
+
 
 class NumbersResource(SyncAPIResource):
     """What a phone number actually is, before you send to it.
 
     A lookup returns the number's country, line type and carrier, which is what decides whether it is reachable on a channel and what it costs. Worth doing on import rather than on send: a landline in a contact list is a message that can never be delivered.
     """
+
     @cached_property
     def with_raw_response(self) -> NumbersResourceWithRawResponse:
         """
@@ -47,16 +45,18 @@ class NumbersResource(SyncAPIResource):
         """
         return NumbersResourceWithStreamingResponse(self)
 
-    def lookup(self,
-    phone_number: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfNumberLookupResult:
+    def lookup(
+        self,
+        phone_number: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfNumberLookupResult:
         """Looks up a normalized phone number.
 
         Available fields depend on the provider: a
@@ -75,23 +75,23 @@ class NumbersResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not phone_number:
-          raise ValueError(
-            f'Expected a non-empty value for `phone_number` but received {phone_number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `phone_number` but received {phone_number!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/numbers/lookup/{phone_number}", phone_number=phone_number),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfNumberLookupResult,
         )
+
 
 class AsyncNumbersResource(AsyncAPIResource):
     """What a phone number actually is, before you send to it.
 
     A lookup returns the number's country, line type and carrier, which is what decides whether it is reachable on a channel and what it costs. Worth doing on import rather than on send: a landline in a contact list is a message that can never be delivered.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncNumbersResourceWithRawResponse:
         """
@@ -111,16 +111,18 @@ class AsyncNumbersResource(AsyncAPIResource):
         """
         return AsyncNumbersResourceWithStreamingResponse(self)
 
-    async def lookup(self,
-    phone_number: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfNumberLookupResult:
+    async def lookup(
+        self,
+        phone_number: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfNumberLookupResult:
         """Looks up a normalized phone number.
 
         Available fields depend on the provider: a
@@ -139,17 +141,16 @@ class AsyncNumbersResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not phone_number:
-          raise ValueError(
-            f'Expected a non-empty value for `phone_number` but received {phone_number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `phone_number` but received {phone_number!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/numbers/lookup/{phone_number}", phone_number=phone_number),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfNumberLookupResult,
         )
+
 
 class NumbersResourceWithRawResponse:
     def __init__(self, numbers: NumbersResource) -> None:
@@ -159,6 +160,7 @@ class NumbersResourceWithRawResponse:
             numbers.lookup,
         )
 
+
 class AsyncNumbersResourceWithRawResponse:
     def __init__(self, numbers: AsyncNumbersResource) -> None:
         self._numbers = numbers
@@ -167,6 +169,7 @@ class AsyncNumbersResourceWithRawResponse:
             numbers.lookup,
         )
 
+
 class NumbersResourceWithStreamingResponse:
     def __init__(self, numbers: NumbersResource) -> None:
         self._numbers = numbers
@@ -174,6 +177,7 @@ class NumbersResourceWithStreamingResponse:
         self.lookup = to_streamed_response_wrapper(
             numbers.lookup,
         )
+
 
 class AsyncNumbersResourceWithStreamingResponse:
     def __init__(self, numbers: AsyncNumbersResource) -> None:

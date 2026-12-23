@@ -1,23 +1,21 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
-from typing import Optional, List
-
+from typing import List, Optional
 from datetime import datetime
-
-from .call_party import CallParty
 
 from pydantic import Field as FieldInfo
 
 from .call_leg import CallLeg
-
+from ..._models import BaseModel
+from .call_party import CallParty
 from .call_timeline_entry import CallTimelineEntry
 
 __all__ = ["Call"]
 
+
 class Call(BaseModel):
     """A call record"""
+
     id: Optional[str] = None
     """
     The call id, the same one carried by the call.request question and every call
@@ -71,7 +69,7 @@ class Call(BaseModel):
     completed, and when it failed without a recorded reason.
     """
 
-    from_: Optional[CallParty] = FieldInfo(alias = "from", default = None)
+    from_: Optional[CallParty] = FieldInfo(alias="from", default=None)
     """One end of a call"""
 
     legs: Optional[List[CallLeg]] = None

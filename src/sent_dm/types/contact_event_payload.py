@@ -1,12 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
 from pydantic import Field as FieldInfo
 
+from .._models import BaseModel
+
 __all__ = ["ContactEventPayload"]
+
 
 class ContactEventPayload(BaseModel):
     """
@@ -31,6 +32,7 @@ class ContactEventPayload(BaseModel):
     timestamp. Retries carry the same X-Webhook-Event-ID header, which is what to
     deduplicate on.
     """
+
     opt_out: bool
     """
     Whether the contact is opted out after this signal — the state to write to your
@@ -79,7 +81,7 @@ class ContactEventPayload(BaseModel):
     exist yet, so this identifier is always resolvable against the contacts API.
     """
 
-    from_: Optional[str] = FieldInfo(alias = "from", default = None)
+    from_: Optional[str] = FieldInfo(alias="from", default=None)
     """
     The contact's number, in E.164 format with the leading + — who raised the
     signal. The same party message.received publishes as inbound_number.

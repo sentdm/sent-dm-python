@@ -1,21 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
-
-from .template_header_location import TemplateHeaderLocation
-
-from typing_extensions import TypeAliasType, TypeAlias
+from typing import List, Optional
 
 from .._models import BaseModel
-
 from .template_variable import TemplateVariable
+from .template_header_location import TemplateHeaderLocation
 
-__all__ = ["TemplateHeader", "Location"]
+__all__ = ["TemplateHeader"]
 
-Location: TypeAlias = Union[TemplateHeaderLocation, Optional[object], None]
 
 class TemplateHeader(BaseModel):
     """Header section of a message template"""
+
     example_url: Optional[str] = None
     """Request-only.
 
@@ -31,11 +27,12 @@ class TemplateHeader(BaseModel):
     so must be ours. Do not "fix" one to match the other.
     """
 
-    location: Optional[Location] = None
-    """Request-only, location headers only.
+    location: Optional[TemplateHeaderLocation] = None
+    """The map pin a location header drops.
 
-    Normalized into the four reserved LocationVariableNames variables and cleared,
-    for the same reason as ExampleUrl.
+    Meta wants none of this at creation — the component is just
+    {"type":"header","format":"location"} — so these values exist for Sent: a
+    preview, and the default a StaticResource header falls back to at send.
     """
 
     static_resource: Optional[bool] = None

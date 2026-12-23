@@ -1,13 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
 from typing import Optional
+
+from ..._models import BaseModel
 
 __all__ = ["CallParty"]
 
+
 class CallParty(BaseModel):
     """One end of a call"""
+
     kind: Optional[str] = None
     """
     user for one of your app users, number for a phone number, conference for a

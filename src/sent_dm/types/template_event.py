@@ -1,16 +1,12 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .template_event_payload import TemplateEventPayload
-
-from typing_extensions import TypeAliasType, TypeAlias
+from typing import Optional
 
 from .._models import BaseModel
+from .template_event_payload import TemplateEventPayload
 
-__all__ = ["TemplateEvent", "Payload"]
+__all__ = ["TemplateEvent"]
 
-Payload: TypeAlias = Union[TemplateEventPayload, Optional[object], None]
 
 class TemplateEvent(BaseModel):
     """The envelope Sent POSTs to a subscribed webhook endpoint.
@@ -18,6 +14,7 @@ class TemplateEvent(BaseModel):
     Every event shares this shape and
     varies only in Payload.
     """
+
     event: Optional[str] = None
     """
     The specific event within the family, for example message.delivered,
@@ -31,8 +28,8 @@ class TemplateEvent(BaseModel):
     Route on this first, then on event for the specific change.
     """
 
-    payload: Optional[Payload] = None
-    """The event-specific body."""
+    payload: Optional[TemplateEventPayload] = None
+    """Template review, category change, quality change or deletion."""
 
     request_id: Optional[str] = None
     """

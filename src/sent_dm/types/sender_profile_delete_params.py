@@ -6,6 +6,7 @@ from typing_extensions import TypedDict
 
 __all__ = ["SenderProfileDeleteParams"]
 
+
 class SenderProfileDeleteParams(TypedDict, total=False):
     sandbox: bool
     """Set to true to simulate this change.

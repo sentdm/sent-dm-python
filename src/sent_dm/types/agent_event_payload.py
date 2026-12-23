@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["AgentEventPayload"]
+
 
 class AgentEventPayload(BaseModel):
     """Body of an agent.* webhook (Sent Agents).
@@ -12,6 +13,7 @@ class AgentEventPayload(BaseModel):
     The event is the agent service's own record,
     forwarded without renaming: EventId is its id, so a subscriber can dedupe a redelivery.
     """
+
     event_id: str
     """The agent service's event id. The same event is never delivered under two ids."""
 

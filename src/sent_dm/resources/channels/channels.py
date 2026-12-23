@@ -4,34 +4,61 @@ from __future__ import annotations
 
 import httpx
 
-from ..._resource import SyncAPIResource, AsyncAPIResource
-
-from .markets import MarketsResource, AsyncMarketsResource, MarketsResourceWithRawResponse, AsyncMarketsResourceWithRawResponse, MarketsResourceWithStreamingResponse, AsyncMarketsResourceWithStreamingResponse
-
+from .rcs import (
+    RcsResource,
+    AsyncRcsResource,
+    RcsResourceWithRawResponse,
+    AsyncRcsResourceWithRawResponse,
+    RcsResourceWithStreamingResponse,
+    AsyncRcsResourceWithStreamingResponse,
+)
+from .voice import (
+    VoiceResource,
+    AsyncVoiceResource,
+    VoiceResourceWithRawResponse,
+    AsyncVoiceResourceWithRawResponse,
+    VoiceResourceWithStreamingResponse,
+    AsyncVoiceResourceWithStreamingResponse,
+)
+from .markets import (
+    MarketsResource,
+    AsyncMarketsResource,
+    MarketsResourceWithRawResponse,
+    AsyncMarketsResourceWithRawResponse,
+    MarketsResourceWithStreamingResponse,
+    AsyncMarketsResourceWithStreamingResponse,
+)
+from .sms.sms import (
+    SMSResource,
+    AsyncSMSResource,
+    SMSResourceWithRawResponse,
+    AsyncSMSResourceWithRawResponse,
+    SMSResourceWithStreamingResponse,
+    AsyncSMSResourceWithStreamingResponse,
+)
+from ..._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from ..._utils import strip_not_given
+from .whatsapp import (
+    WhatsappResource,
+    AsyncWhatsappResource,
+    WhatsappResourceWithRawResponse,
+    AsyncWhatsappResourceWithRawResponse,
+    WhatsappResourceWithStreamingResponse,
+    AsyncWhatsappResourceWithStreamingResponse,
+)
 from ..._compat import cached_property
-
-from .sms.sms import SMSResource, AsyncSMSResource, SMSResourceWithRawResponse, AsyncSMSResourceWithRawResponse, SMSResourceWithStreamingResponse, AsyncSMSResourceWithStreamingResponse
-
-from .rcs import RcsResource, AsyncRcsResource, RcsResourceWithRawResponse, AsyncRcsResourceWithRawResponse, RcsResourceWithStreamingResponse, AsyncRcsResourceWithStreamingResponse
-
-from .whatsapp import WhatsappResource, AsyncWhatsappResource, WhatsappResourceWithRawResponse, AsyncWhatsappResourceWithRawResponse, WhatsappResourceWithStreamingResponse, AsyncWhatsappResourceWithStreamingResponse
-
-from .voice import VoiceResource, AsyncVoiceResource, VoiceResourceWithRawResponse, AsyncVoiceResourceWithRawResponse, VoiceResourceWithStreamingResponse, AsyncVoiceResourceWithStreamingResponse
-
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from ..._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from ..._base_client import make_request_options
 from ...types.api_response_of_channels_state import APIResponseOfChannelsState
 
-from ..._utils import strip_not_given, is_given
-
-from ..._base_client import make_request_options
-
-from ..._types import Omit, omit, NotGiven
-
-from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-
 __all__ = ["ChannelsResource", "AsyncChannelsResource"]
+
 
 class ChannelsResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -46,6 +73,7 @@ class ChannelsResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def markets(self) -> MarketsResource:
         """The senders you send from, one per channel.
@@ -145,15 +173,17 @@ class ChannelsResource(SyncAPIResource):
         """
         return ChannelsResourceWithStreamingResponse(self)
 
-    def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelsState:
+    def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfChannelsState:
         """
         Every market you send SMS in, your WhatsApp account, your RCS agent and the
         numbers you carry phone calls on — with each one's status, and what each market
@@ -183,14 +213,15 @@ class ChannelsResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/channels",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfChannelsState,
         )
+
 
 class AsyncChannelsResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -205,6 +236,7 @@ class AsyncChannelsResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def markets(self) -> AsyncMarketsResource:
         """The senders you send from, one per channel.
@@ -304,15 +336,17 @@ class AsyncChannelsResource(AsyncAPIResource):
         """
         return AsyncChannelsResourceWithStreamingResponse(self)
 
-    async def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelsState:
+    async def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfChannelsState:
         """
         Every market you send SMS in, your WhatsApp account, your RCS agent and the
         numbers you carry phone calls on — with each one's status, and what each market
@@ -342,14 +376,15 @@ class AsyncChannelsResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/channels",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfChannelsState,
         )
+
 
 class ChannelsResourceWithRawResponse:
     def __init__(self, channels: ChannelsResource) -> None:
@@ -439,6 +474,7 @@ class ChannelsResourceWithRawResponse:
         """
         return VoiceResourceWithRawResponse(self._channels.voice)
 
+
 class AsyncChannelsResourceWithRawResponse:
     def __init__(self, channels: AsyncChannelsResource) -> None:
         self._channels = channels
@@ -527,6 +563,7 @@ class AsyncChannelsResourceWithRawResponse:
         """
         return AsyncVoiceResourceWithRawResponse(self._channels.voice)
 
+
 class ChannelsResourceWithStreamingResponse:
     def __init__(self, channels: ChannelsResource) -> None:
         self._channels = channels
@@ -614,6 +651,7 @@ class ChannelsResourceWithStreamingResponse:
         Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
         """
         return VoiceResourceWithStreamingResponse(self._channels.voice)
+
 
 class AsyncChannelsResourceWithStreamingResponse:
     def __init__(self, channels: AsyncChannelsResource) -> None:

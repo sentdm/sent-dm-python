@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from typing import List, Optional
+
 from .._models import BaseModel
 
-from typing import Optional, List
-
 __all__ = ["WebhookEventType"]
+
 
 class WebhookEventType(BaseModel):
     description: Optional[str] = None

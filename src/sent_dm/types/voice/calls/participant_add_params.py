@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated
-
 from typing import Optional
-
-from .call_participant_target_param import CallParticipantTargetParam
+from typing_extensions import Annotated, TypedDict
 
 from ...._utils import PropertyInfo
+from .call_participant_target_param import CallParticipantTargetParam
 
 __all__ = ["ParticipantAddParams"]
+
 
 class ParticipantAddParams(TypedDict, total=False):
     caller_id: Optional[str]

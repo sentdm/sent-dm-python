@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required
+from typing import Optional
+from typing_extensions import TypedDict
 
 __all__ = ["VoiceAgentPartySpecParam"]
 
+
 class VoiceAgentPartySpecParam(TypedDict, total=False):
-    kind: Required[str]
+    kind: Optional[str]
     """number, user or agent."""
 
-    value: Required[str]
+    value: Optional[str]
     """The E.164 number, the app user's identity, or the agent id (agent\\__…)."""

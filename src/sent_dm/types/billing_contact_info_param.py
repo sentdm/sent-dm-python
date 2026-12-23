@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from typing import Optional
-
-from typing_extensions import TypedDict, Required
+from typing_extensions import Required, TypedDict
 
 __all__ = ["BillingContactInfoParam"]
+
 
 class BillingContactInfoParam(TypedDict, total=False):
     """
     Legacy contact validated on explicit profile billing selections at creation and on
     switches to profile billing. Supplying a contact does not update invoice delivery.
     """
+
     email: Required[str]
     """Required for validation.
 

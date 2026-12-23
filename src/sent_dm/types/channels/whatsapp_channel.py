@@ -1,12 +1,12 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
 from typing import Optional
-
 from typing_extensions import Literal
 
+from ..._models import BaseModel
+
 __all__ = ["WhatsappChannel"]
+
 
 class WhatsappChannel(BaseModel):
     """Local WhatsApp status.
@@ -14,6 +14,7 @@ class WhatsappChannel(BaseModel):
     An active row is ACTIVE. Otherwise, a missing account or
                 phone number ID means ACTION_NEEDED, and having both means PROVISIONING.
     """
+
     owner_business_id: Optional[str] = None
     """Owner business from the organization's shared-account listing."""
 

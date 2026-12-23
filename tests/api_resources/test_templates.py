@@ -2,38 +2,30 @@
 
 from __future__ import annotations
 
-from sent_dm import Sent, AsyncSent
-
-from sent_dm.types import APIResponseTemplate, Template
-
-from typing import cast, Any
-
-from sent_dm.pagination import SyncTemplatesPage, AsyncTemplatesPage
-
 import os
+from typing import Any, cast
+
 import pytest
-import httpx
-from typing_extensions import get_args
-from respx import MockRouter
+
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
-from sent_dm.types import template_create_params
-from sent_dm.types import template_update_params
-from sent_dm.types import template_list_params
-from sent_dm.types import template_delete_params
-from sent_dm.types import TemplateDefinition
+from sent_dm.types import (
+    Template,
+    APIResponseTemplate,
+)
+from sent_dm.pagination import SyncTemplatesPage, AsyncTemplatesPage
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
-class TestTemplates:
-    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=['loose', 'strict'])
 
+class TestTemplates:
+    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=["loose", "strict"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_create(self, client: Sent) -> None:
         template = client.templates.create()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -45,79 +37,187 @@ class TestTemplates:
             definition={
                 "body": {
                     "mms": {
-                        "template": "P"
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "https://example.com",
+                            }
+                        ],
+                        "subject": "subject",
                     },
                     "multi_channel": {
                         "template": "Hello {{0:variable}}! Welcome to {{1:variable}}. We are glad to have you on board.",
                         "type": "text",
-                        "variables": [{
-                            "props": {
-                                "variableType": "text",
-                                "sample": "John",
+                        "variables": [
+                            {
+                                "name": "name",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "John",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "text",
+                                },
+                                "type": "variable",
+                                "id": 0,
                             },
-                            "type": "variable",
-                            "id": 0,
-                            "name": "name",
-                        }, {
-                            "props": {
-                                "variableType": "text",
-                                "sample": "SentDM",
+                            {
+                                "name": "company",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "SentDM",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "text",
+                                },
+                                "type": "variable",
+                                "id": 1,
                             },
-                            "type": "variable",
-                            "id": 1,
-                            "name": "company",
-                        }],
+                        ],
                     },
                     "rcs": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                     "sms": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                     "whatsapp": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                 },
                 "authentication_config": {
                     "add_security_recommendation": True,
                     "code_expiration_minutes": 0,
                 },
-                "buttons": [{
-                    "props": {},
-                    "type": "QUICK_REPLY",
-                    "id": 0,
-                }],
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "autofill_text": "autofillText",
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
+                            "text": "text",
+                            "url": "https://",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "alt": "alt",
+                                        "media_type": "x",
+                                        "regex": "regex",
+                                        "sample": "x",
+                                        "short_url": "shortUrl",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
                 "definition_version": "1.0",
                 "footer": {
                     "template": "P",
                     "type": "type",
-                    "variables": [{
-                        "props": {},
-                        "type": "variable",
-                        "id": 0,
-                        "name": "x",
-                    }],
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
                 },
                 "header": {
                     "example_url": "https://example.com",
@@ -130,12 +230,22 @@ class TestTemplates:
                     "static_resource": True,
                     "template": "template",
                     "type": "type",
-                    "variables": [{
-                        "props": {},
-                        "type": "variable",
-                        "id": 0,
-                        "name": "x",
-                    }],
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
                 },
             },
             language="en_US",
@@ -145,28 +255,27 @@ class TestTemplates:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_create(self, client: Sent) -> None:
-
         response = client.templates.with_raw_response.create()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_create(self, client: Sent) -> None:
-        with client.templates.with_streaming_response.create() as response :
+        with client.templates.with_streaming_response.create() as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -176,7 +285,7 @@ class TestTemplates:
         template = client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -185,32 +294,31 @@ class TestTemplates:
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_retrieve(self, client: Sent) -> None:
-
         response = client.templates.with_raw_response.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_retrieve(self, client: Sent) -> None:
         with client.templates.with_streaming_response.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -218,9 +326,9 @@ class TestTemplates:
     @parametrize
     def test_path_params_retrieve(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          client.templates.with_raw_response.retrieve(
-              id="",
-          )
+            client.templates.with_raw_response.retrieve(
+                id="",
+            )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -228,7 +336,7 @@ class TestTemplates:
         template = client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -236,7 +344,206 @@ class TestTemplates:
         template = client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
-            definition=None,
+            definition={
+                "body": {
+                    "mms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "https://example.com",
+                            }
+                        ],
+                        "subject": "subject",
+                    },
+                    "multi_channel": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "rcs": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "sms": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "whatsapp": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                },
+                "authentication_config": {
+                    "add_security_recommendation": True,
+                    "code_expiration_minutes": 0,
+                },
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "autofill_text": "autofillText",
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
+                            "text": "text",
+                            "url": "https://",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "alt": "alt",
+                                        "media_type": "x",
+                                        "regex": "regex",
+                                        "sample": "x",
+                                        "short_url": "shortUrl",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
+                "definition_version": "definitionVersion",
+                "footer": {
+                    "template": "P",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+                "header": {
+                    "example_url": "https://example.com",
+                    "location": {
+                        "address": "x",
+                        "latitude": "x",
+                        "longitude": "x",
+                        "name": "x",
+                    },
+                    "static_resource": True,
+                    "template": "template",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+            },
             language=None,
             name="Updated Welcome Message",
             sandbox=False,
@@ -244,32 +551,31 @@ class TestTemplates:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_update(self, client: Sent) -> None:
-
         response = client.templates.with_raw_response.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_update(self, client: Sent) -> None:
         with client.templates.with_streaming_response.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -277,15 +583,15 @@ class TestTemplates:
     @parametrize
     def test_path_params_update(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          client.templates.with_raw_response.update(
-              id="",
-          )
+            client.templates.with_raw_response.update(
+                id="",
+            )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         template = client.templates.list()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -299,28 +605,27 @@ class TestTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list(self, client: Sent) -> None:
-
         response = client.templates.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list(self, client: Sent) -> None:
-        with client.templates.with_streaming_response.list() as response :
+        with client.templates.with_streaming_response.list() as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(SyncTemplatesPage[Template], template, path=['response'])
+            assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -346,13 +651,12 @@ class TestTemplates:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_delete(self, client: Sent) -> None:
-
         response = client.templates.with_raw_response.delete(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
         assert template is None
 
@@ -361,9 +665,9 @@ class TestTemplates:
     def test_streaming_response_delete(self, client: Sent) -> None:
         with client.templates.with_streaming_response.delete(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
             assert template is None
@@ -374,18 +678,21 @@ class TestTemplates:
     @parametrize
     def test_path_params_delete(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          client.templates.with_raw_response.delete(
-              id="",
-          )
-class TestAsyncTemplates:
-    parametrize = pytest.mark.parametrize("async_client", [False, True, {'http_client': 'aiohttp'}], indirect=True, ids=['loose', 'strict', 'aiohttp'])
+            client.templates.with_raw_response.delete(
+                id="",
+            )
 
+
+class TestAsyncTemplates:
+    parametrize = pytest.mark.parametrize(
+        "async_client", [False, True, {"http_client": "aiohttp"}], indirect=True, ids=["loose", "strict", "aiohttp"]
+    )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_create(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.create()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -397,79 +704,187 @@ class TestAsyncTemplates:
             definition={
                 "body": {
                     "mms": {
-                        "template": "P"
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "https://example.com",
+                            }
+                        ],
+                        "subject": "subject",
                     },
                     "multi_channel": {
                         "template": "Hello {{0:variable}}! Welcome to {{1:variable}}. We are glad to have you on board.",
                         "type": "text",
-                        "variables": [{
-                            "props": {
-                                "variableType": "text",
-                                "sample": "John",
+                        "variables": [
+                            {
+                                "name": "name",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "John",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "text",
+                                },
+                                "type": "variable",
+                                "id": 0,
                             },
-                            "type": "variable",
-                            "id": 0,
-                            "name": "name",
-                        }, {
-                            "props": {
-                                "variableType": "text",
-                                "sample": "SentDM",
+                            {
+                                "name": "company",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "SentDM",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "text",
+                                },
+                                "type": "variable",
+                                "id": 1,
                             },
-                            "type": "variable",
-                            "id": 1,
-                            "name": "company",
-                        }],
+                        ],
                     },
                     "rcs": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                     "sms": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                     "whatsapp": {
                         "template": "x",
                         "type": "type",
-                        "variables": [{
-                            "props": {},
-                            "type": "variable",
-                            "id": 0,
-                            "name": "x",
-                        }],
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
                     },
                 },
                 "authentication_config": {
                     "add_security_recommendation": True,
                     "code_expiration_minutes": 0,
                 },
-                "buttons": [{
-                    "props": {},
-                    "type": "QUICK_REPLY",
-                    "id": 0,
-                }],
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "autofill_text": "autofillText",
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
+                            "text": "text",
+                            "url": "https://",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "alt": "alt",
+                                        "media_type": "x",
+                                        "regex": "regex",
+                                        "sample": "x",
+                                        "short_url": "shortUrl",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
                 "definition_version": "1.0",
                 "footer": {
                     "template": "P",
                     "type": "type",
-                    "variables": [{
-                        "props": {},
-                        "type": "variable",
-                        "id": 0,
-                        "name": "x",
-                    }],
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
                 },
                 "header": {
                     "example_url": "https://example.com",
@@ -482,12 +897,22 @@ class TestAsyncTemplates:
                     "static_resource": True,
                     "template": "template",
                     "type": "type",
-                    "variables": [{
-                        "props": {},
-                        "type": "variable",
-                        "id": 0,
-                        "name": "x",
-                    }],
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
                 },
             },
             language="en_US",
@@ -497,28 +922,27 @@ class TestAsyncTemplates:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_create(self, async_client: AsyncSent) -> None:
-
         response = await async_client.templates.with_raw_response.create()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_create(self, async_client: AsyncSent) -> None:
-        async with async_client.templates.with_streaming_response.create() as response :
+        async with async_client.templates.with_streaming_response.create() as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -528,7 +952,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -537,32 +961,31 @@ class TestAsyncTemplates:
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_retrieve(self, async_client: AsyncSent) -> None:
-
         response = await async_client.templates.with_raw_response.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_retrieve(self, async_client: AsyncSent) -> None:
         async with async_client.templates.with_streaming_response.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -570,9 +993,9 @@ class TestAsyncTemplates:
     @parametrize
     async def test_path_params_retrieve(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          await async_client.templates.with_raw_response.retrieve(
-              id="",
-          )
+            await async_client.templates.with_raw_response.retrieve(
+                id="",
+            )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -580,7 +1003,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -588,7 +1011,206 @@ class TestAsyncTemplates:
         template = await async_client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
-            definition=None,
+            definition={
+                "body": {
+                    "mms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "https://example.com",
+                            }
+                        ],
+                        "subject": "subject",
+                    },
+                    "multi_channel": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "rcs": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "sms": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "whatsapp": {
+                        "template": "x",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "alt": "alt",
+                                    "media_type": "x",
+                                    "regex": "regex",
+                                    "sample": "x",
+                                    "short_url": "shortUrl",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                },
+                "authentication_config": {
+                    "add_security_recommendation": True,
+                    "code_expiration_minutes": 0,
+                },
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "autofill_text": "autofillText",
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "signature_hash": "signatureHash",
+                            "text": "text",
+                            "url": "https://",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "alt": "alt",
+                                        "media_type": "x",
+                                        "regex": "regex",
+                                        "sample": "x",
+                                        "short_url": "shortUrl",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
+                "definition_version": "definitionVersion",
+                "footer": {
+                    "template": "P",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+                "header": {
+                    "example_url": "https://example.com",
+                    "location": {
+                        "address": "x",
+                        "latitude": "x",
+                        "longitude": "x",
+                        "name": "x",
+                    },
+                    "static_resource": True,
+                    "template": "template",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "alt": "alt",
+                                "media_type": "x",
+                                "regex": "regex",
+                                "sample": "x",
+                                "short_url": "shortUrl",
+                                "url": "x",
+                                "variable_type": "x",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+            },
             language=None,
             name="Updated Welcome Message",
             sandbox=False,
@@ -596,32 +1218,31 @@ class TestAsyncTemplates:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncSent) -> None:
-
         response = await async_client.templates.with_raw_response.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(APIResponseTemplate, template, path=['response'])
+        assert_matches_type(APIResponseTemplate, template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_update(self, async_client: AsyncSent) -> None:
         async with async_client.templates.with_streaming_response.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(APIResponseTemplate, template, path=['response'])
+            assert_matches_type(APIResponseTemplate, template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -629,15 +1250,15 @@ class TestAsyncTemplates:
     @parametrize
     async def test_path_params_update(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          await async_client.templates.with_raw_response.update(
-              id="",
-          )
+            await async_client.templates.with_raw_response.update(
+                id="",
+            )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.list()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -651,28 +1272,27 @@ class TestAsyncTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list(self, async_client: AsyncSent) -> None:
-
         response = await async_client.templates.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=['response'])
+        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list(self, async_client: AsyncSent) -> None:
-        async with async_client.templates.with_streaming_response.list() as response :
+        async with async_client.templates.with_streaming_response.list() as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(AsyncTemplatesPage[Template], template, path=['response'])
+            assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -698,13 +1318,12 @@ class TestAsyncTemplates:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_delete(self, async_client: AsyncSent) -> None:
-
         response = await async_client.templates.with_raw_response.delete(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
         assert template is None
 
@@ -713,9 +1332,9 @@ class TestAsyncTemplates:
     async def test_streaming_response_delete(self, async_client: AsyncSent) -> None:
         async with async_client.templates.with_streaming_response.delete(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        ) as response :
+        ) as response:
             assert not response.is_closed
-            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
             assert template is None
@@ -726,6 +1345,6 @@ class TestAsyncTemplates:
     @parametrize
     async def test_path_params_delete(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-          await async_client.templates.with_raw_response.delete(
-              id="",
-          )
+            await async_client.templates.with_raw_response.delete(
+                id="",
+            )

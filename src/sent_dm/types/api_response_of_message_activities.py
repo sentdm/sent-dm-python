@@ -1,30 +1,23 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .message_activities import MessageActivities
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .error_detail import ErrorDetail
+from typing import Optional
 
 from .._models import BaseModel
-
 from .api_meta import APIMeta
+from .error_detail import ErrorDetail
+from .message_activities import MessageActivities
 
-__all__ = ["APIResponseOfMessageActivities", "Data", "Error"]
+__all__ = ["APIResponseOfMessageActivities"]
 
-Data: TypeAlias = Union[MessageActivities, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfMessageActivities(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
-    """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    data: Optional[MessageActivities] = None
+    """Response for GET /messages/{id}/activities"""
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

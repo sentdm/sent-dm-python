@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Required, Annotated
-
 from typing import Iterable, Optional
-
-from .sms_number_request_param import SMSNumberRequestParam
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
+from .sms_number_request_param import SMSNumberRequestParam
 
 __all__ = ["MarketAddNumbersParams"]
 
+
 class MarketAddNumbersParams(TypedDict, total=False):
-    channel: Required[Literal["sms"]]
+    channel: Required[str]
 
     country: Required[str]
 

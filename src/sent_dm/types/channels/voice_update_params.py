@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated
-
 from typing import Optional
+from typing_extensions import Literal, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
 
 __all__ = ["VoiceUpdateParams"]
+
 
 class VoiceUpdateParams(TypedDict, total=False):
     agent_id: Optional[str]

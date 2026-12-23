@@ -1,16 +1,12 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .channels.supplied_compliance import SuppliedCompliance
-
-from typing_extensions import TypeAliasType, TypeAlias
+from typing import Optional
 
 from .._models import BaseModel
+from .channels.supplied_compliance import SuppliedCompliance
 
-__all__ = ["ChannelEventPayload", "Compliance"]
+__all__ = ["ChannelEventPayload"]
 
-Compliance: TypeAlias = Union[SuppliedCompliance, Optional[object], None]
 
 class ChannelEventPayload(BaseModel):
     """
@@ -36,6 +32,7 @@ class ChannelEventPayload(BaseModel):
     rule, without either showing up here. Those are separate surfaces and deliberately not modelled
     on this payload.
     """
+
     country: str
     """ISO 3166-1 alpha-2 destination, e.g.
 
@@ -60,20 +57,25 @@ class ChannelEventPayload(BaseModel):
     smart-routing brand rather than a channel that can be provisioned.
     """
 
-    compliance: Optional[Compliance] = None
+    compliance: Optional[SuppliedCompliance] = None
     """
-    What this market has supplied for compliance, in the same shape as GET
-    /v3/channels/sms/{country}/{type}. A US 10DLC market carries its brand and
-    campaign when available, including their inheritance flags. Other markets carry
-    their own documents, without a brand or campaign. When available, brand includes
-    the registration ID and each entry in campaigns includes its campaign ID.
+    What a market has been given: the identity it registers under, its programme,
+    and any documents attached.
 
-    Includes supplied tax identifiers and contact details, as on the market read.
+    What it does not carry is what the market asks for. That is the subject of GET
+    /v3/compliance/requirements, and it is the same answer for every caller — a
+    description of what a compliance regime wants, not a record of one customer's
+    progress through it. It was reported here as well for a while, which put the
+    same array in six response shapes and left a caller deciding which of two
+    sources to believe.
 
-    Omitted when no compliance data is available, including sender release and
-    removal events emitted after the market is deleted or cleared. Within the
-    object, absent documents means they were not read, while an empty list means
-    none were supplied.
+    Present on a list read for markets that register (carrying brand and campaign),
+    but with documents absent — documents are not fetched for a list, because a
+    catalog lookup and a document read per market would multiply across a page.
+    Absent documents is distinct from an empty list: absent says they were not
+    fetched; empty says the market has been given none. The parent object is null
+    only when the market registers with nobody and compliance was not computed —
+    nothing to show at all.
     """
 
     number_type: Optional[str] = None

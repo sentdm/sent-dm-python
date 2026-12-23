@@ -1,13 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
+from typing import Dict, List, Optional
 
-from typing import Optional, Dict, List
+from .._models import BaseModel
 
 __all__ = ["ErrorDetail"]
 
+
 class ErrorDetail(BaseModel):
     """Error information"""
+
     code: Optional[str] = None
     """Machine-readable error code (e.g., "RESOURCE_001")"""
 

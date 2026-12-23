@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated, Required
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
-
 from .campaign_data_param import CampaignDataParam
 
 __all__ = ["CampaignUpdateParams"]
+
 
 class CampaignUpdateParams(TypedDict, total=False):
     profile_id: Required[Annotated[str, PropertyInfo(alias="profileId")]]

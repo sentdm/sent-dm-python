@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Required, Annotated
-
-from .market_compliance_param import MarketComplianceParam
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
+from .market_compliance_param import MarketComplianceParam
 
 __all__ = ["MarketUpdateParams"]
 
+
 class MarketUpdateParams(TypedDict, total=False):
-    channel: Required[Literal["sms"]]
+    channel: Required[str]
 
     country: Required[str]
 

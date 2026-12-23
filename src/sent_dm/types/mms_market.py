@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["MmsMarket"]
+
 
 class MmsMarket(BaseModel):
     """
@@ -15,6 +16,7 @@ class MmsMarket(BaseModel):
     separately — so a compliance block here would always be null and would invite the question of
     what an MMS market owes. It owes what the SMS market owes, reported there.
     """
+
     country: Optional[str] = None
     """ISO-3166 alpha-2 of the market."""
 

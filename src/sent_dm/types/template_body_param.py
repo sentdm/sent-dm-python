@@ -2,55 +2,47 @@
 
 from __future__ import annotations
 
-from typing import Optional, Iterable, Union
-
-from typing_extensions import TypedDict, Required, TypeAliasType, TypeAlias, Annotated
-
-from .template_body_content_param import TemplateBodyContentParam
+from typing import Optional
+from typing_extensions import Required, Annotated, TypedDict
 
 from .._utils import PropertyInfo
+from .template_body_content_param import TemplateBodyContentParam
+from .template_mms_body_content_param import TemplateMmsBodyContentParam
 
-__all__ = ["TemplateBodyParam", "Mms", "MmsTemplate", "MmsMedia", "MultiChannel", "MultiChannelTemplatesTemplateBodyContent", "MultiChannelTemplate", "Rcs", "RcsTemplatesTemplateBodyContent", "RcsTemplate", "SMS", "SMSTemplatesTemplateBodyContent", "SMSTemplate", "Whatsapp", "WhatsappTemplatesTemplateBodyContent", "WhatsappTemplate"]
+__all__ = ["TemplateBodyParam", "MultiChannel", "Rcs", "SMS", "Whatsapp"]
 
-class MmsTemplate(TypedDict, total=False):
-    template: Required[str]
 
-class MmsMedia(TypedDict, total=False):
-    media: Required[Iterable[object]]
+class MultiChannel(TemplateBodyContentParam, total=False):
+    """The shared body, used for every channel.
 
-Mms: TypeAlias = Union[MmsTemplate, MmsMedia, Optional[object]]
+    One half of the choice described above.
+    """
 
-class MultiChannelTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
-    template: Required[str]# type: ignore
+    template: Required[str]  # type: ignore
 
-class MultiChannelTemplate(TypedDict, total=False):
-    template: Required[str]
 
-MultiChannel: TypeAlias = Union[MultiChannelTemplatesTemplateBodyContent, Optional[MultiChannelTemplate]]
+class Rcs(TemplateBodyContentParam, total=False):
+    """RCS-specific copy that overrides the chosen strategy for RCS only.
 
-class RcsTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
-    template: Required[str]# type: ignore
+    The one true override:
+    optional on top of either strategy, but it cannot be the only body present. Its length cap is
+    the higher one described on Template.
+    """
 
-class RcsTemplate(TypedDict, total=False):
-    template: Required[str]
+    template: Required[str]  # type: ignore
 
-Rcs: TypeAlias = Union[RcsTemplatesTemplateBodyContent, Optional[RcsTemplate]]
 
-class SMSTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
-    template: Required[str]# type: ignore
+class SMS(TemplateBodyContentParam, total=False):
+    """The SMS body. It does not override multiChannel, it replaces it."""
 
-class SMSTemplate(TypedDict, total=False):
-    template: Required[str]
+    template: Required[str]  # type: ignore
 
-SMS: TypeAlias = Union[SMSTemplatesTemplateBodyContent, Optional[SMSTemplate]]
 
-class WhatsappTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
-    template: Required[str]# type: ignore
+class Whatsapp(TemplateBodyContentParam, total=False):
+    """The WhatsApp body. It does not override multiChannel, it replaces it."""
 
-class WhatsappTemplate(TypedDict, total=False):
-    template: Required[str]
+    template: Required[str]  # type: ignore
 
-Whatsapp: TypeAlias = Union[WhatsappTemplatesTemplateBodyContent, Optional[WhatsappTemplate]]
 
 class TemplateBodyParam(TypedDict, total=False):
     """
@@ -66,7 +58,8 @@ class TemplateBodyParam(TypedDict, total=False):
     channel. rcs is the one true override: it may accompany either strategy to vary the copy,
     but cannot stand alone.
     """
-    mms: Optional[Mms]
+
+    mms: Optional[TemplateMmsBodyContentParam]
     """MMS-specific content — subject, text and attachments.
 
     Like Rcs, an override that cannot stand on its own: a template still needs a

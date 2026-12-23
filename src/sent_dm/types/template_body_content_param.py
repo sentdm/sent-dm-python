@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Optional, Iterable
+from typing import Iterable, Optional
+from typing_extensions import TypedDict
 
 from .template_variable_param import TemplateVariableParam
 
-from typing_extensions import TypedDict
-
 __all__ = ["TemplateBodyContentParam"]
+
 
 class TemplateBodyContentParam(TypedDict, total=False):
     template: str

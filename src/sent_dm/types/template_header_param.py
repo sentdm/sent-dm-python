@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Optional, Iterable, Union
+from typing import Iterable, Optional
+from typing_extensions import TypedDict
 
 from .template_variable_param import TemplateVariableParam
-
 from .template_header_location_param import TemplateHeaderLocationParam
 
-from typing_extensions import TypeAliasType, TypeAlias, TypedDict
+__all__ = ["TemplateHeaderParam"]
 
-__all__ = ["TemplateHeaderParam", "Location"]
-
-Location: TypeAlias = Union[TemplateHeaderLocationParam, Optional[object]]
 
 class TemplateHeaderParam(TypedDict, total=False):
     """Header section of a message template"""
+
     example_url: Optional[str]
     """Request-only.
 
@@ -31,11 +29,12 @@ class TemplateHeaderParam(TypedDict, total=False):
     so must be ours. Do not "fix" one to match the other.
     """
 
-    location: Optional[Location]
-    """Request-only, location headers only.
+    location: Optional[TemplateHeaderLocationParam]
+    """The map pin a location header drops.
 
-    Normalized into the four reserved LocationVariableNames variables and cleared,
-    for the same reason as ExampleUrl.
+    Meta wants none of this at creation — the component is just
+    {"type":"header","format":"location"} — so these values exist for Sent: a
+    preview, and the default a StaticResource header falls back to at send.
     """
 
     static_resource: bool

@@ -2,21 +2,17 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, List, Dict, Iterable, Union
-
-from .message_channel_options_param import MessageChannelOptionsParam
+from typing import Dict, Union, Iterable, Optional
+from datetime import datetime
+from typing_extensions import Annotated, TypedDict
 
 from .._types import SequenceNotStr
-
-from datetime import datetime
-
 from .._utils import PropertyInfo
-
 from .template_ref_param import TemplateRefParam
+from .message_channel_options_param import MessageChannelOptionsParam
 
-__all__ = ["MessageSendParams", "Template"]
+__all__ = ["MessageSendParams"]
+
 
 class MessageSendParams(TypedDict, total=False):
     agent_id: Optional[str]
@@ -32,7 +28,7 @@ class MessageSendParams(TypedDict, total=False):
     do not count against the agent's spend cap or billing.
     """
 
-    channel: Optional[List[Literal["sent", "sms", "whatsapp", "rcs", "mms"]]]
+    channel: Optional[SequenceNotStr[str]]
     """Channels to broadcast on, e.g.
 
     ["whatsapp", "sms"]. Each channel produces a separate message per recipient.
@@ -92,7 +88,7 @@ class MessageSendParams(TypedDict, total=False):
     Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    scheduled_at: Annotated[Union[str, datetime, None], PropertyInfo(format = "iso8601")]
+    scheduled_at: Annotated[Union[str, datetime, None], PropertyInfo(format="iso8601")]
     """
     Optional future send time as an ISO-8601 timestamp with an explicit UTC offset,
     e.g. 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an
@@ -113,10 +109,10 @@ class MessageSendParams(TypedDict, total=False):
     body, some ignore it entirely.
     """
 
-    template: Optional[Template]
-    """Supply exactly one of template and text.
-
-    Identify a template by exactly one of id, slug or name.
+    template: Optional[TemplateRefParam]
+    """
+    SDK-style template reference: resolve by id, by slug or by name (exactly one),
+    with optional parameters.
     """
 
     text: Optional[str]
@@ -131,5 +127,3 @@ class MessageSendParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-Template: TypeAlias = Union[TemplateRefParam, Optional[object]]

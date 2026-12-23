@@ -1,13 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
+
+from .._models import BaseModel
 
 __all__ = ["TemplateEventPayload"]
 
+
 class TemplateEventPayload(BaseModel):
     """Template review, category change, quality change or deletion."""
+
     status: str
     """
     Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED,

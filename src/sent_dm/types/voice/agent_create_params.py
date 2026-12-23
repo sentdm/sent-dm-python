@@ -2,31 +2,25 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Iterable, Union
+from typing import Iterable, Optional
+from typing_extensions import Annotated, TypedDict
 
 from ..._types import SequenceNotStr
-
-from .voice_agent_party_spec_param import VoiceAgentPartySpecParam
-
 from ..._utils import PropertyInfo
-
 from .voice_agent_audio_spec_param import VoiceAgentAudioSpecParam
-
+from .voice_agent_party_spec_param import VoiceAgentPartySpecParam
 from .voice_agent_limits_spec_param import VoiceAgentLimitsSpecParam
-
 from .voice_agent_speech_spec_param import VoiceAgentSpeechSpecParam
-
 from .voice_agent_transcripts_spec_param import VoiceAgentTranscriptsSpecParam
 
-__all__ = ["AgentCreateParams", "Audio", "Fallback", "Limits", "Speech", "Transcripts"]
+__all__ = ["AgentCreateParams"]
+
 
 class AgentCreateParams(TypedDict, total=False):
-    audio: Optional[Audio]
+    audio: Optional[VoiceAgentAudioSpecParam]
     """Audio sessions only: the sound format."""
 
-    fallback: Optional[Fallback]
+    fallback: Optional[VoiceAgentPartySpecParam]
     """Who takes the call when the agent cannot: a phone number (kind: number).
 
     Omit it and such a call hangs up.
@@ -39,9 +33,9 @@ class AgentCreateParams(TypedDict, total=False):
     speaks first.
     """
 
-    limits: Optional[Limits]
+    limits: Optional[VoiceAgentLimitsSpecParam]
 
-    name: str
+    name: Optional[str]
     """A name for your own reference, 1 to 100 characters."""
 
     sandbox: bool
@@ -50,14 +44,14 @@ class AgentCreateParams(TypedDict, total=False):
     Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    session_type: Literal["text", "audio"]
+    session_type: Optional[str]
     """
     text: Sent turns the caller's speech into text and the agent's text into speech,
     so the agent exchanges text frames. audio: the agent receives and sends the
     sound itself.
     """
 
-    speech: Optional[Speech]
+    speech: Optional[VoiceAgentSpeechSpecParam]
     """Text sessions only: how the caller is spoken to and listened to."""
 
     tools: Optional[SequenceNotStr[str]]
@@ -67,7 +61,7 @@ class AgentCreateParams(TypedDict, total=False):
     entries.
     """
 
-    transcripts: Optional[Transcripts]
+    transcripts: Optional[VoiceAgentTranscriptsSpecParam]
 
     transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]]
     """
@@ -89,13 +83,3 @@ class AgentCreateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-Audio: TypeAlias = Union[VoiceAgentAudioSpecParam, Optional[object]]
-
-Fallback: TypeAlias = Union[VoiceAgentPartySpecParam, Optional[object]]
-
-Limits: TypeAlias = Union[VoiceAgentLimitsSpecParam, Optional[object]]
-
-Speech: TypeAlias = Union[VoiceAgentSpeechSpecParam, Optional[object]]
-
-Transcripts: TypeAlias = Union[VoiceAgentTranscriptsSpecParam, Optional[object]]

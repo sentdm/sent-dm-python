@@ -1,30 +1,23 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .number_lookup_result import NumberLookupResult
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .error_detail import ErrorDetail
+from typing import Optional
 
 from .._models import BaseModel
-
 from .api_meta import APIMeta
+from .error_detail import ErrorDetail
+from .number_lookup_result import NumberLookupResult
 
-__all__ = ["APIResponseOfNumberLookupResult", "Data", "Error"]
+__all__ = ["APIResponseOfNumberLookupResult"]
 
-Data: TypeAlias = Union[NumberLookupResult, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfNumberLookupResult(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
+
+    data: Optional[NumberLookupResult] = None
     """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

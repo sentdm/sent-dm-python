@@ -2,37 +2,31 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Iterable, Union
+from typing import Iterable, Optional
+from typing_extensions import Annotated, TypedDict
 
 from ..._types import SequenceNotStr
-
-from .voice_agent_party_spec_param import VoiceAgentPartySpecParam
-
 from ..._utils import PropertyInfo
-
 from .voice_agent_audio_spec_param import VoiceAgentAudioSpecParam
-
+from .voice_agent_party_spec_param import VoiceAgentPartySpecParam
 from .voice_agent_limits_spec_param import VoiceAgentLimitsSpecParam
-
 from .voice_agent_speech_spec_param import VoiceAgentSpeechSpecParam
-
 from .voice_agent_transcripts_spec_param import VoiceAgentTranscriptsSpecParam
 
-__all__ = ["AgentUpdateParams", "Audio", "Fallback", "Limits", "Speech", "Transcripts"]
+__all__ = ["AgentUpdateParams"]
+
 
 class AgentUpdateParams(TypedDict, total=False):
-    audio: Optional[Audio]
+    audio: Optional[VoiceAgentAudioSpecParam]
     """Audio sessions: { sample_rate }; null restores the default."""
 
-    fallback: Optional[Fallback]
+    fallback: Optional[VoiceAgentPartySpecParam]
     """A new fallback party, or null for none."""
 
     greeting: Optional[str]
     """A new greeting, or null for none."""
 
-    limits: Optional[Limits]
+    limits: Optional[VoiceAgentLimitsSpecParam]
     """The whole limits object; null restores the defaults."""
 
     name: str
@@ -44,14 +38,14 @@ class AgentUpdateParams(TypedDict, total=False):
     Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    session_type: Literal["text", "audio"]
+    session_type: str
     """text or audio.
 
     Changing it drops the settings the other type cannot have (speech, audio,
     greeting) unless the body sends them.
     """
 
-    speech: Optional[Speech]
+    speech: Optional[VoiceAgentSpeechSpecParam]
     """
     Text sessions: { setting, voice, language }, replaced whole; null restores the
     defaults.
@@ -60,7 +54,7 @@ class AgentUpdateParams(TypedDict, total=False):
     tools: Optional[SequenceNotStr[str]]
     """The whole list of tools; null restores the default."""
 
-    transcripts: Optional[Transcripts]
+    transcripts: Optional[VoiceAgentTranscriptsSpecParam]
     """The whole transcripts object; null restores the defaults."""
 
     transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]]
@@ -72,13 +66,3 @@ class AgentUpdateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-Audio: TypeAlias = Union[VoiceAgentAudioSpecParam, Optional[object]]
-
-Fallback: TypeAlias = Union[VoiceAgentPartySpecParam, Optional[object]]
-
-Limits: TypeAlias = Union[VoiceAgentLimitsSpecParam, Optional[object]]
-
-Speech: TypeAlias = Union[VoiceAgentSpeechSpecParam, Optional[object]]
-
-Transcripts: TypeAlias = Union[VoiceAgentTranscriptsSpecParam, Optional[object]]

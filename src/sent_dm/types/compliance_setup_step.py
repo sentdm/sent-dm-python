@@ -1,15 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+from typing import List, Optional
+
 from .._models import BaseModel
-
-from typing import Optional, List
-
 from .compliance_attachment_template import ComplianceAttachmentTemplate
 
 __all__ = ["ComplianceSetupStep"]
 
+
 class ComplianceSetupStep(BaseModel):
     """A channel setup request with blanks for the caller's answers."""
+
     attachments: Optional[List[ComplianceAttachmentTemplate]] = None
     """Files to attach as multipart, when this call takes any.
 

@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated
-
-from .rcs_address_param import RcsAddressParam
-
 from typing import Optional
+from typing_extensions import Literal, Annotated, TypedDict
 
 from ..._types import SequenceNotStr
-
 from ..._utils import PropertyInfo
+from .rcs_address_param import RcsAddressParam
 
 __all__ = ["RcCreateParams"]
+
 
 class RcCreateParams(TypedDict, total=False):
     agent_use_case: Literal["VERIFICATION", "NOTIFICATIONS", "MARKETING", "MULTI_USE"]

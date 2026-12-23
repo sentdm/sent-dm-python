@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Optional, Dict
-
+from typing import Dict, Optional
 from typing_extensions import TypedDict
 
 __all__ = ["TemplateRefParam"]
+
 
 class TemplateRefParam(TypedDict, total=False):
     """
     SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters.
     """
+
     id: Optional[str]
     """Template ID (mutually exclusive with slug and name)"""
 

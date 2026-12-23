@@ -1,17 +1,21 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+from typing import Optional
+
 from ..._models import BaseModel
 
 __all__ = ["RcsAddress"]
 
+
 class RcsAddress(BaseModel):
     """The registered address of the company behind the agent."""
-    city: str
 
-    country: str
+    city: Optional[str] = None
 
-    postal_code: str
+    country: Optional[str] = None
 
-    state: str
+    postal_code: Optional[str] = None
 
-    street: str
+    state: Optional[str] = None
+
+    street: Optional[str] = None

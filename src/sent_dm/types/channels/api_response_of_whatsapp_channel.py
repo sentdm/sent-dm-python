@@ -1,30 +1,27 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .whatsapp_channel import WhatsappChannel
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from ..error_detail import ErrorDetail
+from typing import Optional
 
 from ..._models import BaseModel
-
 from ..api_meta import APIMeta
+from ..error_detail import ErrorDetail
+from .whatsapp_channel import WhatsappChannel
 
-__all__ = ["APIResponseOfWhatsappChannel", "Data", "Error"]
+__all__ = ["APIResponseOfWhatsappChannel"]
 
-Data: TypeAlias = Union[WhatsappChannel, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfWhatsappChannel(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
-    """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    data: Optional[WhatsappChannel] = None
+    """Local WhatsApp status.
+
+    An active row is ACTIVE. Otherwise, a missing account or phone number ID means
+    ACTION_NEEDED, and having both means PROVISIONING.
+    """
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Dict, List, Union
+from typing import Dict, Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._types import SequenceNotStr
-
 from .._utils import PropertyInfo
-
 from .webhook_sender_profile_config_param import WebhookSenderProfileConfigParam
 
-__all__ = ["WebhookUpdateParams", "SenderProfile"]
+__all__ = ["WebhookUpdateParams"]
+
 
 class WebhookUpdateParams(TypedDict, total=False):
     display_name: str
@@ -22,7 +20,7 @@ class WebhookUpdateParams(TypedDict, total=False):
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
     """Keys must be recognized customer event parents. Values are subtype lists."""
 
-    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]]
+    event_types: SequenceNotStr[str]
 
     is_inheritable: Optional[bool]
     """
@@ -39,12 +37,10 @@ class WebhookUpdateParams(TypedDict, total=False):
     Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    sender_profile: Optional[SenderProfile]
-    """Accepted and ignored.
-
-    A version 1 webhook keeps the sender profile selection and the copies it already
-    has, and other changes to it are still copied onto them. To reach sender
-    profiles, set is_inheritable.
+    sender_profile: Optional[WebhookSenderProfileConfigParam]
+    """
+    Request-only, accepted and ignored: the selection sender profile copies of a
+    webhook once received.
     """
 
     timeout_seconds: int
@@ -52,5 +48,3 @@ class WebhookUpdateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-SenderProfile: TypeAlias = Union[WebhookSenderProfileConfigParam, Optional[object]]

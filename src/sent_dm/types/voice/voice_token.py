@@ -1,15 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
 from typing import Optional
-
 from datetime import datetime
+
+from ..._models import BaseModel
 
 __all__ = ["VoiceToken"]
 
+
 class VoiceToken(BaseModel):
     """A short-lived token your app passes to the voice client SDK to register"""
+
     token: Optional[str] = None
     """The signed token.
 

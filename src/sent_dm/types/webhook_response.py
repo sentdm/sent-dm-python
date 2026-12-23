@@ -1,14 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
-from typing import Optional, Dict, List
-
+from typing import Dict, List, Optional
 from datetime import datetime
 
+from .._models import BaseModel
 from .webhook_sender_profile import WebhookSenderProfile
 
 __all__ = ["WebhookResponse"]
+
 
 class WebhookResponse(BaseModel):
     id: Optional[str] = None

@@ -1,30 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
-
-from .voice_agent_audio import VoiceAgentAudio
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .voice_agent_party import VoiceAgentParty
-
-from .voice_agent_speech import VoiceAgentSpeech
-
-from ..._models import BaseModel
-
+from typing import List, Optional
 from datetime import datetime
 
+from ..._models import BaseModel
+from .voice_agent_audio import VoiceAgentAudio
+from .voice_agent_party import VoiceAgentParty
 from .voice_agent_limits import VoiceAgentLimits
-
+from .voice_agent_speech import VoiceAgentSpeech
 from .voice_agent_transcripts import VoiceAgentTranscripts
 
-__all__ = ["VoiceAgent", "Audio", "Fallback", "Speech"]
+__all__ = ["VoiceAgent"]
 
-Audio: TypeAlias = Union[VoiceAgentAudio, Optional[object], None]
-
-Fallback: TypeAlias = Union[VoiceAgentParty, Optional[object], None]
-
-Speech: TypeAlias = Union[VoiceAgentSpeech, Optional[object], None]
 
 class VoiceAgent(BaseModel):
     """A voice agent with defaults filled in and its signing secret on create only.
@@ -32,18 +19,19 @@ class VoiceAgent(BaseModel):
     Shared by
     /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
     """
+
     id: Optional[str] = None
     """The agent's id, agent\\__ and a UUID.
 
     It is also what the agent connects to the gateway as.
     """
 
-    audio: Optional[Audio] = None
+    audio: Optional[VoiceAgentAudio] = None
     """Audio sessions: the sample rate in use."""
 
     created_at: Optional[datetime] = None
 
-    fallback: Optional[Fallback] = None
+    fallback: Optional[VoiceAgentParty] = None
 
     greeting: Optional[str] = None
 
@@ -61,7 +49,7 @@ class VoiceAgent(BaseModel):
     a separate response. Store it immediately.
     """
 
-    speech: Optional[Speech] = None
+    speech: Optional[VoiceAgentSpeech] = None
     """Text sessions: the speech setting, voice and language in use."""
 
     tools: Optional[List[str]] = None

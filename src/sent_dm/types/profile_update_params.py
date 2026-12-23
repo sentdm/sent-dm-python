@@ -2,19 +2,16 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Union
+from typing import Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-
+from .payment_details_param import PaymentDetailsParam
+from .brands_brand_data_param import BrandsBrandDataParam
 from .billing_contact_info_param import BillingContactInfoParam
 
-from .brands_brand_data_param import BrandsBrandDataParam
+__all__ = ["ProfileUpdateParams"]
 
-from .payment_details_param import PaymentDetailsParam
-
-__all__ = ["ProfileUpdateParams", "BillingContact", "Brand", "PaymentDetails"]
 
 class ProfileUpdateParams(TypedDict, total=False):
     allow_contact_sharing: Optional[bool]
@@ -37,14 +34,14 @@ class ProfileUpdateParams(TypedDict, total=False):
 
     allow_template_sharing: Optional[bool]
 
-    billing_contact: Optional[BillingContact]
-    """Required when switching to profile or profile_and_organization.
-
-    Validated but never saved. A request with only this field returns 400, including
-    in sandbox.
+    billing_contact: Optional[BillingContactInfoParam]
+    """
+    Legacy contact validated on explicit profile billing selections at creation and
+    on switches to profile billing. Supplying a contact does not update invoice
+    delivery.
     """
 
-    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]]
+    billing_model: Optional[str]
     """
     Billing model: profile, organization, or profile_and_organization (optional).
     Switching to either profile billing model requires billing_contact.
@@ -56,13 +53,8 @@ class ProfileUpdateParams(TypedDict, total=False):
       as fallback.
     """
 
-    brand: Optional[Brand]
-    """
-    Brand and KYC information for this profile (optional). When provided, creates or
-    updates the brand associated with this profile. Cannot be set when
-    inherit_tcr_brand is true. Once a brand has been submitted to TCR it cannot be
-    modified.
-    """
+    brand: Optional[BrandsBrandDataParam]
+    """Brand and KYC data grouped into contact, business, and compliance sections"""
 
     description: Optional[str]
     """Profile description (optional)"""
@@ -83,7 +75,7 @@ class ProfileUpdateParams(TypedDict, total=False):
     name: Optional[str]
     """Profile name (optional)"""
 
-    payment_details: Optional[PaymentDetails]
+    payment_details: Optional[PaymentDetailsParam]
     """Deprecated.
 
     Omit this field. No card is registered or forwarded to a payment processor.
@@ -128,9 +120,3 @@ class ProfileUpdateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-BillingContact: TypeAlias = Union[BillingContactInfoParam, Optional[object]]
-
-Brand: TypeAlias = Union[BrandsBrandDataParam, Optional[object]]
-
-PaymentDetails: TypeAlias = Union[PaymentDetailsParam, Optional[object]]

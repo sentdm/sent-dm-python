@@ -1,30 +1,27 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional
-
-from .channels_state import ChannelsState
-
-from typing_extensions import TypeAliasType, TypeAlias
-
-from .error_detail import ErrorDetail
+from typing import Optional
 
 from .._models import BaseModel
-
 from .api_meta import APIMeta
+from .error_detail import ErrorDetail
+from .channels_state import ChannelsState
 
-__all__ = ["APIResponseOfChannelsState", "Data", "Error"]
+__all__ = ["APIResponseOfChannelsState"]
 
-Data: TypeAlias = Union[ChannelsState, Optional[object], None]
-
-Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfChannelsState(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
-    data: Optional[Data] = None
-    """The response data (null if error)"""
 
-    error: Optional[Error] = None
-    """Error details. Omitted on success."""
+    data: Optional[ChannelsState] = None
+    """The channels a profile sends on.
+
+    SMS is a list because a profile can send in several markets; WhatsApp and RCS
+    are single, because a profile has one business account and one agent.
+    """
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

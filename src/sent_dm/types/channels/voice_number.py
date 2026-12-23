@@ -1,15 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from ..._models import BaseModel
-
 from typing import Optional
-
 from datetime import datetime
+
+from ..._models import BaseModel
 
 __all__ = ["VoiceNumber"]
 
+
 class VoiceNumber(BaseModel):
     """One number the profile carries phone calls on."""
+
     agent_id: Optional[str] = None
     """
     The voice agent calls to this number go to, such as

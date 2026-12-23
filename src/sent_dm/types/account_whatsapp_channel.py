@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["AccountWhatsappChannel"]
+
 
 class AccountWhatsappChannel(BaseModel):
     """WhatsApp Business channel configuration.
@@ -12,6 +13,7 @@ class AccountWhatsappChannel(BaseModel):
     When configured, includes the WhatsApp phone number
     and business name.
     """
+
     business_name: Optional[str] = None
     """WhatsApp Business display name"""
 

@@ -6,6 +6,7 @@ from typing_extensions import TypedDict
 
 __all__ = ["SenderProfileBillingRequestParam"]
 
+
 class SenderProfileBillingRequestParam(TypedDict, total=False):
     """
     Who pays for what a sender profile sends.
@@ -24,5 +25,6 @@ class SenderProfileBillingRequestParam(TypedDict, total=False):
     campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
     contact or a payment method to carry.
     """
+
     inherit: bool
     """Whether the parent organization pays. false is the profile paying for itself."""

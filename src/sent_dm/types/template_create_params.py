@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated
-
 from typing import Optional
-
-from .template_definition_param import TemplateDefinitionParam
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
+from .template_definition_param import TemplateDefinitionParam
 
 __all__ = ["TemplateCreateParams"]
+
 
 class TemplateCreateParams(TypedDict, total=False):
     auto_create_for_sp: bool
@@ -20,7 +19,7 @@ class TemplateCreateParams(TypedDict, total=False):
     been enabled for it, and only at creation — it cannot be changed afterwards.
     """
 
-    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]]
+    category: Optional[str]
     """
     Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
     if not provided)

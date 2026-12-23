@@ -1,18 +1,14 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
-
-from .rcs_address import RcsAddress
-
-from typing_extensions import TypeAliasType, TypeAlias, Literal
+from typing import List, Optional
+from datetime import datetime
+from typing_extensions import Literal
 
 from ..._models import BaseModel
+from .rcs_address import RcsAddress
 
-from datetime import datetime
+__all__ = ["RcsAgent"]
 
-__all__ = ["RcsAgent", "OfficialAddress"]
-
-OfficialAddress: TypeAlias = Union[RcsAddress, Optional[object], None]
 
 class RcsAgent(BaseModel):
     """
@@ -28,6 +24,7 @@ class RcsAgent(BaseModel):
     can answer: the record's id, its status, and the number it sends from. So a read after a
     write shows the form as stored rather than as echoed.
     """
+
     id: Optional[str] = None
     """The agent record.
 
@@ -72,7 +69,7 @@ class RcsAgent(BaseModel):
 
     help_message: Optional[str] = None
 
-    official_address: Optional[OfficialAddress] = None
+    official_address: Optional[RcsAddress] = None
     """The registered address of the company behind the agent."""
 
     opt_in_process_description: Optional[str] = None

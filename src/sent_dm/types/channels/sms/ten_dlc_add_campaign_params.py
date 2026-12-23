@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required, Annotated
-
 from typing import Iterable
-
-from .ten_dlc_campaign_use_case_param import TenDlcCampaignUseCaseParam
+from typing_extensions import Required, Annotated, TypedDict
 
 from ...._utils import PropertyInfo
+from .ten_dlc_campaign_use_case_param import TenDlcCampaignUseCaseParam
 
 __all__ = ["TenDlcAddCampaignParams"]
+
 
 class TenDlcAddCampaignParams(TypedDict, total=False):
     description: Required[str]

@@ -1,14 +1,14 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
+from datetime import datetime
 
 from pydantic import Field as FieldInfo
 
-from datetime import datetime
+from .._models import BaseModel
 
 __all__ = ["MessageActivity"]
+
 
 class MessageActivity(BaseModel):
     """
@@ -16,6 +16,7 @@ class MessageActivity(BaseModel):
 
     SCHEDULED and CANCELLED can carry scheduled_at.
     """
+
     active_contact_price: Optional[str] = None
     """
     Total active contact markup for the message, repeated on each activity to four
@@ -25,7 +26,7 @@ class MessageActivity(BaseModel):
     description: Optional[str] = None
     """Human-readable description of the activity"""
 
-    from_: Optional[str] = FieldInfo(alias = "from", default = None)
+    from_: Optional[str] = FieldInfo(alias="from", default=None)
     """
     Sender phone number for this activity (the customer's sending number for
     outbound, the external sender for inbound). Null when not reported by the

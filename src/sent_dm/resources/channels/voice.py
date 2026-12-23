@@ -2,42 +2,31 @@
 
 from __future__ import annotations
 
-import httpx
-
-from ..._resource import SyncAPIResource, AsyncAPIResource
-
-from ..._compat import cached_property
-
-from ...types.channels.api_response_of_voice_number_created import APIResponseOfVoiceNumberCreated
-
-from ..._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
-
-from ..._base_client import make_request_options
-
 from typing import Optional
-
-from ..._types import Omit, omit, NotGiven
-
-from ...types.channels.api_response_of_voice_number import APIResponseOfVoiceNumber
-
 from typing_extensions import Literal
 
-from ...types.channels.api_response_of_list_of_voice_number import APIResponseOfListOfVoiceNumber
+import httpx
 
+from ..._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from ..._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
+from ..._compat import cached_property
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from ..._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from ..._base_client import make_request_options
+from ...types.channels import voice_test_params, voice_create_params, voice_update_params, voice_rotate_secret_params
+from ...types.channels.api_response_of_voice_number import APIResponseOfVoiceNumber
 from ...types.channels.api_response_of_voice_secret import APIResponseOfVoiceSecret
-
 from ...types.channels.api_response_of_voice_callback_test import APIResponseOfVoiceCallbackTest
-
-from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-from ...types.channels import voice_create_params
-from ...types.channels import voice_update_params
-from ...types.channels import voice_rotate_secret_params
-from ...types.channels import voice_test_params
+from ...types.channels.api_response_of_list_of_voice_number import APIResponseOfListOfVoiceNumber
+from ...types.channels.api_response_of_voice_number_created import APIResponseOfVoiceNumberCreated
 
 __all__ = ["VoiceResource", "AsyncVoiceResource"]
+
 
 class VoiceResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -52,6 +41,7 @@ class VoiceResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def with_raw_response(self) -> VoiceResourceWithRawResponse:
         """
@@ -71,22 +61,24 @@ class VoiceResource(SyncAPIResource):
         """
         return VoiceResourceWithStreamingResponse(self)
 
-    def create(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    area_code: Optional[str] | Omit = omit,
-    callback_url: Optional[str] | Omit = omit,
-    default_for_app_calls: Optional[bool] | Omit = omit,
-    number: Optional[str] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumberCreated:
+    def create(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        area_code: Optional[str] | Omit = omit,
+        callback_url: Optional[str] | Omit = omit,
+        default_for_app_calls: Optional[bool] | Omit = omit,
+        number: Optional[str] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumberCreated:
         """Adds voice to one of the numbers you hold, or gives you a new one.
 
         Send `number`
@@ -170,34 +162,46 @@ class VoiceResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/channels/voice",
-            body=maybe_transform({
-                "agent_id": agent_id,
-                "area_code": area_code,
-                "callback_url": callback_url,
-                "default_for_app_calls": default_for_app_calls,
-                "number": number,
-                "sandbox": sandbox,
-            }, voice_create_params.VoiceCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "area_code": area_code,
+                    "callback_url": callback_url,
+                    "default_for_app_calls": default_for_app_calls,
+                    "number": number,
+                    "sandbox": sandbox,
+                },
+                voice_create_params.VoiceCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumberCreated,
         )
 
-    def retrieve(self,
-    number: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumber:
+    def retrieve(
+        self,
+        number: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumber:
         """
         Reads one of your voice numbers, active or inactive: its status, whether it is
         the default line for calls placed from your app, and its callback URL. The
@@ -219,34 +223,34 @@ class VoiceResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             path_template("/v3/channels/voice/{number}", number=number),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumber,
         )
 
-    def update(self,
-    number: str,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    callback_url: Optional[str] | Omit = omit,
-    default_for_app_calls: Optional[bool] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    status: Optional[Literal["ACTIVE", "INACTIVE"]] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumber:
+    def update(
+        self,
+        number: str,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        callback_url: Optional[str] | Omit = omit,
+        default_for_app_calls: Optional[bool] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        status: Optional[Literal["ACTIVE", "INACTIVE"]] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumber:
         """
         Changes one of your voice numbers and answers with the number as stored, the
         same shape `GET` on this path returns, so what comes back can be sent back.
@@ -332,35 +336,45 @@ class VoiceResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._patch(
             path_template("/v3/channels/voice/{number}", number=number),
-            body=maybe_transform({
-                "agent_id": agent_id,
-                "callback_url": callback_url,
-                "default_for_app_calls": default_for_app_calls,
-                "sandbox": sandbox,
-                "status": status,
-            }, voice_update_params.VoiceUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "callback_url": callback_url,
+                    "default_for_app_calls": default_for_app_calls,
+                    "sandbox": sandbox,
+                    "status": status,
+                },
+                voice_update_params.VoiceUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumber,
         )
 
-    def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfVoiceNumber:
+    def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfListOfVoiceNumber:
         """
         Every number you turned phone calls on for, active or inactive, oldest first.
         Each entry carries the number's status, whether it is the default line for calls
@@ -381,27 +395,29 @@ class VoiceResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/channels/voice",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfListOfVoiceNumber,
         )
 
-    def rotate_secret(self,
-    number: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceSecret:
+    def rotate_secret(
+        self,
+        number: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceSecret:
         """
         Generates a new signing secret for the questions Sent sends to this number's
         callback URL and returns it. The previous secret stops signing immediately, so
@@ -424,34 +440,39 @@ class VoiceResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/channels/voice/{number}/rotate-secret", number=number),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, voice_rotate_secret_params.VoiceRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, voice_rotate_secret_params.VoiceRotateSecretParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceSecret,
         )
 
-    def test(self,
-    number: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceCallbackTest:
+    def test(
+        self,
+        number: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceCallbackTest:
         """
         Sends a synthetic call.request question, flagged "test": true, to the number's
         callback URL, signed with that number's real secret, and reports what came back.
@@ -479,21 +500,25 @@ class VoiceResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             path_template("/v3/channels/voice/{number}/test", number=number),
-            body=maybe_transform({
-                "sandbox": sandbox
-            }, voice_test_params.VoiceTestParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform({"sandbox": sandbox}, voice_test_params.VoiceTestParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceCallbackTest,
         )
+
 
 class AsyncVoiceResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -508,6 +533,7 @@ class AsyncVoiceResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncVoiceResourceWithRawResponse:
         """
@@ -527,22 +553,24 @@ class AsyncVoiceResource(AsyncAPIResource):
         """
         return AsyncVoiceResourceWithStreamingResponse(self)
 
-    async def create(self,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    area_code: Optional[str] | Omit = omit,
-    callback_url: Optional[str] | Omit = omit,
-    default_for_app_calls: Optional[bool] | Omit = omit,
-    number: Optional[str] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumberCreated:
+    async def create(
+        self,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        area_code: Optional[str] | Omit = omit,
+        callback_url: Optional[str] | Omit = omit,
+        default_for_app_calls: Optional[bool] | Omit = omit,
+        number: Optional[str] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumberCreated:
         """Adds voice to one of the numbers you hold, or gives you a new one.
 
         Send `number`
@@ -626,34 +654,46 @@ class AsyncVoiceResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/channels/voice",
-            body=await async_maybe_transform({
-                "agent_id": agent_id,
-                "area_code": area_code,
-                "callback_url": callback_url,
-                "default_for_app_calls": default_for_app_calls,
-                "number": number,
-                "sandbox": sandbox,
-            }, voice_create_params.VoiceCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "area_code": area_code,
+                    "callback_url": callback_url,
+                    "default_for_app_calls": default_for_app_calls,
+                    "number": number,
+                    "sandbox": sandbox,
+                },
+                voice_create_params.VoiceCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumberCreated,
         )
 
-    async def retrieve(self,
-    number: str,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumber:
+    async def retrieve(
+        self,
+        number: str,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumber:
         """
         Reads one of your voice numbers, active or inactive: its status, whether it is
         the default line for calls placed from your app, and its callback URL. The
@@ -675,34 +715,34 @@ class AsyncVoiceResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             path_template("/v3/channels/voice/{number}", number=number),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumber,
         )
 
-    async def update(self,
-    number: str,
-    *,
-    agent_id: Optional[str] | Omit = omit,
-    callback_url: Optional[str] | Omit = omit,
-    default_for_app_calls: Optional[bool] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    status: Optional[Literal["ACTIVE", "INACTIVE"]] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceNumber:
+    async def update(
+        self,
+        number: str,
+        *,
+        agent_id: Optional[str] | Omit = omit,
+        callback_url: Optional[str] | Omit = omit,
+        default_for_app_calls: Optional[bool] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        status: Optional[Literal["ACTIVE", "INACTIVE"]] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceNumber:
         """
         Changes one of your voice numbers and answers with the number as stored, the
         same shape `GET` on this path returns, so what comes back can be sent back.
@@ -788,35 +828,45 @@ class AsyncVoiceResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._patch(
             path_template("/v3/channels/voice/{number}", number=number),
-            body=await async_maybe_transform({
-                "agent_id": agent_id,
-                "callback_url": callback_url,
-                "default_for_app_calls": default_for_app_calls,
-                "sandbox": sandbox,
-                "status": status,
-            }, voice_update_params.VoiceUpdateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "agent_id": agent_id,
+                    "callback_url": callback_url,
+                    "default_for_app_calls": default_for_app_calls,
+                    "sandbox": sandbox,
+                    "status": status,
+                },
+                voice_update_params.VoiceUpdateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceNumber,
         )
 
-    async def list(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfVoiceNumber:
+    async def list(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfListOfVoiceNumber:
         """
         Every number you turned phone calls on for, active or inactive, oldest first.
         Each entry carries the number's status, whether it is the default line for calls
@@ -837,27 +887,29 @@ class AsyncVoiceResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/channels/voice",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfListOfVoiceNumber,
         )
 
-    async def rotate_secret(self,
-    number: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceSecret:
+    async def rotate_secret(
+        self,
+        number: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceSecret:
         """
         Generates a new signing secret for the questions Sent sends to this number's
         callback URL and returns it. The previous secret stops signing immediately, so
@@ -880,34 +932,39 @@ class AsyncVoiceResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/channels/voice/{number}/rotate-secret", number=number),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, voice_rotate_secret_params.VoiceRotateSecretParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, voice_rotate_secret_params.VoiceRotateSecretParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceSecret,
         )
 
-    async def test(self,
-    number: str,
-    *,
-    sandbox: bool | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfVoiceCallbackTest:
+    async def test(
+        self,
+        number: str,
+        *,
+        sandbox: bool | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfVoiceCallbackTest:
         """
         Sends a synthetic call.request question, flagged "test": true, to the number's
         callback URL, signed with that number's real secret, and reports what came back.
@@ -935,21 +992,25 @@ class AsyncVoiceResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not number:
-          raise ValueError(
-            f'Expected a non-empty value for `number` but received {number!r}'
-          )
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+            raise ValueError(f"Expected a non-empty value for `number` but received {number!r}")
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             path_template("/v3/channels/voice/{number}/test", number=number),
-            body=await async_maybe_transform({
-                "sandbox": sandbox
-            }, voice_test_params.VoiceTestParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform({"sandbox": sandbox}, voice_test_params.VoiceTestParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfVoiceCallbackTest,
         )
+
 
 class VoiceResourceWithRawResponse:
     def __init__(self, voice: VoiceResource) -> None:
@@ -974,6 +1035,7 @@ class VoiceResourceWithRawResponse:
             voice.test,
         )
 
+
 class AsyncVoiceResourceWithRawResponse:
     def __init__(self, voice: AsyncVoiceResource) -> None:
         self._voice = voice
@@ -997,6 +1059,7 @@ class AsyncVoiceResourceWithRawResponse:
             voice.test,
         )
 
+
 class VoiceResourceWithStreamingResponse:
     def __init__(self, voice: VoiceResource) -> None:
         self._voice = voice
@@ -1019,6 +1082,7 @@ class VoiceResourceWithStreamingResponse:
         self.test = to_streamed_response_wrapper(
             voice.test,
         )
+
 
 class AsyncVoiceResourceWithStreamingResponse:
     def __init__(self, voice: AsyncVoiceResource) -> None:

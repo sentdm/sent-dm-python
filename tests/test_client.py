@@ -2,109 +2,106 @@
 
 from __future__ import annotations
 
-import dataclasses
-
-import pytest
-
-import sys
-
-import httpx
-
-from sent_dm import Sent, AsyncSent
-
-from sent_dm._exceptions import APITimeoutError, APIStatusError, SentError, APIResponseValidationError
-
-from typing import TypeVar, Callable, Coroutine, Iterable, Optional, Iterator, cast, Any, Union
-
-from typing_extensions import override, AsyncIterator, Literal
-
-from sent_dm._types import Omit
-
-from pydantic import ValidationError
-
-from sent_dm._base_client import DefaultHttpxClient, get_platform, OtherPlatform, DefaultAsyncHttpxClient
-
-from sent_dm._utils import asyncify
-
-import asyncio
 import gc
-import inspect
-import json
 import os
+import sys
+import json
+import asyncio
+import inspect
+import dataclasses
 import tracemalloc
+from typing import Any, Union, TypeVar, Callable, Iterable, Iterator, Optional, Coroutine, cast
 from unittest import mock
+from typing_extensions import Literal, AsyncIterator, override
 
 import httpx
 import pytest
 from respx import MockRouter
+from pydantic import ValidationError
 
 from sent_dm import Sent, AsyncSent, APIResponseValidationError
-from sent_dm._models import FinalRequestOptions, BaseModel
-from sent_dm._types import Headers, Query, Body, Timeout, Omit
-from sent_dm._base_client import DEFAULT_TIMEOUT, HTTPX_DEFAULT_TIMEOUT, BaseClient, RequestOptions, make_request_options
-from sent_dm._streaming import Stream, AsyncStream
-from sent_dm._constants import RAW_RESPONSE_HEADER
-from sent_dm._response import APIResponse, AsyncAPIResponse
 from sent_dm._types import Omit
+from sent_dm._utils import asyncify
+from sent_dm._models import BaseModel, FinalRequestOptions
+from sent_dm._exceptions import SentError, APIStatusError, APITimeoutError, APIResponseValidationError
+from sent_dm._base_client import (
+    DEFAULT_TIMEOUT,
+    HTTPX_DEFAULT_TIMEOUT,
+    BaseClient,
+    OtherPlatform,
+    DefaultHttpxClient,
+    DefaultAsyncHttpxClient,
+    get_platform,
+    make_request_options,
+)
+
 from .utils import update_env
 
 T = TypeVar("T")
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 api_key = "My API Key"
 
+
 def _get_params(client: BaseClient[Any, Any]) -> dict[str, str]:
-  request = client._build_request(FinalRequestOptions(method="get", url='/foo'))
-  url = httpx.URL(request.url)
-  return dict(url.params)
+    request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+    url = httpx.URL(request.url)
+    return dict(url.params)
+
 
 def _low_retry_timeout(*_args: Any, **_kwargs: Any) -> float:
     return 0.1
 
+
 def mirror_request_content(request: httpx.Request) -> httpx.Response:
-  return httpx.Response(200, content=request.content)
+    return httpx.Response(200, content=request.content)
+
 
 # note: we can't use the httpx.MockTransport class as it consumes the request
 #       body itself, which means we can't test that the body is read lazily
 class MockTransport(httpx.BaseTransport, httpx.AsyncBaseTransport):
-  def __init__(
-      self,
-      handler: Callable[[httpx.Request], httpx.Response]
-      | Callable[[httpx.Request], Coroutine[Any, Any, httpx.Response]],
-  ) -> None:
-      self.handler = handler
+    def __init__(
+        self,
+        handler: Callable[[httpx.Request], httpx.Response]
+        | Callable[[httpx.Request], Coroutine[Any, Any, httpx.Response]],
+    ) -> None:
+        self.handler = handler
 
-  @override
-  def handle_request(
-      self,
-      request: httpx.Request,
-  ) -> httpx.Response:
-      assert not inspect.iscoroutinefunction(self.handler), "handler must not be a coroutine function"
-      assert inspect.isfunction(self.handler), "handler must be a function"
-      return self.handler(request)
+    @override
+    def handle_request(
+        self,
+        request: httpx.Request,
+    ) -> httpx.Response:
+        assert not inspect.iscoroutinefunction(self.handler), "handler must not be a coroutine function"
+        assert inspect.isfunction(self.handler), "handler must be a function"
+        return self.handler(request)
 
-  @override
-  async def handle_async_request(
-      self,
-      request: httpx.Request,
-  ) -> httpx.Response:
-      assert inspect.iscoroutinefunction(self.handler), "handler must be a coroutine function"
-      return await self.handler(request)
+    @override
+    async def handle_async_request(
+        self,
+        request: httpx.Request,
+    ) -> httpx.Response:
+        assert inspect.iscoroutinefunction(self.handler), "handler must be a coroutine function"
+        return await self.handler(request)
+
 
 @dataclasses.dataclass
 class Counter:
     value: int = 0
 
+
 def _make_sync_iterator(iterable: Iterable[T], counter: Optional[Counter] = None) -> Iterator[T]:
-  for item in iterable:
-    if counter:
-      counter.value += 1
-    yield item
+    for item in iterable:
+        if counter:
+            counter.value += 1
+        yield item
+
 
 async def _make_async_iterator(iterable: Iterable[T], counter: Optional[Counter] = None) -> AsyncIterator[T]:
-  for item in iterable:
-    if counter:
-      counter.value += 1
-    yield item
+    for item in iterable:
+        if counter:
+            counter.value += 1
+        yield item
+
 
 def _get_open_connections(client: Sent | AsyncSent) -> int:
     transport = client._client._transport
@@ -112,6 +109,7 @@ def _get_open_connections(client: Sent | AsyncSent) -> int:
 
     pool = transport._pool
     return len(pool._requests)
+
 
 class TestSent:
     @pytest.mark.respx(base_url=base_url)
@@ -125,7 +123,9 @@ class TestSent:
 
     @pytest.mark.respx(base_url=base_url)
     def test_raw_response_for_binary(self, respx_mock: MockRouter, client: Sent) -> None:
-        respx_mock.post("/foo").mock(return_value=httpx.Response(200, headers={'Content-Type':'application/binary'}, content='{"foo": "bar"}'))
+        respx_mock.post("/foo").mock(
+            return_value=httpx.Response(200, headers={"Content-Type": "application/binary"}, content='{"foo": "bar"}')
+        )
 
         response = client.post("/foo", cast_to=httpx.Response)
         assert response.status_code == 200
@@ -157,59 +157,59 @@ class TestSent:
         assert isinstance(client.timeout, httpx.Timeout)
 
     def test_copy_default_headers(self) -> None:
-        client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "bar"
-        })
-        assert client.default_headers['X-Foo'] == 'bar'
+        client = Sent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={"X-Foo": "bar"}
+        )
+        assert client.default_headers["X-Foo"] == "bar"
 
         # does not override the already given value when not specified
         copied = client.copy()
-        assert copied.default_headers['X-Foo'] == 'bar'
+        assert copied.default_headers["X-Foo"] == "bar"
 
         # merges already given headers
-        copied = client.copy(default_headers={'X-Bar': 'stainless'})
-        assert copied.default_headers['X-Foo'] == 'bar'
-        assert copied.default_headers['X-Bar'] == 'stainless'
+        copied = client.copy(default_headers={"X-Bar": "stainless"})
+        assert copied.default_headers["X-Foo"] == "bar"
+        assert copied.default_headers["X-Bar"] == "stainless"
 
         # uses new values for any already given headers
-        copied = client.copy(default_headers={'X-Foo': 'stainless'})
-        assert copied.default_headers['X-Foo'] == 'stainless'
+        copied = client.copy(default_headers={"X-Foo": "stainless"})
+        assert copied.default_headers["X-Foo"] == "stainless"
 
         # set_default_headers
 
         # completely overrides already set values
         copied = client.copy(set_default_headers={})
-        assert copied.default_headers.get('X-Foo') is None
+        assert copied.default_headers.get("X-Foo") is None
 
-        copied = client.copy(set_default_headers={'X-Bar': 'Robert'})
-        assert copied.default_headers['X-Bar'] == 'Robert'
+        copied = client.copy(set_default_headers={"X-Bar": "Robert"})
+        assert copied.default_headers["X-Bar"] == "Robert"
 
         with pytest.raises(
-          ValueError,
-          match='`default_headers` and `set_default_headers` arguments are mutually exclusive',
+            ValueError,
+            match="`default_headers` and `set_default_headers` arguments are mutually exclusive",
         ):
-          client.copy(set_default_headers={}, default_headers={'X-Foo': 'Bar'})
+            client.copy(set_default_headers={}, default_headers={"X-Foo": "Bar"})
         client.close()
 
     def test_copy_default_query(self) -> None:
-        client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={
-            "foo": "bar"
-        })
-        assert _get_params(client)['foo'] == 'bar'
+        client = Sent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={"foo": "bar"}
+        )
+        assert _get_params(client)["foo"] == "bar"
 
         # does not override the already given value when not specified
         copied = client.copy()
-        assert _get_params(copied)['foo'] == 'bar'
+        assert _get_params(copied)["foo"] == "bar"
 
         # merges already given params
-        copied = client.copy(default_query={'bar': 'stainless'})
+        copied = client.copy(default_query={"bar": "stainless"})
         params = _get_params(copied)
-        assert params['foo'] == 'bar'
-        assert params['bar'] == 'stainless'
+        assert params["foo"] == "bar"
+        assert params["bar"] == "stainless"
 
         # uses new values for any already given headers
-        copied = client.copy(default_query={'foo': 'stainless'})
-        assert _get_params(copied)['foo'] == 'stainless'
+        copied = client.copy(default_query={"foo": "stainless"})
+        assert _get_params(copied)["foo"] == "stainless"
 
         # set_default_query
 
@@ -217,23 +217,23 @@ class TestSent:
         copied = client.copy(set_default_query={})
         assert _get_params(copied) == {}
 
-        copied = client.copy(set_default_query={'bar': 'Robert'})
-        assert _get_params(copied)['bar'] == 'Robert'
+        copied = client.copy(set_default_query={"bar": "Robert"})
+        assert _get_params(copied)["bar"] == "Robert"
 
         with pytest.raises(
-          ValueError,
-          # TODO: update
-          match='`default_query` and `set_default_query` arguments are mutually exclusive',
+            ValueError,
+            # TODO: update
+            match="`default_query` and `set_default_query` arguments are mutually exclusive",
         ):
-          client.copy(set_default_query={}, default_query={'foo': 'Bar'})
+            client.copy(set_default_query={}, default_query={"foo": "Bar"})
 
         client.close()
 
     def test_copy_signature(self, client: Sent) -> None:
         # ensure the same parameters that can be passed to the client are defined in the `.copy()` method
         init_signature = inspect.signature(
-          # mypy doesn't like that we access the `__init__` property.
-          client.__init__,  # type: ignore[misc]
+            # mypy doesn't like that we access the `__init__` property.
+            client.__init__,  # type: ignore[misc]
         )
         copy_signature = inspect.signature(client.copy)
         exclude_params = {"transport", "proxies", "_strict_response_validation"}
@@ -313,9 +313,7 @@ class TestSent:
         timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
         assert timeout == DEFAULT_TIMEOUT
 
-        request = client._build_request(
-            FinalRequestOptions(method="get", url="/foo", timeout=httpx.Timeout(100.0))
-        )
+        request = client._build_request(FinalRequestOptions(method="get", url="/foo", timeout=httpx.Timeout(100.0)))
         timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
         assert timeout == httpx.Timeout(100.0)
 
@@ -331,75 +329,83 @@ class TestSent:
     def test_http_client_timeout_option(self) -> None:
         # custom timeout given to the httpx client should be used
         with httpx.Client(timeout=None) as http_client:
-          client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == httpx.Timeout(None)
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == httpx.Timeout(None)
 
-          client.close()
+            client.close()
 
         # no timeout given to the httpx client should not use the httpx default
         with httpx.Client() as http_client:
-          client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == DEFAULT_TIMEOUT
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == DEFAULT_TIMEOUT
 
-          client.close()
+            client.close()
 
         # explicitly passing the default timeout currently results in it being ignored
         with httpx.Client(timeout=HTTPX_DEFAULT_TIMEOUT) as http_client:
-          client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == DEFAULT_TIMEOUT  # our default
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == DEFAULT_TIMEOUT  # our default
 
-          client.close()
+            client.close()
 
     async def test_invalid_http_client(self) -> None:
-        with pytest.raises(TypeError, match='Invalid `http_client` arg') :
-            async with httpx.AsyncClient() as http_client :
-                Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=cast(Any, http_client))
+        with pytest.raises(TypeError, match="Invalid `http_client` arg"):
+            async with httpx.AsyncClient() as http_client:
+                Sent(
+                    base_url=base_url,
+                    api_key=api_key,
+                    _strict_response_validation=True,
+                    http_client=cast(Any, http_client),
+                )
 
     def test_default_headers_option(self) -> None:
-        test_client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "bar"
-        })
-        request = test_client._build_request(FinalRequestOptions(method="get", url='/foo'))
-        assert request.headers.get('x-foo') == 'bar'
-        assert request.headers.get('x-stainless-lang') == 'python'
+        test_client = Sent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={"X-Foo": "bar"}
+        )
+        request = test_client._build_request(FinalRequestOptions(method="get", url="/foo"))
+        assert request.headers.get("x-foo") == "bar"
+        assert request.headers.get("x-stainless-lang") == "python"
 
-        test_client2 = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "stainless",
-            "X-Stainless-Lang": "my-overriding-header",
-        })
-        request = test_client2._build_request(FinalRequestOptions(method="get", url='/foo'))
-        assert request.headers.get('x-foo') == 'stainless'
-        assert request.headers.get('x-stainless-lang') == 'my-overriding-header'
+        test_client2 = Sent(
+            base_url=base_url,
+            api_key=api_key,
+            _strict_response_validation=True,
+            default_headers={
+                "X-Foo": "stainless",
+                "X-Stainless-Lang": "my-overriding-header",
+            },
+        )
+        request = test_client2._build_request(FinalRequestOptions(method="get", url="/foo"))
+        assert request.headers.get("x-foo") == "stainless"
+        assert request.headers.get("x-stainless-lang") == "my-overriding-header"
 
         test_client.close()
         test_client2.close()
 
     def test_validate_headers(self) -> None:
         client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
-        request = client._build_request(FinalRequestOptions(method="get", url='/foo'))
+        request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
         assert request.headers.get("x-api-key") == api_key
 
         with pytest.raises(SentError):
-            with update_env(**{
-                "SENT_DM_API_KEY": Omit()
-            }) :
+            with update_env(**{"SENT_DM_API_KEY": Omit()}):
                 client2 = Sent(base_url=base_url, api_key=None, _strict_response_validation=True)
             _ = client2
 
     def test_default_query_option(self) -> None:
-        client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={
-            "query_param": "bar"
-        })
-        request = client._build_request(FinalRequestOptions(method="get", url='/foo'))
+        client = Sent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={"query_param": "bar"}
+        )
+        request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
         url = httpx.URL(request.url)
         assert dict(url.params) == {"query_param": "bar"}
 
@@ -411,7 +417,7 @@ class TestSent:
             )
         )
         url = httpx.URL(request.url)
-        assert dict(url.params) == {'foo': 'baz', "query_param": "overridden"}
+        assert dict(url.params) == {"foo": "baz", "query_param": "overridden"}
 
         client.close()
 
@@ -520,7 +526,7 @@ class TestSent:
             ),
         )
         params = dict(request.url.params)
-        assert params == {'bar': '1', 'foo': '2'}
+        assert params == {"bar": "1", "foo": "2"}
 
         # `extra_query` takes priority over `query` when keys clash
         request = client._build_request(
@@ -534,7 +540,7 @@ class TestSent:
             ),
         )
         params = dict(request.url.params)
-        assert params == {'foo': '2'}
+        assert params == {"foo": "2"}
 
     def test_multipart_repeating_array(self, client: Sent) -> None:
         request = client._build_request(
@@ -571,7 +577,12 @@ class TestSent:
 
         file_content = b"Hello, this is a test file."
 
-        response = client.post("/upload", content=file_content, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+        response = client.post(
+            "/upload",
+            content=file_content,
+            cast_to=httpx.Response,
+            options={"headers": {"Content-Type": "application/octet-stream"}},
+        )
 
         assert response.status_code == 200
         assert response.request.headers["Content-Type"] == "application/octet-stream"
@@ -586,13 +597,23 @@ class TestSent:
             assert counter.value == 0, "the request body should not have been read"
             return httpx.Response(200, content=request.read())
 
-        with Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=httpx.Client(transport = MockTransport(handler=mock_handler))) as client:
-          response = client.post("/upload", content=iterator, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+        with Sent(
+            base_url=base_url,
+            api_key=api_key,
+            _strict_response_validation=True,
+            http_client=httpx.Client(transport=MockTransport(handler=mock_handler)),
+        ) as client:
+            response = client.post(
+                "/upload",
+                content=iterator,
+                cast_to=httpx.Response,
+                options={"headers": {"Content-Type": "application/octet-stream"}},
+            )
 
-          assert response.status_code == 200
-          assert response.request.headers["Content-Type"] == "application/octet-stream"
-          assert response.content == file_content
-          assert counter.value == 1
+            assert response.status_code == 200
+            assert response.request.headers["Content-Type"] == "application/octet-stream"
+            assert response.content == file_content
+            assert counter.value == 1
 
     @pytest.mark.respx(base_url=base_url)
     def test_binary_content_upload_with_body_is_deprecated(self, respx_mock: MockRouter, client: Sent) -> None:
@@ -603,7 +624,12 @@ class TestSent:
         with pytest.deprecated_call(
             match="Passing raw bytes as `body` is deprecated and will be removed in a future version. Please pass raw bytes via the `content` parameter instead."
         ):
-            response = client.post("/upload", body=file_content, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+            response = client.post(
+                "/upload",
+                body=file_content,
+                cast_to=httpx.Response,
+                options={"headers": {"Content-Type": "application/octet-stream"}},
+            )
 
         assert response.status_code == 200
         assert response.request.headers["Content-Type"] == "application/octet-stream"
@@ -617,27 +643,29 @@ class TestSent:
         class Model2(BaseModel):
             foo: str
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 'bar'}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
 
         response = client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model2)
-        assert response.foo == 'bar'
+        assert response.foo == "bar"
+
     @pytest.mark.respx(base_url=base_url)
     def test_union_response_different_types(self, respx_mock: MockRouter, client: Sent) -> None:
         """Union of objects with the same field name using a different type"""
+
         class Model1(BaseModel):
             foo: int
 
         class Model2(BaseModel):
             foo: str
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 'bar'}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
 
         response = client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model2)
-        assert response.foo == 'bar'
+        assert response.foo == "bar"
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 1}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": 1}))
 
         response = client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model1)
@@ -648,6 +676,7 @@ class TestSent:
         """
         Response that sets Content-Type to something other than application/json but returns json data
         """
+
         class Model(BaseModel):
             foo: int
 
@@ -674,11 +703,23 @@ class TestSent:
         client.close()
 
     def test_base_url_env(self) -> None:
-        with update_env(SENT_BASE_URL='http://localhost:5000/from/env'):
-          client = Sent(api_key=api_key, _strict_response_validation=True)
-          assert client.base_url == 'http://localhost:5000/from/env/'
+        with update_env(SENT_BASE_URL="http://localhost:5000/from/env"):
+            client = Sent(api_key=api_key, _strict_response_validation=True)
+            assert client.base_url == "http://localhost:5000/from/env/"
 
-    @pytest.mark.parametrize("client", [Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.Client())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            Sent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.Client(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     def test_base_url_trailing_slash(self, client: Sent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -690,7 +731,19 @@ class TestSent:
         assert request.url == "http://localhost:5000/custom/path/foo"
         client.close()
 
-    @pytest.mark.parametrize("client", [Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.Client())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            Sent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.Client(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     def test_base_url_no_trailing_slash(self, client: Sent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -702,7 +755,19 @@ class TestSent:
         assert request.url == "http://localhost:5000/custom/path/foo"
         client.close()
 
-    @pytest.mark.parametrize("client", [Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.Client())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            Sent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            Sent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.Client(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     def test_absolute_request_url(self, client: Sent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -728,9 +793,9 @@ class TestSent:
     def test_client_context_manager(self) -> None:
         test_client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
         with test_client as c2:
-          assert c2 is test_client
-          assert not c2.is_closed()
-          assert not test_client.is_closed()
+            assert c2 is test_client
+            assert not c2.is_closed()
+            assert not test_client.is_closed()
         assert test_client.is_closed()
 
     @pytest.mark.respx(base_url=base_url)
@@ -747,7 +812,7 @@ class TestSent:
 
     def test_client_max_retries_validation(self) -> None:
         with pytest.raises(TypeError, match=r"max_retries cannot be None"):
-          Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, max_retries=cast(Any, None))
+            Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True, max_retries=cast(Any, None))
 
     @pytest.mark.respx(base_url=base_url)
     def test_received_text_for_expected_json(self, respx_mock: MockRouter) -> None:
@@ -759,7 +824,7 @@ class TestSent:
         strict_client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
 
         with pytest.raises(APIResponseValidationError):
-          strict_client.get("/foo", cast_to=Model)
+            strict_client.get("/foo", cast_to=Model)
 
         non_strict_client = Sent(base_url=base_url, api_key=api_key, _strict_response_validation=False)
 
@@ -770,32 +835,34 @@ class TestSent:
         non_strict_client.close()
 
     @pytest.mark.parametrize(
-            "remaining_retries,retry_after,timeout",
-            [
-                [ 3, "20", 20 ],
-                [ 3, "0", 0.5 ],
-                [ 3, "-10", 0.5 ],
-                [ 3, "60", 60 ],
-                [ 3, "61", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:57 GMT", 20 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:37 GMT", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:27 GMT", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:27:37 GMT", 60 ],
-                [ 3, "Fri, 29 Sep 2023 16:27:38 GMT", 0.5 ],
-                [ 3, "99999999999999999999999999999999999", 0.5 ],
-                [ 3, "Zun, 29 Sep 2023 16:26:27 GMT", 0.5 ],
-                [ 3, "", 0.5 ],
-                [ 2, "", 0.5 * 2.0 ],
-                [ 1, "", 0.5 * 4.0 ],
-                [-1100, "", 8], # test large number potentially overflowing
-            ],
-        )
+        "remaining_retries,retry_after,timeout",
+        [
+            [3, "20", 20],
+            [3, "0", 0.5],
+            [3, "-10", 0.5],
+            [3, "60", 60],
+            [3, "61", 0.5],
+            [3, "Fri, 29 Sep 2023 16:26:57 GMT", 20],
+            [3, "Fri, 29 Sep 2023 16:26:37 GMT", 0.5],
+            [3, "Fri, 29 Sep 2023 16:26:27 GMT", 0.5],
+            [3, "Fri, 29 Sep 2023 16:27:37 GMT", 60],
+            [3, "Fri, 29 Sep 2023 16:27:38 GMT", 0.5],
+            [3, "99999999999999999999999999999999999", 0.5],
+            [3, "Zun, 29 Sep 2023 16:26:27 GMT", 0.5],
+            [3, "", 0.5],
+            [2, "", 0.5 * 2.0],
+            [1, "", 0.5 * 4.0],
+            [-1100, "", 8],  # test large number potentially overflowing
+        ],
+    )
     @mock.patch("time.time", mock.MagicMock(return_value=1696004797))
-    def test_parse_retry_after_header(self, remaining_retries: int, retry_after: str, timeout: float, client: Sent) -> None:
+    def test_parse_retry_after_header(
+        self, remaining_retries: int, retry_after: str, timeout: float, client: Sent
+    ) -> None:
         headers = httpx.Headers({"retry-after": retry_after})
         options = FinalRequestOptions(method="get", url="/foo", max_retries=3)
         calculated = client._calculate_retry_timeout(remaining_retries, options, headers)
-        assert calculated == pytest.approx(timeout, 0.5 * 0.875) # pyright: ignore[reportUnknownMemberType]
+        assert calculated == pytest.approx(timeout, 0.5 * 0.875)  # pyright: ignore[reportUnknownMemberType]
 
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
@@ -825,7 +892,7 @@ class TestSent:
         client: Sent,
         failures_before_success: int,
         failure_mode: Literal["status", "exception"],
-        respx_mock: MockRouter
+        respx_mock: MockRouter,
     ) -> None:
         client = client.with_options(max_retries=4)
 
@@ -836,7 +903,7 @@ class TestSent:
             if nb_retries < failures_before_success:
                 nb_retries += 1
                 if failure_mode == "exception":
-                  raise RuntimeError("oops")
+                    raise RuntimeError("oops")
                 return httpx.Response(500)
             return httpx.Response(200)
 
@@ -850,12 +917,7 @@ class TestSent:
     @pytest.mark.parametrize("failures_before_success", [0, 2, 4])
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
-    def test_omit_retry_count_header(
-        self,
-        client: Sent,
-        failures_before_success: int,
-        respx_mock: MockRouter
-    ) -> None:
+    def test_omit_retry_count_header(self, client: Sent, failures_before_success: int, respx_mock: MockRouter) -> None:
         client = client.with_options(max_retries=4)
 
         nb_retries = 0
@@ -869,18 +931,15 @@ class TestSent:
 
         respx_mock.post("/v3/messages").mock(side_effect=retry_handler)
 
-        response = client.messages.with_raw_response.send(extra_headers={'x-stainless-retry-count': Omit()})
+        response = client.messages.with_raw_response.send(extra_headers={"x-stainless-retry-count": Omit()})
 
-        assert len(response.http_request.headers.get_list('x-stainless-retry-count')) == 0
+        assert len(response.http_request.headers.get_list("x-stainless-retry-count")) == 0
 
     @pytest.mark.parametrize("failures_before_success", [0, 2, 4])
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
     def test_overwrite_retry_count_header(
-        self,
-        client: Sent,
-        failures_before_success: int,
-        respx_mock: MockRouter
+        self, client: Sent, failures_before_success: int, respx_mock: MockRouter
     ) -> None:
         client = client.with_options(max_retries=4)
 
@@ -895,9 +954,9 @@ class TestSent:
 
         respx_mock.post("/v3/messages").mock(side_effect=retry_handler)
 
-        response = client.messages.with_raw_response.send(extra_headers={'x-stainless-retry-count': '42'})
+        response = client.messages.with_raw_response.send(extra_headers={"x-stainless-retry-count": "42"})
 
-        assert response.http_request.headers.get('x-stainless-retry-count') == '42'
+        assert response.http_request.headers.get("x-stainless-retry-count") == "42"
 
     def test_proxy_environment_variables(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # Test that the proxy environment variables are set correctly
@@ -953,6 +1012,8 @@ class TestSent:
 
         assert exc_info.value.response.status_code == 302
         assert exc_info.value.response.headers["Location"] == f"{base_url}/redirected"
+
+
 class TestAsyncSent:
     @pytest.mark.respx(base_url=base_url)
     async def test_raw_response(self, respx_mock: MockRouter, async_client: AsyncSent) -> None:
@@ -965,7 +1026,9 @@ class TestAsyncSent:
 
     @pytest.mark.respx(base_url=base_url)
     async def test_raw_response_for_binary(self, respx_mock: MockRouter, async_client: AsyncSent) -> None:
-        respx_mock.post("/foo").mock(return_value=httpx.Response(200, headers={'Content-Type':'application/binary'}, content='{"foo": "bar"}'))
+        respx_mock.post("/foo").mock(
+            return_value=httpx.Response(200, headers={"Content-Type": "application/binary"}, content='{"foo": "bar"}')
+        )
 
         response = await async_client.post("/foo", cast_to=httpx.Response)
         assert response.status_code == 200
@@ -997,59 +1060,59 @@ class TestAsyncSent:
         assert isinstance(async_client.timeout, httpx.Timeout)
 
     async def test_copy_default_headers(self) -> None:
-        client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "bar"
-        })
-        assert client.default_headers['X-Foo'] == 'bar'
+        client = AsyncSent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={"X-Foo": "bar"}
+        )
+        assert client.default_headers["X-Foo"] == "bar"
 
         # does not override the already given value when not specified
         copied = client.copy()
-        assert copied.default_headers['X-Foo'] == 'bar'
+        assert copied.default_headers["X-Foo"] == "bar"
 
         # merges already given headers
-        copied = client.copy(default_headers={'X-Bar': 'stainless'})
-        assert copied.default_headers['X-Foo'] == 'bar'
-        assert copied.default_headers['X-Bar'] == 'stainless'
+        copied = client.copy(default_headers={"X-Bar": "stainless"})
+        assert copied.default_headers["X-Foo"] == "bar"
+        assert copied.default_headers["X-Bar"] == "stainless"
 
         # uses new values for any already given headers
-        copied = client.copy(default_headers={'X-Foo': 'stainless'})
-        assert copied.default_headers['X-Foo'] == 'stainless'
+        copied = client.copy(default_headers={"X-Foo": "stainless"})
+        assert copied.default_headers["X-Foo"] == "stainless"
 
         # set_default_headers
 
         # completely overrides already set values
         copied = client.copy(set_default_headers={})
-        assert copied.default_headers.get('X-Foo') is None
+        assert copied.default_headers.get("X-Foo") is None
 
-        copied = client.copy(set_default_headers={'X-Bar': 'Robert'})
-        assert copied.default_headers['X-Bar'] == 'Robert'
+        copied = client.copy(set_default_headers={"X-Bar": "Robert"})
+        assert copied.default_headers["X-Bar"] == "Robert"
 
         with pytest.raises(
-          ValueError,
-          match='`default_headers` and `set_default_headers` arguments are mutually exclusive',
+            ValueError,
+            match="`default_headers` and `set_default_headers` arguments are mutually exclusive",
         ):
-          client.copy(set_default_headers={}, default_headers={'X-Foo': 'Bar'})
+            client.copy(set_default_headers={}, default_headers={"X-Foo": "Bar"})
         await client.close()
 
     async def test_copy_default_query(self) -> None:
-        client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={
-            "foo": "bar"
-        })
-        assert _get_params(client)['foo'] == 'bar'
+        client = AsyncSent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={"foo": "bar"}
+        )
+        assert _get_params(client)["foo"] == "bar"
 
         # does not override the already given value when not specified
         copied = client.copy()
-        assert _get_params(copied)['foo'] == 'bar'
+        assert _get_params(copied)["foo"] == "bar"
 
         # merges already given params
-        copied = client.copy(default_query={'bar': 'stainless'})
+        copied = client.copy(default_query={"bar": "stainless"})
         params = _get_params(copied)
-        assert params['foo'] == 'bar'
-        assert params['bar'] == 'stainless'
+        assert params["foo"] == "bar"
+        assert params["bar"] == "stainless"
 
         # uses new values for any already given headers
-        copied = client.copy(default_query={'foo': 'stainless'})
-        assert _get_params(copied)['foo'] == 'stainless'
+        copied = client.copy(default_query={"foo": "stainless"})
+        assert _get_params(copied)["foo"] == "stainless"
 
         # set_default_query
 
@@ -1057,23 +1120,23 @@ class TestAsyncSent:
         copied = client.copy(set_default_query={})
         assert _get_params(copied) == {}
 
-        copied = client.copy(set_default_query={'bar': 'Robert'})
-        assert _get_params(copied)['bar'] == 'Robert'
+        copied = client.copy(set_default_query={"bar": "Robert"})
+        assert _get_params(copied)["bar"] == "Robert"
 
         with pytest.raises(
-          ValueError,
-          # TODO: update
-          match='`default_query` and `set_default_query` arguments are mutually exclusive',
+            ValueError,
+            # TODO: update
+            match="`default_query` and `set_default_query` arguments are mutually exclusive",
         ):
-          client.copy(set_default_query={}, default_query={'foo': 'Bar'})
+            client.copy(set_default_query={}, default_query={"foo": "Bar"})
 
         await client.close()
 
     def test_copy_signature(self, async_client: AsyncSent) -> None:
         # ensure the same parameters that can be passed to the client are defined in the `.copy()` method
         init_signature = inspect.signature(
-          # mypy doesn't like that we access the `__init__` property.
-          async_client.__init__,  # type: ignore[misc]
+            # mypy doesn't like that we access the `__init__` property.
+            async_client.__init__,  # type: ignore[misc]
         )
         copy_signature = inspect.signature(async_client.copy)
         exclude_params = {"transport", "proxies", "_strict_response_validation"}
@@ -1160,7 +1223,9 @@ class TestAsyncSent:
         assert timeout == httpx.Timeout(100.0)
 
     async def test_client_timeout_option(self) -> None:
-        client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, timeout=httpx.Timeout(0))
+        client = AsyncSent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, timeout=httpx.Timeout(0)
+        )
 
         request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
         timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
@@ -1171,75 +1236,89 @@ class TestAsyncSent:
     async def test_http_client_timeout_option(self) -> None:
         # custom timeout given to the httpx client should be used
         async with httpx.AsyncClient(timeout=None) as http_client:
-          client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = AsyncSent(
+                base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client
+            )
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == httpx.Timeout(None)
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == httpx.Timeout(None)
 
-          await client.close()
+            await client.close()
 
         # no timeout given to the httpx client should not use the httpx default
         async with httpx.AsyncClient() as http_client:
-          client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = AsyncSent(
+                base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client
+            )
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == DEFAULT_TIMEOUT
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == DEFAULT_TIMEOUT
 
-          await client.close()
+            await client.close()
 
         # explicitly passing the default timeout currently results in it being ignored
         async with httpx.AsyncClient(timeout=HTTPX_DEFAULT_TIMEOUT) as http_client:
-          client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client)
+            client = AsyncSent(
+                base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=http_client
+            )
 
-          request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
-          timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
-          assert timeout == DEFAULT_TIMEOUT  # our default
+            request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
+            timeout = httpx.Timeout(**request.extensions["timeout"])  # type: ignore
+            assert timeout == DEFAULT_TIMEOUT  # our default
 
-          await client.close()
+            await client.close()
 
     def test_invalid_http_client(self) -> None:
-        with pytest.raises(TypeError, match='Invalid `http_client` arg') :
-            with httpx.Client() as http_client :
-                AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=cast(Any, http_client))
+        with pytest.raises(TypeError, match="Invalid `http_client` arg"):
+            with httpx.Client() as http_client:
+                AsyncSent(
+                    base_url=base_url,
+                    api_key=api_key,
+                    _strict_response_validation=True,
+                    http_client=cast(Any, http_client),
+                )
 
     async def test_default_headers_option(self) -> None:
-        test_client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "bar"
-        })
-        request = test_client._build_request(FinalRequestOptions(method="get", url='/foo'))
-        assert request.headers.get('x-foo') == 'bar'
-        assert request.headers.get('x-stainless-lang') == 'python'
+        test_client = AsyncSent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={"X-Foo": "bar"}
+        )
+        request = test_client._build_request(FinalRequestOptions(method="get", url="/foo"))
+        assert request.headers.get("x-foo") == "bar"
+        assert request.headers.get("x-stainless-lang") == "python"
 
-        test_client2 = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_headers={
-            "X-Foo": "stainless",
-            "X-Stainless-Lang": "my-overriding-header",
-        })
-        request = test_client2._build_request(FinalRequestOptions(method="get", url='/foo'))
-        assert request.headers.get('x-foo') == 'stainless'
-        assert request.headers.get('x-stainless-lang') == 'my-overriding-header'
+        test_client2 = AsyncSent(
+            base_url=base_url,
+            api_key=api_key,
+            _strict_response_validation=True,
+            default_headers={
+                "X-Foo": "stainless",
+                "X-Stainless-Lang": "my-overriding-header",
+            },
+        )
+        request = test_client2._build_request(FinalRequestOptions(method="get", url="/foo"))
+        assert request.headers.get("x-foo") == "stainless"
+        assert request.headers.get("x-stainless-lang") == "my-overriding-header"
 
         await test_client.close()
         await test_client2.close()
 
     def test_validate_headers(self) -> None:
         client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
-        request = client._build_request(FinalRequestOptions(method="get", url='/foo'))
+        request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
         assert request.headers.get("x-api-key") == api_key
 
         with pytest.raises(SentError):
-            with update_env(**{
-                "SENT_DM_API_KEY": Omit()
-            }) :
+            with update_env(**{"SENT_DM_API_KEY": Omit()}):
                 client2 = AsyncSent(base_url=base_url, api_key=None, _strict_response_validation=True)
             _ = client2
 
     async def test_default_query_option(self) -> None:
-        client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={
-            "query_param": "bar"
-        })
-        request = client._build_request(FinalRequestOptions(method="get", url='/foo'))
+        client = AsyncSent(
+            base_url=base_url, api_key=api_key, _strict_response_validation=True, default_query={"query_param": "bar"}
+        )
+        request = client._build_request(FinalRequestOptions(method="get", url="/foo"))
         url = httpx.URL(request.url)
         assert dict(url.params) == {"query_param": "bar"}
 
@@ -1251,7 +1330,7 @@ class TestAsyncSent:
             )
         )
         url = httpx.URL(request.url)
-        assert dict(url.params) == {'foo': 'baz', "query_param": "overridden"}
+        assert dict(url.params) == {"foo": "baz", "query_param": "overridden"}
 
         await client.close()
 
@@ -1360,7 +1439,7 @@ class TestAsyncSent:
             ),
         )
         params = dict(request.url.params)
-        assert params == {'bar': '1', 'foo': '2'}
+        assert params == {"bar": "1", "foo": "2"}
 
         # `extra_query` takes priority over `query` when keys clash
         request = client._build_request(
@@ -1374,7 +1453,7 @@ class TestAsyncSent:
             ),
         )
         params = dict(request.url.params)
-        assert params == {'foo': '2'}
+        assert params == {"foo": "2"}
 
     def test_multipart_repeating_array(self, async_client: AsyncSent) -> None:
         request = async_client._build_request(
@@ -1411,7 +1490,12 @@ class TestAsyncSent:
 
         file_content = b"Hello, this is a test file."
 
-        response = await async_client.post("/upload", content=file_content, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+        response = await async_client.post(
+            "/upload",
+            content=file_content,
+            cast_to=httpx.Response,
+            options={"headers": {"Content-Type": "application/octet-stream"}},
+        )
 
         assert response.status_code == 200
         assert response.request.headers["Content-Type"] == "application/octet-stream"
@@ -1426,16 +1510,28 @@ class TestAsyncSent:
             assert counter.value == 0, "the request body should not have been read"
             return httpx.Response(200, content=await request.aread())
 
-        async with AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, http_client=httpx.AsyncClient(transport = MockTransport(handler=mock_handler))) as client:
-          response = await client.post("/upload", content=iterator, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+        async with AsyncSent(
+            base_url=base_url,
+            api_key=api_key,
+            _strict_response_validation=True,
+            http_client=httpx.AsyncClient(transport=MockTransport(handler=mock_handler)),
+        ) as client:
+            response = await client.post(
+                "/upload",
+                content=iterator,
+                cast_to=httpx.Response,
+                options={"headers": {"Content-Type": "application/octet-stream"}},
+            )
 
-          assert response.status_code == 200
-          assert response.request.headers["Content-Type"] == "application/octet-stream"
-          assert response.content == file_content
-          assert counter.value == 1
+            assert response.status_code == 200
+            assert response.request.headers["Content-Type"] == "application/octet-stream"
+            assert response.content == file_content
+            assert counter.value == 1
 
     @pytest.mark.respx(base_url=base_url)
-    async def test_binary_content_upload_with_body_is_deprecated(self, respx_mock: MockRouter, async_client: AsyncSent) -> None:
+    async def test_binary_content_upload_with_body_is_deprecated(
+        self, respx_mock: MockRouter, async_client: AsyncSent
+    ) -> None:
         respx_mock.post("/upload").mock(side_effect=mirror_request_content)
 
         file_content = b"Hello, this is a test file."
@@ -1443,7 +1539,12 @@ class TestAsyncSent:
         with pytest.deprecated_call(
             match="Passing raw bytes as `body` is deprecated and will be removed in a future version. Please pass raw bytes via the `content` parameter instead."
         ):
-            response = await async_client.post("/upload", body=file_content, cast_to=httpx.Response, options={"headers": {"Content-Type": "application/octet-stream"}})
+            response = await async_client.post(
+                "/upload",
+                body=file_content,
+                cast_to=httpx.Response,
+                options={"headers": {"Content-Type": "application/octet-stream"}},
+            )
 
         assert response.status_code == 200
         assert response.request.headers["Content-Type"] == "application/octet-stream"
@@ -1457,37 +1558,42 @@ class TestAsyncSent:
         class Model2(BaseModel):
             foo: str
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 'bar'}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
 
         response = await async_client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model2)
-        assert response.foo == 'bar'
+        assert response.foo == "bar"
+
     @pytest.mark.respx(base_url=base_url)
     async def test_union_response_different_types(self, respx_mock: MockRouter, async_client: AsyncSent) -> None:
         """Union of objects with the same field name using a different type"""
+
         class Model1(BaseModel):
             foo: int
 
         class Model2(BaseModel):
             foo: str
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 'bar'}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
 
         response = await async_client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model2)
-        assert response.foo == 'bar'
+        assert response.foo == "bar"
 
-        respx_mock.get('/foo').mock(return_value=httpx.Response(200, json={'foo': 1}))
+        respx_mock.get("/foo").mock(return_value=httpx.Response(200, json={"foo": 1}))
 
         response = await async_client.get("/foo", cast_to=cast(Any, Union[Model1, Model2]))
         assert isinstance(response, Model1)
         assert response.foo == 1
 
     @pytest.mark.respx(base_url=base_url)
-    async def test_non_application_json_content_type_for_json_data(self, respx_mock: MockRouter, async_client: AsyncSent) -> None:
+    async def test_non_application_json_content_type_for_json_data(
+        self, respx_mock: MockRouter, async_client: AsyncSent
+    ) -> None:
         """
         Response that sets Content-Type to something other than application/json but returns json data
         """
+
         class Model(BaseModel):
             foo: int
 
@@ -1514,11 +1620,23 @@ class TestAsyncSent:
         await client.close()
 
     async def test_base_url_env(self) -> None:
-        with update_env(SENT_BASE_URL='http://localhost:5000/from/env'):
-          client = AsyncSent(api_key=api_key, _strict_response_validation=True)
-          assert client.base_url == 'http://localhost:5000/from/env/'
+        with update_env(SENT_BASE_URL="http://localhost:5000/from/env"):
+            client = AsyncSent(api_key=api_key, _strict_response_validation=True)
+            assert client.base_url == "http://localhost:5000/from/env/"
 
-    @pytest.mark.parametrize("client", [AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.AsyncClient())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            AsyncSent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.AsyncClient(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     async def test_base_url_trailing_slash(self, client: AsyncSent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -1530,7 +1648,19 @@ class TestAsyncSent:
         assert request.url == "http://localhost:5000/custom/path/foo"
         await client.close()
 
-    @pytest.mark.parametrize("client", [AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.AsyncClient())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            AsyncSent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.AsyncClient(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     async def test_base_url_no_trailing_slash(self, client: AsyncSent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -1542,7 +1672,19 @@ class TestAsyncSent:
         assert request.url == "http://localhost:5000/custom/path/foo"
         await client.close()
 
-    @pytest.mark.parametrize("client", [AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True), AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True, http_client=httpx.AsyncClient())], ids = ["standard", "custom http client"])
+    @pytest.mark.parametrize(
+        "client",
+        [
+            AsyncSent(base_url="http://localhost:5000/custom/path/", api_key=api_key, _strict_response_validation=True),
+            AsyncSent(
+                base_url="http://localhost:5000/custom/path/",
+                api_key=api_key,
+                _strict_response_validation=True,
+                http_client=httpx.AsyncClient(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
     async def test_absolute_request_url(self, client: AsyncSent) -> None:
         request = client._build_request(
             FinalRequestOptions(
@@ -1569,9 +1711,9 @@ class TestAsyncSent:
     async def test_client_context_manager(self) -> None:
         test_client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
         async with test_client as c2:
-          assert c2 is test_client
-          assert not c2.is_closed()
-          assert not test_client.is_closed()
+            assert c2 is test_client
+            assert not c2.is_closed()
+            assert not test_client.is_closed()
         assert test_client.is_closed()
 
     @pytest.mark.respx(base_url=base_url)
@@ -1588,7 +1730,7 @@ class TestAsyncSent:
 
     async def test_client_max_retries_validation(self) -> None:
         with pytest.raises(TypeError, match=r"max_retries cannot be None"):
-          AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, max_retries=cast(Any, None))
+            AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True, max_retries=cast(Any, None))
 
     @pytest.mark.respx(base_url=base_url)
     async def test_received_text_for_expected_json(self, respx_mock: MockRouter) -> None:
@@ -1600,7 +1742,7 @@ class TestAsyncSent:
         strict_client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=True)
 
         with pytest.raises(APIResponseValidationError):
-          await strict_client.get("/foo", cast_to=Model)
+            await strict_client.get("/foo", cast_to=Model)
 
         non_strict_client = AsyncSent(base_url=base_url, api_key=api_key, _strict_response_validation=False)
 
@@ -1611,32 +1753,34 @@ class TestAsyncSent:
         await non_strict_client.close()
 
     @pytest.mark.parametrize(
-            "remaining_retries,retry_after,timeout",
-            [
-                [ 3, "20", 20 ],
-                [ 3, "0", 0.5 ],
-                [ 3, "-10", 0.5 ],
-                [ 3, "60", 60 ],
-                [ 3, "61", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:57 GMT", 20 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:37 GMT", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:26:27 GMT", 0.5 ],
-                [ 3, "Fri, 29 Sep 2023 16:27:37 GMT", 60 ],
-                [ 3, "Fri, 29 Sep 2023 16:27:38 GMT", 0.5 ],
-                [ 3, "99999999999999999999999999999999999", 0.5 ],
-                [ 3, "Zun, 29 Sep 2023 16:26:27 GMT", 0.5 ],
-                [ 3, "", 0.5 ],
-                [ 2, "", 0.5 * 2.0 ],
-                [ 1, "", 0.5 * 4.0 ],
-                [-1100, "", 8], # test large number potentially overflowing
-            ],
-        )
+        "remaining_retries,retry_after,timeout",
+        [
+            [3, "20", 20],
+            [3, "0", 0.5],
+            [3, "-10", 0.5],
+            [3, "60", 60],
+            [3, "61", 0.5],
+            [3, "Fri, 29 Sep 2023 16:26:57 GMT", 20],
+            [3, "Fri, 29 Sep 2023 16:26:37 GMT", 0.5],
+            [3, "Fri, 29 Sep 2023 16:26:27 GMT", 0.5],
+            [3, "Fri, 29 Sep 2023 16:27:37 GMT", 60],
+            [3, "Fri, 29 Sep 2023 16:27:38 GMT", 0.5],
+            [3, "99999999999999999999999999999999999", 0.5],
+            [3, "Zun, 29 Sep 2023 16:26:27 GMT", 0.5],
+            [3, "", 0.5],
+            [2, "", 0.5 * 2.0],
+            [1, "", 0.5 * 4.0],
+            [-1100, "", 8],  # test large number potentially overflowing
+        ],
+    )
     @mock.patch("time.time", mock.MagicMock(return_value=1696004797))
-    async def test_parse_retry_after_header(self, remaining_retries: int, retry_after: str, timeout: float, async_client: AsyncSent) -> None:
+    async def test_parse_retry_after_header(
+        self, remaining_retries: int, retry_after: str, timeout: float, async_client: AsyncSent
+    ) -> None:
         headers = httpx.Headers({"retry-after": retry_after})
         options = FinalRequestOptions(method="get", url="/foo", max_retries=3)
         calculated = async_client._calculate_retry_timeout(remaining_retries, options, headers)
-        assert calculated == pytest.approx(timeout, 0.5 * 0.875) # pyright: ignore[reportUnknownMemberType]
+        assert calculated == pytest.approx(timeout, 0.5 * 0.875)  # pyright: ignore[reportUnknownMemberType]
 
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
@@ -1666,7 +1810,7 @@ class TestAsyncSent:
         async_client: AsyncSent,
         failures_before_success: int,
         failure_mode: Literal["status", "exception"],
-        respx_mock: MockRouter
+        respx_mock: MockRouter,
     ) -> None:
         client = async_client.with_options(max_retries=4)
 
@@ -1677,7 +1821,7 @@ class TestAsyncSent:
             if nb_retries < failures_before_success:
                 nb_retries += 1
                 if failure_mode == "exception":
-                  raise RuntimeError("oops")
+                    raise RuntimeError("oops")
                 return httpx.Response(500)
             return httpx.Response(200)
 
@@ -1692,10 +1836,7 @@ class TestAsyncSent:
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
     async def test_omit_retry_count_header(
-        self,
-        async_client: AsyncSent,
-        failures_before_success: int,
-        respx_mock: MockRouter
+        self, async_client: AsyncSent, failures_before_success: int, respx_mock: MockRouter
     ) -> None:
         client = async_client.with_options(max_retries=4)
 
@@ -1710,18 +1851,15 @@ class TestAsyncSent:
 
         respx_mock.post("/v3/messages").mock(side_effect=retry_handler)
 
-        response = await client.messages.with_raw_response.send(extra_headers={'x-stainless-retry-count': Omit()})
+        response = await client.messages.with_raw_response.send(extra_headers={"x-stainless-retry-count": Omit()})
 
-        assert len(response.http_request.headers.get_list('x-stainless-retry-count')) == 0
+        assert len(response.http_request.headers.get_list("x-stainless-retry-count")) == 0
 
     @pytest.mark.parametrize("failures_before_success", [0, 2, 4])
     @mock.patch("sent_dm._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
     async def test_overwrite_retry_count_header(
-        self,
-        async_client: AsyncSent,
-        failures_before_success: int,
-        respx_mock: MockRouter
+        self, async_client: AsyncSent, failures_before_success: int, respx_mock: MockRouter
     ) -> None:
         client = async_client.with_options(max_retries=4)
 
@@ -1736,9 +1874,9 @@ class TestAsyncSent:
 
         respx_mock.post("/v3/messages").mock(side_effect=retry_handler)
 
-        response = await client.messages.with_raw_response.send(extra_headers={'x-stainless-retry-count': '42'})
+        response = await client.messages.with_raw_response.send(extra_headers={"x-stainless-retry-count": "42"})
 
-        assert response.http_request.headers.get('x-stainless-retry-count') == '42'
+        assert response.http_request.headers.get("x-stainless-retry-count") == "42"
 
     async def test_get_platform(self) -> None:
         platform = await asyncify(get_platform)()
@@ -1794,7 +1932,9 @@ class TestAsyncSent:
         )
 
         with pytest.raises(APIStatusError) as exc_info:
-            await async_client.post("/redirect", body={"key": "value"}, options={"follow_redirects": False}, cast_to=httpx.Response)
+            await async_client.post(
+                "/redirect", body={"key": "value"}, options={"follow_redirects": False}, cast_to=httpx.Response
+            )
 
         assert exc_info.value.response.status_code == 302
         assert exc_info.value.response.headers["Location"] == f"{base_url}/redirected"

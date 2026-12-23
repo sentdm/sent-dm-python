@@ -2,22 +2,43 @@
 
 from __future__ import annotations
 
-from ..._resource import SyncAPIResource, AsyncAPIResource
-
-from .calls.calls import CallsResource, AsyncCallsResource, CallsResourceWithRawResponse, AsyncCallsResourceWithRawResponse, CallsResourceWithStreamingResponse, AsyncCallsResourceWithStreamingResponse
-
+from .agents import (
+    AgentsResource,
+    AsyncAgentsResource,
+    AgentsResourceWithRawResponse,
+    AsyncAgentsResourceWithRawResponse,
+    AgentsResourceWithStreamingResponse,
+    AsyncAgentsResourceWithStreamingResponse,
+)
+from .tokens import (
+    TokensResource,
+    AsyncTokensResource,
+    TokensResourceWithRawResponse,
+    AsyncTokensResourceWithRawResponse,
+    TokensResourceWithStreamingResponse,
+    AsyncTokensResourceWithStreamingResponse,
+)
 from ..._compat import cached_property
-
-from .tokens import TokensResource, AsyncTokensResource, TokensResourceWithRawResponse, AsyncTokensResourceWithRawResponse, TokensResourceWithStreamingResponse, AsyncTokensResourceWithStreamingResponse
-
-from .agents import AgentsResource, AsyncAgentsResource, AgentsResourceWithRawResponse, AsyncAgentsResourceWithRawResponse, AgentsResourceWithStreamingResponse, AsyncAgentsResourceWithStreamingResponse
-
-from .catalogue import CatalogueResource, AsyncCatalogueResource, CatalogueResourceWithRawResponse, AsyncCatalogueResourceWithRawResponse, CatalogueResourceWithStreamingResponse, AsyncCatalogueResourceWithStreamingResponse
-
-from typing_extensions import Literal, overload
-from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from .catalogue import (
+    CatalogueResource,
+    AsyncCatalogueResource,
+    CatalogueResourceWithRawResponse,
+    AsyncCatalogueResourceWithRawResponse,
+    CatalogueResourceWithStreamingResponse,
+    AsyncCatalogueResourceWithStreamingResponse,
+)
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from .calls.calls import (
+    CallsResource,
+    AsyncCallsResource,
+    CallsResourceWithRawResponse,
+    AsyncCallsResourceWithRawResponse,
+    CallsResourceWithStreamingResponse,
+    AsyncCallsResourceWithStreamingResponse,
+)
 
 __all__ = ["VoiceResource", "AsyncVoiceResource"]
+
 
 class VoiceResource(SyncAPIResource):
     @cached_property
@@ -87,6 +108,7 @@ class VoiceResource(SyncAPIResource):
         """
         return VoiceResourceWithStreamingResponse(self)
 
+
 class AsyncVoiceResource(AsyncAPIResource):
     @cached_property
     def calls(self) -> AsyncCallsResource:
@@ -155,6 +177,7 @@ class AsyncVoiceResource(AsyncAPIResource):
         """
         return AsyncVoiceResourceWithStreamingResponse(self)
 
+
 class VoiceResourceWithRawResponse:
     def __init__(self, voice: VoiceResource) -> None:
         self._voice = voice
@@ -206,6 +229,7 @@ class VoiceResourceWithRawResponse:
         **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
         """
         return CatalogueResourceWithRawResponse(self._voice.catalogue)
+
 
 class AsyncVoiceResourceWithRawResponse:
     def __init__(self, voice: AsyncVoiceResource) -> None:
@@ -259,6 +283,7 @@ class AsyncVoiceResourceWithRawResponse:
         """
         return AsyncCatalogueResourceWithRawResponse(self._voice.catalogue)
 
+
 class VoiceResourceWithStreamingResponse:
     def __init__(self, voice: VoiceResource) -> None:
         self._voice = voice
@@ -310,6 +335,7 @@ class VoiceResourceWithStreamingResponse:
         **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
         """
         return CatalogueResourceWithStreamingResponse(self._voice.catalogue)
+
 
 class AsyncVoiceResourceWithStreamingResponse:
     def __init__(self, voice: AsyncVoiceResource) -> None:

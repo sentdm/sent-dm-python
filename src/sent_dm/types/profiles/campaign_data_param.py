@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 from typing import Iterable, Optional
-
-from .campaign_use_case_data_param import CampaignUseCaseDataParam
-
-from typing_extensions import TypedDict, Required, Annotated
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
+from .campaign_use_case_data_param import CampaignUseCaseDataParam
 
 __all__ = ["CampaignDataParam"]
 
+
 class CampaignDataParam(TypedDict, total=False):
     """Campaign data for create or update operation"""
+
     description: Required[str]
     """Campaign description"""
 

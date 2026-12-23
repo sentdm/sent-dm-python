@@ -1,19 +1,26 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import Union, Optional
-
-from .._models import BaseModel
-
-from typing_extensions import TypeAliasType, TypeAlias
+from typing_extensions import TypeAlias
 
 from pydantic import Field as FieldInfo
 
-__all__ = ["MessageButton", "Event", "EventSentDmServicesCommonEntitiesMessageButtonEvent", "Location", "LocationSentDmServicesCommonEntitiesMessageButtonLocation"]
+from .._models import BaseModel
+
+__all__ = [
+    "MessageButton",
+    "Event",
+    "EventSentDmServicesCommonEntitiesMessageButtonEvent",
+    "Location",
+    "LocationSentDmServicesCommonEntitiesMessageButtonLocation",
+]
+
 
 class EventSentDmServicesCommonEntitiesMessageButtonEvent(BaseModel):
     """
     The event a calendar button adds: title, start and end as ISO 8601 date-times, and a description.
     """
+
     description: Optional[str] = None
 
     end: Optional[str] = None
@@ -22,19 +29,24 @@ class EventSentDmServicesCommonEntitiesMessageButtonEvent(BaseModel):
 
     title: Optional[str] = None
 
+
 Event: TypeAlias = Union[EventSentDmServicesCommonEntitiesMessageButtonEvent, Optional[object], None]
+
 
 class LocationSentDmServicesCommonEntitiesMessageButtonLocation(BaseModel):
     """
     The place a view_location button shows: its coordinates, and the label on the pin.
     """
+
     label: Optional[str] = None
 
     latitude: Optional[str] = None
 
     longitude: Optional[str] = None
 
+
 Location: TypeAlias = Union[LocationSentDmServicesCommonEntitiesMessageButtonLocation, Optional[object], None]
+
 
 class MessageButton(BaseModel):
     event: Optional[Event] = None
@@ -49,7 +61,7 @@ class MessageButton(BaseModel):
     every other button.
     """
 
-    postback_data: Optional[str] = FieldInfo(alias = "postbackData", default = None)
+    postback_data: Optional[str] = FieldInfo(alias="postbackData", default=None)
 
     text: Optional[str] = None
 

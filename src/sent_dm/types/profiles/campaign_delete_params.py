@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated, Required
+from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
 
 __all__ = ["CampaignDeleteParams"]
+
 
 class CampaignDeleteParams(TypedDict, total=False):
     profile_id: Required[Annotated[str, PropertyInfo(alias="profileId")]]

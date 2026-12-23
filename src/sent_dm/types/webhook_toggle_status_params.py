@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
 __all__ = ["WebhookToggleStatusParams"]
+
 
 class WebhookToggleStatusParams(TypedDict, total=False):
     is_active: bool

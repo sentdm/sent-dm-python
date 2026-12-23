@@ -4,30 +4,28 @@ from __future__ import annotations
 
 import httpx
 
-from .._resource import SyncAPIResource, AsyncAPIResource
-
+from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from .._utils import strip_not_given
 from .._compat import cached_property
-
+from .._resource import SyncAPIResource, AsyncAPIResource
+from .._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from .._base_client import make_request_options
 from ..types.api_response_of_account import APIResponseOfAccount
 
-from .._utils import strip_not_given, is_given
-
-from .._base_client import make_request_options
-
-from .._types import Omit, omit, NotGiven
-
-from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
-
 __all__ = ["MeResource", "AsyncMeResource"]
+
 
 class MeResource(SyncAPIResource):
     """Who the current key is.
 
     `GET /v3/me` answers with the account the key authenticates as, which is the quickest way to tell a live key from a test one, an organization key from a sender profile's, and to confirm `x-profile-id` resolved to the profile you meant.
     """
+
     @cached_property
     def with_raw_response(self) -> MeResourceWithRawResponse:
         """
@@ -47,15 +45,17 @@ class MeResource(SyncAPIResource):
         """
         return MeResourceWithStreamingResponse(self)
 
-    def retrieve(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfAccount:
+    def retrieve(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfAccount:
         """Returns the account associated with the provided API key.
 
         The response includes
@@ -99,20 +99,22 @@ class MeResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._get(
             "/v3/me",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfAccount,
         )
+
 
 class AsyncMeResource(AsyncAPIResource):
     """Who the current key is.
 
     `GET /v3/me` answers with the account the key authenticates as, which is the quickest way to tell a live key from a test one, an organization key from a sender profile's, and to confirm `x-profile-id` resolved to the profile you meant.
     """
+
     @cached_property
     def with_raw_response(self) -> AsyncMeResourceWithRawResponse:
         """
@@ -132,15 +134,17 @@ class AsyncMeResource(AsyncAPIResource):
         """
         return AsyncMeResourceWithStreamingResponse(self)
 
-    async def retrieve(self,
-    *,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfAccount:
+    async def retrieve(
+        self,
+        *,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfAccount:
         """Returns the account associated with the provided API key.
 
         The response includes
@@ -184,14 +188,15 @@ class AsyncMeResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "x-profile-id": x_profile_id
-        }), **(extra_headers or {}) }
+        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._get(
             "/v3/me",
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfAccount,
         )
+
 
 class MeResourceWithRawResponse:
     def __init__(self, me: MeResource) -> None:
@@ -201,6 +206,7 @@ class MeResourceWithRawResponse:
             me.retrieve,
         )
 
+
 class AsyncMeResourceWithRawResponse:
     def __init__(self, me: AsyncMeResource) -> None:
         self._me = me
@@ -209,6 +215,7 @@ class AsyncMeResourceWithRawResponse:
             me.retrieve,
         )
 
+
 class MeResourceWithStreamingResponse:
     def __init__(self, me: MeResource) -> None:
         self._me = me
@@ -216,6 +223,7 @@ class MeResourceWithStreamingResponse:
         self.retrieve = to_streamed_response_wrapper(
             me.retrieve,
         )
+
 
 class AsyncMeResourceWithStreamingResponse:
     def __init__(self, me: AsyncMeResource) -> None:

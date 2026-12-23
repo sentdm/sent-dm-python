@@ -6,6 +6,7 @@ from typing_extensions import TypedDict
 
 __all__ = ["SenderProfileListParams"]
 
+
 class SenderProfileListParams(TypedDict, total=False):
     page: int
     """Page number, 1-indexed."""

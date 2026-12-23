@@ -2,19 +2,16 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
-
-from typing import Optional, Union
-
-from .channels.market_compliance_param import MarketComplianceParam
+from typing import Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-
+from .sender_profile_channels_param import SenderProfileChannelsParam
+from .channels.market_compliance_param import MarketComplianceParam
 from .sender_profile_billing_request_param import SenderProfileBillingRequestParam
 
-from .sender_profile_channels_param import SenderProfileChannelsParam
+__all__ = ["SenderProfileCreateParams"]
 
-__all__ = ["SenderProfileCreateParams", "Billing", "Channels"]
 
 class SenderProfileCreateParams(TypedDict, total=False):
     agent_template_id: Optional[str]
@@ -27,16 +24,26 @@ class SenderProfileCreateParams(TypedDict, total=False):
     own template cannot be used: it is that profile's alone.
     """
 
-    billing: Optional[Billing]
-    """
-    Who pays for what this profile sends. { "inherit": true } bills the
-    organization; { "inherit": false } (or an empty block) bills the profile only.
-    Omitting the block bills the profile first, with the organization covering what
-    the profile's balance cannot. Reads report that default as { "inherit": false };
-    GET /v3/me reports it in settings.billing_model.
+    billing: Optional[SenderProfileBillingRequestParam]
+    """Who pays for what a sender profile sends.
+
+    Ownership reads the same way as BrandRequest and CampaignRequest: inherit: true
+    is the organization paying; inherit: false (or an empty block) is the profile
+    paying for itself.
+
+    An absent block is the one place billing differs from brand and campaign: a
+    profile still has to be paid for, so omitting billing stores
+    ProfileAndOrganizationBilling — the profile pays first and its organization
+    covers what the profile's balance cannot (see ResolveStored). { "name": "..." }
+    stays a complete request.
+
+    Billing carries no fields of its own yet, so a profile paying for itself is {
+    "inherit": false } — or an empty block, which means the same. That is thinner
+    than brand and campaign, where supplying data is the act of owning; it becomes
+    ordinary the moment billing gains a contact or a payment method to carry.
     """
 
-    channels: Optional[Channels]
+    channels: Optional[SenderProfileChannelsParam]
     """The channels the profile sends on.
 
     Each is independently the profile's own or absent — none can be inherited, so
@@ -61,7 +68,7 @@ class SenderProfileCreateParams(TypedDict, total=False):
     name: str
     """Display name for the profile. Required."""
 
-    notifications: Optional[Literal["ORGANIZATION", "SENDER_PROFILE", "ORGANIZATION_AND_SENDER_PROFILE"]]
+    notifications: Optional[str]
     """
     Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
     ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the
@@ -81,7 +88,3 @@ class SenderProfileCreateParams(TypedDict, total=False):
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
-
-Billing: TypeAlias = Union[SenderProfileBillingRequestParam, Optional[object]]
-
-Channels: TypeAlias = Union[SenderProfileChannelsParam, Optional[object]]

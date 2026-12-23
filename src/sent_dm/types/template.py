@@ -1,21 +1,22 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
-
-from .template_definition import TemplateDefinition
-
-from typing_extensions import TypeAliasType, TypeAlias
+from typing import List, Union, Optional
+from datetime import datetime
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
+from .template_definition import TemplateDefinition
 
-from datetime import datetime
+__all__ = [
+    "Template",
+    "Pending",
+    "PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse",
+]
 
-__all__ = ["Template", "Definition", "Pending", "PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse"]
-
-Definition: TypeAlias = Union[TemplateDefinition, Optional[object], None]
 
 class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(BaseModel):
     """An edit of a template that is not what the template sends yet."""
+
     reason: Optional[str] = None
     """Why it was rejected"""
 
@@ -25,10 +26,15 @@ class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendi
     version: Optional[int] = None
     """The edit's version number"""
 
-Pending: TypeAlias = Union[PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, Optional[object], None]
+
+Pending: TypeAlias = Union[
+    PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, Optional[object], None
+]
+
 
 class Template(BaseModel):
     """Template response for v3 API"""
+
     customer_id: str
     """Which customer owns this — the key's own, or the profile named in x-profile-id.
 
@@ -95,10 +101,10 @@ class Template(BaseModel):
     created_at: Optional[datetime] = None
     """When the template was created"""
 
-    definition: Optional[Definition] = None
+    definition: Optional[TemplateDefinition] = None
     """
-    The template's content per channel, in the shape a create or an update takes, so
-    a caller can read what the template says before it sends it.
+    Complete definition of a message template including header, body, footer, and
+    buttons
     """
 
     is_published: Optional[bool] = None

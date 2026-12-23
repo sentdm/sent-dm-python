@@ -2,38 +2,37 @@
 
 from __future__ import annotations
 
-import httpx
-
-from ...._resource import SyncAPIResource, AsyncAPIResource
-
-from .ten_dlc import TenDlcResource, AsyncTenDlcResource, TenDlcResourceWithRawResponse, AsyncTenDlcResourceWithRawResponse, TenDlcResourceWithStreamingResponse, AsyncTenDlcResourceWithStreamingResponse
-
-from ...._compat import cached_property
-
-from ....types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
-
-from ...._utils import strip_not_given, is_given, maybe_transform, async_maybe_transform
-
-from ...._base_client import make_request_options
-
+from typing import Iterable, Optional
 from typing_extensions import Literal
 
-from typing import Optional, Iterable
+import httpx
 
-from ...._types import SequenceNotStr, Omit, omit, NotGiven
-
-from ....types.channels.market_compliance_param import MarketComplianceParam
-
-from ....types.channels.sms_number_request_param import SMSNumberRequestParam
-
-from ...._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
-
-from typing_extensions import Literal, overload
-from ...._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from .ten_dlc import (
+    TenDlcResource,
+    AsyncTenDlcResource,
+    TenDlcResourceWithRawResponse,
+    AsyncTenDlcResourceWithRawResponse,
+    TenDlcResourceWithStreamingResponse,
+    AsyncTenDlcResourceWithStreamingResponse,
+)
+from ...._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from ...._utils import maybe_transform, strip_not_given, async_maybe_transform
+from ...._compat import cached_property
+from ...._resource import SyncAPIResource, AsyncAPIResource
+from ...._response import (
+    to_raw_response_wrapper,
+    to_streamed_response_wrapper,
+    async_to_raw_response_wrapper,
+    async_to_streamed_response_wrapper,
+)
+from ...._base_client import make_request_options
 from ....types.channels import sms_create_params
-from ....types.channels import MarketCompliance
+from ....types.channels.market_compliance_param import MarketComplianceParam
+from ....types.channels.sms_number_request_param import SMSNumberRequestParam
+from ....types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
 
 __all__ = ["SMSResource", "AsyncSMSResource"]
+
 
 class SMSResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -48,6 +47,7 @@ class SMSResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def ten_dlc(self) -> TenDlcResource:
         """The senders you send from, one per channel.
@@ -83,23 +83,25 @@ class SMSResource(SyncAPIResource):
         """
         return SMSResourceWithStreamingResponse(self)
 
-    def create(self,
-    *,
-    country: str,
-    number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
-    area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
-    compliance: MarketComplianceParam | Omit = omit,
-    numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_value: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
+    def create(
+        self,
+        *,
+        number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+        area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
+        compliance: MarketComplianceParam | Omit = omit,
+        country: str | Omit = omit,
+        numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_value: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfChannelMarket:
         """
         Gives the customer a sender in one country — the first market it sends in, and
         the fifth. Two addresses, one call: `POST /v3/channels/sms` with `country` and
@@ -210,8 +212,6 @@ class SMSResource(SyncAPIResource):
         profiles.
 
         Args:
-          country: ISO 3166-1 alpha-2 country.
-
           number_type: Sender type. Decides the provisioning flow and what compliance is asked for.
 
               [Required] so the published document says so. The validator has always demanded
@@ -250,6 +250,8 @@ class SMSResource(SyncAPIResource):
               US `TEN_DLC`; other markets use keys from their own requirements for answers.
               Upload files separately.
 
+          country: ISO 3166-1 alpha-2 country.
+
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
               in 415 and one in any area code. quantity defaults to 1, and an entry without
@@ -277,24 +279,35 @@ class SMSResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return self._post(
             "/v3/channels/sms",
-            body=maybe_transform({
-                "country": country,
-                "number_type": number_type,
-                "area_codes": area_codes,
-                "compliance": compliance,
-                "numbers": numbers,
-                "sandbox": sandbox,
-                "sender_value": sender_value,
-            }, sms_create_params.SMSCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=maybe_transform(
+                {
+                    "number_type": number_type,
+                    "area_codes": area_codes,
+                    "compliance": compliance,
+                    "country": country,
+                    "numbers": numbers,
+                    "sandbox": sandbox,
+                    "sender_value": sender_value,
+                },
+                sms_create_params.SMSCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfChannelMarket,
         )
+
 
 class AsyncSMSResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -309,6 +322,7 @@ class AsyncSMSResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
+
     @cached_property
     def ten_dlc(self) -> AsyncTenDlcResource:
         """The senders you send from, one per channel.
@@ -344,23 +358,25 @@ class AsyncSMSResource(AsyncAPIResource):
         """
         return AsyncSMSResourceWithStreamingResponse(self)
 
-    async def create(self,
-    *,
-    country: str,
-    number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
-    area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
-    compliance: MarketComplianceParam | Omit = omit,
-    numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
-    sandbox: bool | Omit = omit,
-    sender_value: Optional[str] | Omit = omit,
-    idempotency_key: str | Omit = omit,
-    x_profile_id: str | Omit = omit,
-    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-    # The extra values given here take precedence over values defined on the client or passed to this method.
-    extra_headers: Headers | None = None,
-    extra_query: Query | None = None,
-    extra_body: Body | None = None,
-    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
+    async def create(
+        self,
+        *,
+        number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+        area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
+        compliance: MarketComplianceParam | Omit = omit,
+        country: str | Omit = omit,
+        numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
+        sandbox: bool | Omit = omit,
+        sender_value: Optional[str] | Omit = omit,
+        idempotency_key: str | Omit = omit,
+        x_profile_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> APIResponseOfChannelMarket:
         """
         Gives the customer a sender in one country — the first market it sends in, and
         the fifth. Two addresses, one call: `POST /v3/channels/sms` with `country` and
@@ -471,8 +487,6 @@ class AsyncSMSResource(AsyncAPIResource):
         profiles.
 
         Args:
-          country: ISO 3166-1 alpha-2 country.
-
           number_type: Sender type. Decides the provisioning flow and what compliance is asked for.
 
               [Required] so the published document says so. The validator has always demanded
@@ -511,6 +525,8 @@ class AsyncSMSResource(AsyncAPIResource):
               US `TEN_DLC`; other markets use keys from their own requirements for answers.
               Upload files separately.
 
+          country: ISO 3166-1 alpha-2 country.
+
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
               in 415 and one in any area code. quantity defaults to 1, and an entry without
@@ -538,24 +554,35 @@ class AsyncSMSResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = { **strip_not_given({
-            "Idempotency-Key": idempotency_key,
-            "x-profile-id": x_profile_id,
-        }), **(extra_headers or {}) }
+        extra_headers = {
+            **strip_not_given(
+                {
+                    "Idempotency-Key": idempotency_key,
+                    "x-profile-id": x_profile_id,
+                }
+            ),
+            **(extra_headers or {}),
+        }
         return await self._post(
             "/v3/channels/sms",
-            body=await async_maybe_transform({
-                "country": country,
-                "number_type": number_type,
-                "area_codes": area_codes,
-                "compliance": compliance,
-                "numbers": numbers,
-                "sandbox": sandbox,
-                "sender_value": sender_value,
-            }, sms_create_params.SMSCreateParams),
-            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
+            body=await async_maybe_transform(
+                {
+                    "number_type": number_type,
+                    "area_codes": area_codes,
+                    "compliance": compliance,
+                    "country": country,
+                    "numbers": numbers,
+                    "sandbox": sandbox,
+                    "sender_value": sender_value,
+                },
+                sms_create_params.SMSCreateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
             cast_to=APIResponseOfChannelMarket,
         )
+
 
 class SMSResourceWithRawResponse:
     def __init__(self, sms: SMSResource) -> None:
@@ -581,6 +608,7 @@ class SMSResourceWithRawResponse:
         """
         return TenDlcResourceWithRawResponse(self._sms.ten_dlc)
 
+
 class AsyncSMSResourceWithRawResponse:
     def __init__(self, sms: AsyncSMSResource) -> None:
         self._sms = sms
@@ -605,6 +633,7 @@ class AsyncSMSResourceWithRawResponse:
         """
         return AsyncTenDlcResourceWithRawResponse(self._sms.ten_dlc)
 
+
 class SMSResourceWithStreamingResponse:
     def __init__(self, sms: SMSResource) -> None:
         self._sms = sms
@@ -628,6 +657,7 @@ class SMSResourceWithStreamingResponse:
         Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
         """
         return TenDlcResourceWithStreamingResponse(self._sms.ten_dlc)
+
 
 class AsyncSMSResourceWithStreamingResponse:
     def __init__(self, sms: AsyncSMSResource) -> None:

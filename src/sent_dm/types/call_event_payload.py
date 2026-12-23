@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["CallEventPayload"]
+
 
 class CallEventPayload(BaseModel):
     """
@@ -24,6 +25,7 @@ class CallEventPayload(BaseModel):
     message_id from; the question/answer contract is a separate surface and stays camelCase.
     Nothing here is provider-shaped: no provider call id, no namespaced identity.
     """
+
     call_id: str
     """Sent's call id, the same one the customer saw on the first question."""
 

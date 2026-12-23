@@ -1,15 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
+from typing import Optional
 from datetime import datetime
 
-from typing import Optional
+from .._models import BaseModel
 
 __all__ = ["MessageStatusEvent"]
 
+
 class MessageStatusEvent(BaseModel):
     """Represents a status change event in a message's lifecycle (v3)"""
+
     status: str
 
     timestamp: datetime

@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from typing_extensions import Literal, TypedDict, Required
-
-from typing import Optional, Iterable
+from typing import Iterable, Optional
+from typing_extensions import Required, TypedDict
 
 from .._types import SequenceNotStr
-
 from .channels.sms_number_request_param import SMSNumberRequestParam
 
 __all__ = ["SenderProfileSMSParam"]
+
 
 class SenderProfileSMSParam(TypedDict, total=False):
     """
@@ -28,15 +27,9 @@ class SenderProfileSMSParam(TypedDict, total=False):
     type), and that pair decides which fields brand accepts and what compliance is asked
     for.
     """
+
     country: Required[str]
     """Two-letter country code after trimming."""
-
-    number_type: Required[Literal["TEN_DLC", "10DLC", "LOCAL", "ALPHANUMERIC"]]
-    """
-    Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to
-    country availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile
-    creation.
-    """
 
     area_codes: Optional[SequenceNotStr[str]]
     """The area codes to put this sender in, in your own order of preference, e.g.
@@ -65,6 +58,13 @@ class SenderProfileSMSParam(TypedDict, total=False):
     rather than filled now from somewhere else. Many countries outside North America
     require address or business documents before a local number can be bought, which
     can delay or prevent the fill.
+    """
+
+    number_type: Optional[str]
+    """
+    Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to
+    country availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile
+    creation.
     """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]

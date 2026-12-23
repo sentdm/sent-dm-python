@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Required
+from typing_extensions import Required, TypedDict
 
 __all__ = ["TemplateHeaderLocationParam"]
+
 
 class TemplateHeaderLocationParam(TypedDict, total=False):
     """The map pin a location header drops.
@@ -13,6 +14,7 @@ class TemplateHeaderLocationParam(TypedDict, total=False):
     {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
     default a StaticResource header falls back to at send.
     """
+
     address: Required[str]
 
     latitude: Required[str]

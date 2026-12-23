@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated, Required
+from typing_extensions import Required, Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
 __all__ = ["ProfileCompleteParams"]
+
 
 class ProfileCompleteParams(TypedDict, total=False):
     web_hook_url: Required[Annotated[str, PropertyInfo(alias="webHookUrl")]]

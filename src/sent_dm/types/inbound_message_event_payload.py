@@ -1,17 +1,21 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Union, Optional, List
+from typing import List, Union, Optional
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
-
-from typing_extensions import TypeAliasType, TypeAlias
-
 from .inbound_media import InboundMedia
 
-__all__ = ["InboundMessageEventPayload", "FlowResponse", "FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload"]
+__all__ = [
+    "InboundMessageEventPayload",
+    "FlowResponse",
+    "FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload",
+]
+
 
 class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(BaseModel):
     """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
+
     answers: Optional[object] = None
     """The answers as WhatsApp returns them, keyed by the Flow's own field names."""
 
@@ -25,13 +29,18 @@ class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowRespon
 
     template_id: Optional[str] = None
 
-FlowResponse: TypeAlias = Union[FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, Optional[object], None]
+
+FlowResponse: TypeAlias = Union[
+    FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, Optional[object], None
+]
+
 
 class InboundMessageEventPayload(BaseModel):
     """Body of a message.received event.
 
     Delivered when a contact messages one of your numbers.
     """
+
     inbound_number: str
     """The contact's number in E.164 format, meaning the number the message came from."""
 
@@ -78,7 +87,7 @@ class InboundMessageEventPayload(BaseModel):
     price: Optional[float] = None
     """What receiving this message was charged, in USD. Omitted when it cost nothing."""
 
-    referral: Union[object, Optional[object], None] = None
+    referral: Optional[object] = None
     """
     The ad the contact tapped to start the conversation, present only on whatsapp
     messages sent from a Click to WhatsApp ad and omitted entirely otherwise.

@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["MessageEventPayload"]
+
 
 class MessageEventPayload(BaseModel):
     """Outbound lifecycle event or message charge.
@@ -12,6 +13,7 @@ class MessageEventPayload(BaseModel):
     A positive inbound charge also generates
     message.charged with status RECEIVED.
     """
+
     message_status: str
     """The status the message just reached, for example SENT, DELIVERED, or FAILED.
 

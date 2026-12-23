@@ -1,10 +1,11 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .._models import BaseModel
-
 from typing import Optional
 
+from .._models import BaseModel
+
 __all__ = ["ComplianceAttachmentTemplate"]
+
 
 class ComplianceAttachmentTemplate(BaseModel):
     """
@@ -14,6 +15,7 @@ class ComplianceAttachmentTemplate(BaseModel):
     each file is named after the key it satisfies. Listing documents among the JSON entries would describe a
     request nobody could send.
     """
+
     field_name: Optional[str] = None
     """The multipart field name to attach the file under."""
 

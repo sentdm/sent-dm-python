@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict, Annotated
-
 from typing import Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
 __all__ = ["TemplateDeleteParams"]
+
 
 class TemplateDeleteParams(TypedDict, total=False):
     delete_from_meta: Optional[bool]
