@@ -18,7 +18,7 @@ class CancelledMessage(Message):
     always returns this type.
     """
 
-    scheduled_at: Optional[datetime] = None
+    scheduled_at: Optional[datetime] = None  # type: ignore
     """
     The send time that was called off, in UTC — the scheduled_at the message was
     being held for, whether you set it or the recipient's quiet hours moved it

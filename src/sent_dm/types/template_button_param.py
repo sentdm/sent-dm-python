@@ -13,11 +13,17 @@ class TemplateButtonParam(TypedDict, total=False):
     """Interactive button in a message template"""
 
     props: Required[TemplateButtonPropsParam]
-    """Properties specific to the button type"""
+    """Except for OTP, include text.
+
+    QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode and
+    phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL
+    needs urlType and url. A dynamic URL needs one trailing variable.
+    """
 
     type: Required[str]
-    """
-    The type of button (e.g., QUICK_REPLY, URL, PHONE_NUMBER, VOICE_CALL, COPY_CODE)
+    """Use QUICK_REPLY, URL, VOICE_CALL, PHONE_NUMBER, COPY_CODE or OTP.
+
+    Button types are case-sensitive.
     """
 
     id: int

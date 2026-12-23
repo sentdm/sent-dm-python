@@ -11,7 +11,12 @@ __all__ = ["TemplateVariablePropsParam"]
 
 
 class TemplateVariablePropsParam(TypedDict, total=False):
+    """
+    For variable, supply variableType and a sample (optional for authentication templates). For link, supply url. For media, supply mediaType.
+    """
+
     media_type: Required[Annotated[str, PropertyInfo(alias="mediaType")]]
+    """Media format. A header media slot can supply a sample without a static URL."""
 
     sample: Required[str]
     """
@@ -25,6 +30,7 @@ class TemplateVariablePropsParam(TypedDict, total=False):
     url: Required[str]
 
     variable_type: Required[Annotated[str, PropertyInfo(alias="variableType")]]
+    """Variable type: text, link, image or file."""
 
     alt: Optional[str]
 

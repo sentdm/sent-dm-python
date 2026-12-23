@@ -11,7 +11,10 @@ class MessageHeaderMedia(BaseModel):
     """The media asset that rode a message's header, recorded as sent."""
 
     type: Optional[str] = None
-    """\"image", "video" or "document" — taken from the header's media variable."""
+    """
+    image, video, document, gif (legacy WhatsApp header) or animation (content
+    template).
+    """
 
     url: Optional[str] = None
     """The https URL the caller supplied for this send.
