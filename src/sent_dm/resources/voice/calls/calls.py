@@ -149,13 +149,11 @@ class CallsResource(SyncAPIResource):
           agent_id: Optional filter on the voice agent that answered the call, such as
               agent_9f2ab000-0000-4000-8000-000000000001
 
-          direction: Optional direction filter: outbound for calls placed from your app, inbound for
-              calls to one of your numbers
+          direction: Filter by direction: outbound, inbound. Trimmed and matched ignoring case.
 
           from_: Only calls started at or after this time (ISO 8601)
 
-          mode: Optional mode filter: inapp for calls routed by your number's callback URL,
-              agent for calls one of your voice agents answered
+          mode: Filter by mode: inapp, agent. Trimmed and matched ignoring case.
 
           number: Optional filter on the number that owns the call, one of your voice-enabled
               numbers in E.164 format
@@ -164,8 +162,8 @@ class CallsResource(SyncAPIResource):
 
           page_size: Number of items per page
 
-          status: Optional status filter: initiated, ringing, answered, completed, failed,
-              no_answer or rejected
+          status: Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER,
+              REJECTED. Trimmed and matched ignoring case.
 
           to: Only calls started at or before this time (ISO 8601)
 
@@ -227,8 +225,8 @@ class CallsResource(SyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -324,10 +322,10 @@ class CallsResource(SyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -479,13 +477,11 @@ class AsyncCallsResource(AsyncAPIResource):
           agent_id: Optional filter on the voice agent that answered the call, such as
               agent_9f2ab000-0000-4000-8000-000000000001
 
-          direction: Optional direction filter: outbound for calls placed from your app, inbound for
-              calls to one of your numbers
+          direction: Filter by direction: outbound, inbound. Trimmed and matched ignoring case.
 
           from_: Only calls started at or after this time (ISO 8601)
 
-          mode: Optional mode filter: inapp for calls routed by your number's callback URL,
-              agent for calls one of your voice agents answered
+          mode: Filter by mode: inapp, agent. Trimmed and matched ignoring case.
 
           number: Optional filter on the number that owns the call, one of your voice-enabled
               numbers in E.164 format
@@ -494,8 +490,8 @@ class AsyncCallsResource(AsyncAPIResource):
 
           page_size: Number of items per page
 
-          status: Optional status filter: initiated, ringing, answered, completed, failed,
-              no_answer or rejected
+          status: Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER,
+              REJECTED. Trimmed and matched ignoring case.
 
           to: Only calls started at or before this time (ISO 8601)
 
@@ -557,8 +553,8 @@ class AsyncCallsResource(AsyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -654,10 +650,10 @@ class AsyncCallsResource(AsyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

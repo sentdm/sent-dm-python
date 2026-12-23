@@ -144,10 +144,9 @@ class RcsResource(SyncAPIResource):
         Returns **the agent** — the form as stored, plus `id` and `status`. Not your
         other channels, which this call cannot have changed.
 
-        `status` is `PROVISIONING` until the agent is handed to the carriers and
-        approved. **`GET /v3/channels` reports `rcs: null` until then** — a channel row
-        is what routing reads to decide you are sendable, and writing one for an
-        unapproved agent would claim a channel that cannot carry traffic.
+        The agent starts in `PROVISIONING`. It can appear in `GET /v3/channels` at
+        carrier handoff, with `PENDING_REVIEW` during verification or launch. Wait for
+        `ACTIVE` before sending.
 
         Send `x-profile-id` with an organization key to ask for one of your profiles'
         agents.
@@ -155,6 +154,16 @@ class RcsResource(SyncAPIResource):
         Args:
           agent_use_case: Which kind of traffic the agent carries. One of the accepted use cases; the
               error names the set.
+
+              - `VERIFICATION` - One-time passcodes and identity checks. Expects no reply, and
+                is held to the strictest delivery review.
+              - `NOTIFICATIONS` - Transactional updates the recipient asked for — orders,
+                deliveries, appointments, account activity.
+              - `MARKETING` - Promotional content. Requires the clearest opt-in evidence of
+                the four, because the carriers review consent hardest here.
+              - `MULTI_USE` - More than one of the above from a single agent. Vetted against
+                the strictest use case it covers, so declare it only if you genuinely need one
+                agent to do several jobs.
 
           brand_color: Primary brand colour, as #RRGGBB. Three-digit shorthand is refused: the value is
               submitted verbatim, so two spellings of one colour is only a way for the stored
@@ -166,8 +175,8 @@ class RcsResource(SyncAPIResource):
               on RCS than the one its 10DLC registration is filed against, and the carriers
               vet this one.
 
-          brand_phone_number: The brand's own number. Also becomes the agent's canonical sending number for
-              routing, which is why it is normalised to E.164 rather than stored as sent.
+          brand_phone_number: Brand number with surrounding whitespace trimmed. The routing phone_number also
+              gets a leading plus when missing. Embedded spaces and punctuation are preserved.
 
           description: What the agent is for, shown to recipients. Capped by the carriers, not by us.
 
@@ -176,7 +185,8 @@ class RcsResource(SyncAPIResource):
           logo_url: Publicly reachable logo. It has to be fetchable without authentication at review
               time, so a URL behind a login passes this call and fails the review.
 
-          official_address: The registered address of the company behind the agent.
+          official_address: For a new application supply street, city, state, postal_code and country. Older
+              records may omit address fields.
 
           opt_in_process_description: How recipients opt in, in prose. The carriers read this one.
 
@@ -186,8 +196,8 @@ class RcsResource(SyncAPIResource):
 
           sample_messages: Examples of what the agent will send, for the review.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           website_url: The brand's own site.
 
@@ -367,10 +377,9 @@ class AsyncRcsResource(AsyncAPIResource):
         Returns **the agent** — the form as stored, plus `id` and `status`. Not your
         other channels, which this call cannot have changed.
 
-        `status` is `PROVISIONING` until the agent is handed to the carriers and
-        approved. **`GET /v3/channels` reports `rcs: null` until then** — a channel row
-        is what routing reads to decide you are sendable, and writing one for an
-        unapproved agent would claim a channel that cannot carry traffic.
+        The agent starts in `PROVISIONING`. It can appear in `GET /v3/channels` at
+        carrier handoff, with `PENDING_REVIEW` during verification or launch. Wait for
+        `ACTIVE` before sending.
 
         Send `x-profile-id` with an organization key to ask for one of your profiles'
         agents.
@@ -378,6 +387,16 @@ class AsyncRcsResource(AsyncAPIResource):
         Args:
           agent_use_case: Which kind of traffic the agent carries. One of the accepted use cases; the
               error names the set.
+
+              - `VERIFICATION` - One-time passcodes and identity checks. Expects no reply, and
+                is held to the strictest delivery review.
+              - `NOTIFICATIONS` - Transactional updates the recipient asked for — orders,
+                deliveries, appointments, account activity.
+              - `MARKETING` - Promotional content. Requires the clearest opt-in evidence of
+                the four, because the carriers review consent hardest here.
+              - `MULTI_USE` - More than one of the above from a single agent. Vetted against
+                the strictest use case it covers, so declare it only if you genuinely need one
+                agent to do several jobs.
 
           brand_color: Primary brand colour, as #RRGGBB. Three-digit shorthand is refused: the value is
               submitted verbatim, so two spellings of one colour is only a way for the stored
@@ -389,8 +408,8 @@ class AsyncRcsResource(AsyncAPIResource):
               on RCS than the one its 10DLC registration is filed against, and the carriers
               vet this one.
 
-          brand_phone_number: The brand's own number. Also becomes the agent's canonical sending number for
-              routing, which is why it is normalised to E.164 rather than stored as sent.
+          brand_phone_number: Brand number with surrounding whitespace trimmed. The routing phone_number also
+              gets a leading plus when missing. Embedded spaces and punctuation are preserved.
 
           description: What the agent is for, shown to recipients. Capped by the carriers, not by us.
 
@@ -399,7 +418,8 @@ class AsyncRcsResource(AsyncAPIResource):
           logo_url: Publicly reachable logo. It has to be fetchable without authentication at review
               time, so a URL behind a login passes this call and fails the review.
 
-          official_address: The registered address of the company behind the agent.
+          official_address: For a new application supply street, city, state, postal_code and country. Older
+              records may omit address fields.
 
           opt_in_process_description: How recipients opt in, in prose. The carriers read this one.
 
@@ -409,8 +429,8 @@ class AsyncRcsResource(AsyncAPIResource):
 
           sample_messages: Examples of what the agent will send, for the review.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           website_url: The brand's own site.
 

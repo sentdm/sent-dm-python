@@ -22,6 +22,23 @@ class SMSCreateParams(TypedDict, total=False):
     which works for country, whose wire name is its camel-cased C# name, and
     silently does not for number_type. A client generating a request from our
     OpenAPI therefore sent what the document called sufficient and was answered 400.
+
+    - `LOCAL` - A geographic number for the country. The ordinary choice:
+      recognisable to recipients, and available almost everywhere.
+    - `TOLL_FREE` - A toll-free number. High throughput and no per-country
+      registration, but US toll-free traffic goes through its own verification.
+    - `SHORT_CODE` - A short code — five or six digits, leased rather than
+      provisioned. Highest throughput, longest lead time, and the most expensive.
+    - `ALPHANUMERIC` - A sender name rather than a number, up to 11 characters.
+      Recipients cannot reply. Not available in every country, and several require
+      it to be pre-registered with documents.
+    - `TEN_DLC` - A US 10-digit long code registered with The Campaign Registry. The
+      only sender type that registers with a compliance regime, so it is the only
+      one whose market declares `compliance.brand` and `compliance.campaign`.
+    - `MOBILE` - A mobile number. Where a country distinguishes it from a landline,
+      some carriers treat mobile traffic differently.
+    - `10DLC` - The industry's spelling of `TEN_DLC`, accepted so an integrator can
+      send the term it knows. Resolves to the same market.
     """
 
     area_codes: Optional[SequenceNotStr[str]]
@@ -56,8 +73,16 @@ class SMSCreateParams(TypedDict, total=False):
     compliance: MarketComplianceParam
     """The compliance values a market registers with.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with
-    the document keys their own requirements name.
+    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
+    own requirements for answers. Upload files separately.
+    """
+
+    country: str
+    """ISO 3166-1 alpha-2 country the sender operates in.
+
+    Required on `POST /v3/channels/sms`. On
+    `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the
+    path's country is used over this one.
     """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]
@@ -69,16 +94,16 @@ class SMSCreateParams(TypedDict, total=False):
 
     Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
     validated against country the same way area_codes is and may appear once, and at
-    most one entry may leave area_code out. On a LOCAL market you already hold, this
-    adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-    approved, not at request time. Not available when the profile inherits the
-    organization's campaign.
+    most one entry may leave area_code out. For an existing LOCAL market this call
+    returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+    assigned when the campaign is approved. Not available when the profile inherits
+    the organization's campaign. The sum of all quantities must not exceed 49.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     sender_value: Optional[str]

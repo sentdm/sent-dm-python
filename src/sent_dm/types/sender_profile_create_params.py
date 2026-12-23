@@ -59,8 +59,8 @@ class SenderProfileCreateParams(TypedDict, total=False):
     compliance: MarketComplianceParam
     """The compliance values a market registers with.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with
-    the document keys their own requirements name.
+    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
+    own requirements for answers. Upload files separately.
     """
 
     description: Optional[str]
@@ -76,15 +76,16 @@ class SenderProfileCreateParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     short_name: str
-    """Short name, which is also the SMS sender id — required.
+    """SMS sender ID.
 
-    3–11 characters of letters, numbers and spaces, with at least one letter.
+    After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+    letter.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

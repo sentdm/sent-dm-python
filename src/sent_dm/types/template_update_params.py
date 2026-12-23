@@ -13,7 +13,10 @@ __all__ = ["TemplateUpdateParams"]
 
 class TemplateUpdateParams(TypedDict, total=False):
     category: Optional[str]
-    """Template category: MARKETING, UTILITY, AUTHENTICATION"""
+    """
+    Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+    MARKETING, UTILITY or AUTHENTICATION.
+    """
 
     definition: Optional[TemplateDefinitionParam]
     """
@@ -25,12 +28,16 @@ class TemplateUpdateParams(TypedDict, total=False):
     """Template language code (e.g., en_US)"""
 
     name: Optional[str]
-    """Template display name"""
+    """Display name.
+
+    Legacy templates reserve the sent\\__ prefix, ignoring leading whitespace and
+    case.
+    """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     submit_for_review: bool

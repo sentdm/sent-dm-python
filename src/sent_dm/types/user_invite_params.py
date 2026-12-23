@@ -11,18 +11,21 @@ __all__ = ["UserInviteParams"]
 
 class UserInviteParams(TypedDict, total=False):
     email: str
-    """User email address (required)"""
+    """One email address, up to 254 characters after trimming.
+
+    No display name, internal whitespace, controls, commas or semicolons.
+    """
 
     name: str
     """User full name (required)"""
 
     role: str
-    """User role: admin, billing, or developer (required)"""
+    """Required: admin, billing or developer. Matched ignoring case."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
