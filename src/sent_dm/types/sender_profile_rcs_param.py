@@ -17,7 +17,7 @@ class SenderProfileRcsParam(TypedDict, total=False):
     For a full application supply every field except hosting_region, billing_category and opt_in_screenshot_url. Supply nonblank text, a complete official address, HTTP or HTTPS URLs and at least one sample message.
     """
 
-    description: Required[Optional[str]]
+    description: Required[str]
 
     agent_use_case: Optional[str]
     """
