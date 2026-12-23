@@ -2,38 +2,43 @@
 
 from __future__ import annotations
 
-from typing import Union, Optional
-from datetime import datetime
-
 import httpx
 
-from ...._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
-from ...._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
-from ...._compat import cached_property
 from ...._resource import SyncAPIResource, AsyncAPIResource
-from ...._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from .participants import (
-    ParticipantsResource,
-    AsyncParticipantsResource,
-    ParticipantsResourceWithRawResponse,
-    AsyncParticipantsResourceWithRawResponse,
-    ParticipantsResourceWithStreamingResponse,
-    AsyncParticipantsResourceWithStreamingResponse,
-)
-from ....pagination import SyncCallsPage, AsyncCallsPage
-from ....types.voice import call_list_params, call_hangup_params, call_record_params
-from ...._base_client import AsyncPaginator, make_request_options
-from ....types.voice.call import Call
+
+from .participants import ParticipantsResource, AsyncParticipantsResource, ParticipantsResourceWithRawResponse, AsyncParticipantsResourceWithRawResponse, ParticipantsResourceWithStreamingResponse, AsyncParticipantsResourceWithStreamingResponse
+
+from ...._compat import cached_property
+
+from ...._utils import path_template, strip_not_given, is_given, maybe_transform, async_maybe_transform
+
 from ....types.voice.api_response_of_call import APIResponseOfCall
+
+from ...._base_client import make_request_options, AsyncPaginator
+
+from ...._types import Omit, omit, NotGiven
+
+from ....types.voice.call import Call
+
+from ....pagination import SyncCallsPage, AsyncCallsPage
+
+from typing import Optional, Union
+
+from typing_extensions import Literal
+
+from datetime import datetime
+
 from ....types.voice.api_response_of_call_recordings import APIResponseOfCallRecordings
 
-__all__ = ["CallsResource", "AsyncCallsResource"]
+from ...._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
 
+from typing_extensions import Literal, overload
+from ...._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ....types.voice import call_list_params
+from ....types.voice import call_hangup_params
+from ....types.voice import call_record_params
+
+__all__ = ["CallsResource", "AsyncCallsResource"]
 
 class CallsResource(SyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -44,7 +49,6 @@ class CallsResource(SyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
-
     @cached_property
     def participants(self) -> ParticipantsResource:
         """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -76,18 +80,16 @@ class CallsResource(SyncAPIResource):
         """
         return CallsResourceWithStreamingResponse(self)
 
-    def retrieve(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCall:
+    def retrieve(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCall:
         """
         Retrieves one of your calls by id: the parties, the owning number, the phone
         number the call was connected to and the caller id it showed, the current status
@@ -105,36 +107,36 @@ class CallsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/voice/calls/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCall,
         )
 
-    def list(
-        self,
-        *,
-        agent_id: Optional[str] | Omit = omit,
-        direction: Optional[str] | Omit = omit,
-        from_: Union[str, datetime, None] | Omit = omit,
-        mode: Optional[str] | Omit = omit,
-        number: Optional[str] | Omit = omit,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        status: Optional[str] | Omit = omit,
-        to: Union[str, datetime, None] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> SyncCallsPage[Call]:
+    def list(self,
+    *,
+    agent_id: Optional[str] | Omit = omit,
+    direction: Literal["outbound", "inbound"] | Omit = omit,
+    from_: Union[str, datetime, None] | Omit = omit,
+    mode: Literal["inapp", "agent"] | Omit = omit,
+    number: Optional[str] | Omit = omit,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    status: Literal["INITIATED", "RINGING", "ANSWERED", "COMPLETED", "FAILED", "NO_ANSWER", "REJECTED"] | Omit = omit,
+    to: Union[str, datetime, None] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncCallsPage[Call]:
         """Retrieves a paginated list of your calls, most recent first.
 
         Filter by
@@ -177,47 +179,38 @@ class CallsResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get_api_list(
             "/v3/voice/calls",
-            page=SyncCallsPage[Call],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "agent_id": agent_id,
-                        "direction": direction,
-                        "from_": from_,
-                        "mode": mode,
-                        "number": number,
-                        "page": page,
-                        "page_size": page_size,
-                        "status": status,
-                        "to": to,
-                    },
-                    call_list_params.CallListParams,
-                ),
-            ),
+            page = SyncCallsPage[Call],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "agent_id": agent_id,
+                "direction": direction,
+                "from_": from_,
+                "mode": mode,
+                "number": number,
+                "page": page,
+                "page_size": page_size,
+                "status": status,
+                "to": to,
+            }, call_list_params.CallListParams)),
             model=Call,
         )
 
-    def hangup(
-        self,
-        id: str,
-        *,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def hangup(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """Ends one of your live calls.
 
         The call then ends the way any other call does once
@@ -227,8 +220,8 @@ class CallsResource(SyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -239,38 +232,33 @@ class CallsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             path_template("/v3/voice/calls/{id}/hangup", id=id),
-            body=maybe_transform({"sandbox": sandbox}, call_hangup_params.CallHangupParams),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "sandbox": sandbox
+            }, call_hangup_params.CallHangupParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    def list_recordings(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCallRecordings:
+    def list_recordings(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCallRecordings:
         """
         Returns pre-signed links to the recordings of one of your calls, each valid
         until its url_expires_at. A recording appears once the call was recorded, by a
@@ -290,31 +278,31 @@ class CallsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/voice/calls/{id}/recordings", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCallRecordings,
         )
 
-    def record(
-        self,
-        id: str,
-        *,
-        action: str | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def record(self,
+    id: str,
+    *,
+    action: Literal["start", "stop"] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """Starts or stops recording one of your live calls.
 
         Use start to begin recording
@@ -324,10 +312,10 @@ class CallsResource(SyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -338,32 +326,23 @@ class CallsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             path_template("/v3/voice/calls/{id}/recordings", id=id),
-            body=maybe_transform(
-                {
-                    "action": action,
-                    "sandbox": sandbox,
-                },
-                call_record_params.CallRecordParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "action": action,
+                "sandbox": sandbox,
+            }, call_record_params.CallRecordParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class AsyncCallsResource(AsyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -374,7 +353,6 @@ class AsyncCallsResource(AsyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
-
     @cached_property
     def participants(self) -> AsyncParticipantsResource:
         """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -406,18 +384,16 @@ class AsyncCallsResource(AsyncAPIResource):
         """
         return AsyncCallsResourceWithStreamingResponse(self)
 
-    async def retrieve(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCall:
+    async def retrieve(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCall:
         """
         Retrieves one of your calls by id: the parties, the owning number, the phone
         number the call was connected to and the caller id it showed, the current status
@@ -435,36 +411,36 @@ class AsyncCallsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/voice/calls/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCall,
         )
 
-    def list(
-        self,
-        *,
-        agent_id: Optional[str] | Omit = omit,
-        direction: Optional[str] | Omit = omit,
-        from_: Union[str, datetime, None] | Omit = omit,
-        mode: Optional[str] | Omit = omit,
-        number: Optional[str] | Omit = omit,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        status: Optional[str] | Omit = omit,
-        to: Union[str, datetime, None] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AsyncPaginator[Call, AsyncCallsPage[Call]]:
+    def list(self,
+    *,
+    agent_id: Optional[str] | Omit = omit,
+    direction: Literal["outbound", "inbound"] | Omit = omit,
+    from_: Union[str, datetime, None] | Omit = omit,
+    mode: Literal["inapp", "agent"] | Omit = omit,
+    number: Optional[str] | Omit = omit,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    status: Literal["INITIATED", "RINGING", "ANSWERED", "COMPLETED", "FAILED", "NO_ANSWER", "REJECTED"] | Omit = omit,
+    to: Union[str, datetime, None] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[Call, AsyncCallsPage[Call]]:
         """Retrieves a paginated list of your calls, most recent first.
 
         Filter by
@@ -507,47 +483,38 @@ class AsyncCallsResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get_api_list(
             "/v3/voice/calls",
-            page=AsyncCallsPage[Call],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "agent_id": agent_id,
-                        "direction": direction,
-                        "from_": from_,
-                        "mode": mode,
-                        "number": number,
-                        "page": page,
-                        "page_size": page_size,
-                        "status": status,
-                        "to": to,
-                    },
-                    call_list_params.CallListParams,
-                ),
-            ),
+            page = AsyncCallsPage[Call],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "agent_id": agent_id,
+                "direction": direction,
+                "from_": from_,
+                "mode": mode,
+                "number": number,
+                "page": page,
+                "page_size": page_size,
+                "status": status,
+                "to": to,
+            }, call_list_params.CallListParams)),
             model=Call,
         )
 
-    async def hangup(
-        self,
-        id: str,
-        *,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def hangup(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """Ends one of your live calls.
 
         The call then ends the way any other call does once
@@ -557,8 +524,8 @@ class AsyncCallsResource(AsyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -569,38 +536,33 @@ class AsyncCallsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             path_template("/v3/voice/calls/{id}/hangup", id=id),
-            body=await async_maybe_transform({"sandbox": sandbox}, call_hangup_params.CallHangupParams),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "sandbox": sandbox
+            }, call_hangup_params.CallHangupParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    async def list_recordings(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCallRecordings:
+    async def list_recordings(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCallRecordings:
         """
         Returns pre-signed links to the recordings of one of your calls, each valid
         until its url_expires_at. A recording appears once the call was recorded, by a
@@ -620,31 +582,31 @@ class AsyncCallsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/voice/calls/{id}/recordings", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCallRecordings,
         )
 
-    async def record(
-        self,
-        id: str,
-        *,
-        action: str | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def record(self,
+    id: str,
+    *,
+    action: Literal["start", "stop"] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """Starts or stops recording one of your live calls.
 
         Use start to begin recording
@@ -654,10 +616,10 @@ class AsyncCallsResource(AsyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -668,32 +630,23 @@ class AsyncCallsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             path_template("/v3/voice/calls/{id}/recordings", id=id),
-            body=await async_maybe_transform(
-                {
-                    "action": action,
-                    "sandbox": sandbox,
-                },
-                call_record_params.CallRecordParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "action": action,
+                "sandbox": sandbox,
+            }, call_record_params.CallRecordParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class CallsResourceWithRawResponse:
     def __init__(self, calls: CallsResource) -> None:
@@ -727,7 +680,6 @@ class CallsResourceWithRawResponse:
         """
         return ParticipantsResourceWithRawResponse(self._calls.participants)
 
-
 class AsyncCallsResourceWithRawResponse:
     def __init__(self, calls: AsyncCallsResource) -> None:
         self._calls = calls
@@ -760,7 +712,6 @@ class AsyncCallsResourceWithRawResponse:
         """
         return AsyncParticipantsResourceWithRawResponse(self._calls.participants)
 
-
 class CallsResourceWithStreamingResponse:
     def __init__(self, calls: CallsResource) -> None:
         self._calls = calls
@@ -792,7 +743,6 @@ class CallsResourceWithStreamingResponse:
         **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
         """
         return ParticipantsResourceWithStreamingResponse(self._calls.participants)
-
 
 class AsyncCallsResourceWithStreamingResponse:
     def __init__(self, calls: AsyncCallsResource) -> None:

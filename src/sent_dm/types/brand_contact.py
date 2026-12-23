@@ -1,11 +1,10 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from .._models import BaseModel
 
-__all__ = ["BrandContact"]
+from typing import Optional
 
+__all__ = ["BrandContact"]
 
 class BrandContact(BaseModel):
     business_name: Optional[str] = None
@@ -18,7 +17,7 @@ class BrandContact(BaseModel):
     """Primary contact name"""
 
     phone: Optional[str] = None
-    """Contact phone number in E.164 format"""
+    """Contact phone as submitted. No specific format is enforced."""
 
     phone_country_code: Optional[str] = None
     """Contact phone country code (e.g., "1" for US)"""

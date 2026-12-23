@@ -1,17 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+from .._models import BaseModel
+
 from typing import Optional
+
 from datetime import datetime
 
-from .._models import BaseModel
 from .profile_settings import ProfileSettings
 
 __all__ = ["AccountProfile"]
 
-
 class AccountProfile(BaseModel):
     """Profile (sender profile) response for v3 API"""
-
     id: Optional[str] = None
     """Profile unique identifier"""
 
@@ -28,10 +28,7 @@ class AccountProfile(BaseModel):
     """Profile name"""
 
     role: Optional[str] = None
-    """
-    User's role in this profile: admin, billing, developer (inherited from
-    organization if not explicitly set)
-    """
+    """Reserved. The account summary leaves the role null."""
 
     settings: Optional[ProfileSettings] = None
     """Profile configuration settings"""
@@ -40,4 +37,4 @@ class AccountProfile(BaseModel):
     """Profile short name (abbreviation)"""
 
     status: Optional[str] = None
-    """Profile setup status: incomplete, pending_review, approved, rejected"""
+    """Profile setup status: incomplete, processing, pending_review or approved."""

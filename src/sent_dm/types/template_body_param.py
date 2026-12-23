@@ -2,15 +2,55 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Annotated, TypedDict
+from typing import Optional, Iterable, Union
+
+from typing_extensions import TypedDict, Required, TypeAliasType, TypeAlias, Annotated
+
+from .template_body_content_param import TemplateBodyContentParam
 
 from .._utils import PropertyInfo
-from .template_body_content_param import TemplateBodyContentParam
-from .template_mms_body_content_param import TemplateMmsBodyContentParam
 
-__all__ = ["TemplateBodyParam"]
+__all__ = ["TemplateBodyParam", "Mms", "MmsTemplate", "MmsMedia", "MultiChannel", "MultiChannelTemplatesTemplateBodyContent", "MultiChannelTemplate", "Rcs", "RcsTemplatesTemplateBodyContent", "RcsTemplate", "SMS", "SMSTemplatesTemplateBodyContent", "SMSTemplate", "Whatsapp", "WhatsappTemplatesTemplateBodyContent", "WhatsappTemplate"]
 
+class MmsTemplate(TypedDict, total=False):
+    template: Required[str]
+
+class MmsMedia(TypedDict, total=False):
+    media: Required[Iterable[object]]
+
+Mms: TypeAlias = Union[MmsTemplate, MmsMedia, Optional[object]]
+
+class MultiChannelTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
+    template: Required[str]# type: ignore
+
+class MultiChannelTemplate(TypedDict, total=False):
+    template: Required[str]
+
+MultiChannel: TypeAlias = Union[MultiChannelTemplatesTemplateBodyContent, Optional[MultiChannelTemplate]]
+
+class RcsTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
+    template: Required[str]# type: ignore
+
+class RcsTemplate(TypedDict, total=False):
+    template: Required[str]
+
+Rcs: TypeAlias = Union[RcsTemplatesTemplateBodyContent, Optional[RcsTemplate]]
+
+class SMSTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
+    template: Required[str]# type: ignore
+
+class SMSTemplate(TypedDict, total=False):
+    template: Required[str]
+
+SMS: TypeAlias = Union[SMSTemplatesTemplateBodyContent, Optional[SMSTemplate]]
+
+class WhatsappTemplatesTemplateBodyContent(TemplateBodyContentParam, total=False):
+    template: Required[str]# type: ignore
+
+class WhatsappTemplate(TypedDict, total=False):
+    template: Required[str]
+
+Whatsapp: TypeAlias = Union[WhatsappTemplatesTemplateBodyContent, Optional[WhatsappTemplate]]
 
 class TemplateBodyParam(TypedDict, total=False):
     """
@@ -26,8 +66,7 @@ class TemplateBodyParam(TypedDict, total=False):
     channel. rcs is the one true override: it may accompany either strategy to vary the copy,
     but cannot stand alone.
     """
-
-    mms: Optional[TemplateMmsBodyContentParam]
+    mms: Optional[Mms]
     """MMS-specific content — subject, text and attachments.
 
     Like Rcs, an override that cannot stand on its own: a template still needs a
@@ -37,21 +76,21 @@ class TemplateBodyParam(TypedDict, total=False):
     on MMS rather than adding to it.
     """
 
-    multi_channel: Annotated[Optional[TemplateBodyContentParam], PropertyInfo(alias="multiChannel")]
+    multi_channel: Annotated[Optional[MultiChannel], PropertyInfo(alias="multiChannel")]
     """The shared body, used for every channel.
 
     One half of the choice described above.
     """
 
-    rcs: Optional[TemplateBodyContentParam]
+    rcs: Optional[Rcs]
     """RCS-specific copy that overrides the chosen strategy for RCS only.
 
     The one true override: optional on top of either strategy, but it cannot be the
     only body present. Its length cap is the higher one described on Template.
     """
 
-    sms: Optional[TemplateBodyContentParam]
+    sms: Optional[SMS]
     """The SMS body. It does not override multiChannel, it replaces it."""
 
-    whatsapp: Optional[TemplateBodyContentParam]
+    whatsapp: Optional[Whatsapp]
     """The WhatsApp body. It does not override multiChannel, it replaces it."""

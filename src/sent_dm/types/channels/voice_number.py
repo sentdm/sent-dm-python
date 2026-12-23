@@ -1,16 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
-
 from ..._models import BaseModel
+
+from typing import Optional
+
+from datetime import datetime
 
 __all__ = ["VoiceNumber"]
 
-
 class VoiceNumber(BaseModel):
     """One number the profile carries phone calls on."""
-
     agent_id: Optional[str] = None
     """
     The voice agent calls to this number go to, such as
@@ -40,12 +39,16 @@ class VoiceNumber(BaseModel):
     """The number, in E.164."""
 
     routes_to: Optional[str] = None
+    """Configured destination, retained even while inactive.
+
+    Check status first: only ACTIVE numbers route calls. agent routes to the voice
+    agent in agent_id; agent_pending, that agent once the number has finished moving
+    to it, with calls possibly unanswered until then; callback, your callback_url;
+    or none, in which case calls to it are declined.
     """
-    Who answers calls to this number: agent, the voice agent in agent_id;
-    agent_pending, that agent once the number has finished moving to it, with calls
-    possibly unanswered until then; callback, your callback_url; or none, in which
-    case calls to it are declined.
-    """
+
+    sender_id: Optional[str] = None
+    """The voice sender's UUID, usable in agent channels.sender_ids."""
 
     status: Optional[str] = None
     """ACTIVE while the number carries calls, INACTIVE once it was turned off.

@@ -1,19 +1,18 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
-
 from .._models import BaseModel
 
-__all__ = ["ContactResponse"]
+from typing import Optional
 
+from datetime import datetime
+
+__all__ = ["ContactResponse"]
 
 class ContactResponse(BaseModel):
     """
     Contact response for v3 API
     Uses snake_case for JSON property names
     """
-
     id: Optional[str] = None
     """Unique identifier for the contact"""
 
@@ -62,7 +61,11 @@ class ContactResponse(BaseModel):
     """
 
     phone_number: Optional[str] = None
-    """Phone number in original format"""
+    """Stored numbers contain digits without the leading plus.
+
+    Use format_e164 for the plus-prefixed number. Sandbox creation echoes the
+    supplied number and sandbox updates use a sample number.
+    """
 
     region_code: Optional[str] = None
     """ISO 3166-1 alpha-2 country code (e.g., US, CA, GB)"""

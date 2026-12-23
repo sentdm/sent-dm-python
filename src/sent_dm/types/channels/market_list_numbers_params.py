@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+from typing_extensions import TypedDict, Literal, Required, Annotated
+
 from typing import Optional
-from typing_extensions import Required, Annotated, TypedDict
 
 from ..._utils import PropertyInfo
 
 __all__ = ["MarketListNumbersParams"]
 
-
 class MarketListNumbersParams(TypedDict, total=False):
-    channel: Required[str]
+    channel: Required[Literal["sms"]]
 
     country: Required[str]
 

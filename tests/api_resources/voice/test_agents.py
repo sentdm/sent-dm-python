@@ -2,91 +2,83 @@
 
 from __future__ import annotations
 
+from sent_dm import Sent, AsyncSent
+
+from sent_dm.types.voice import APIResponseOfVoiceAgent, VoiceAgent, APIResponseOfVoiceAgentSecret
+
+from typing import cast, Any
+
+from sent_dm.pagination import SyncVoiceAgentsPage, AsyncVoiceAgentsPage
+
 import os
-from typing import Any, cast
-
 import pytest
-
+import httpx
+from typing_extensions import get_args
+from respx import MockRouter
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
-from sent_dm.pagination import SyncVoiceAgentsPage, AsyncVoiceAgentsPage
-from sent_dm.types.voice import (
-    VoiceAgent,
-    APIResponseOfVoiceAgent,
-    APIResponseOfVoiceAgentSecret,
-)
+from sent_dm.types.voice import agent_create_params
+from sent_dm.types.voice import agent_update_params
+from sent_dm.types.voice import agent_list_params
+from sent_dm.types.voice import agent_delete_params
+from sent_dm.types.voice import agent_rotate_secret_params
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
-
 class TestAgents:
-    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=["loose", "strict"])
+    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=['loose', 'strict'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_create(self, client: Sent) -> None:
         agent = client.voice.agents.create()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_create_with_all_params(self, client: Sent) -> None:
         agent = client.voice.agents.create(
-            audio={"sample_rate": 0},
-            fallback={
-                "kind": "kind",
-                "value": "value",
-            },
+            audio=None,
+            fallback=None,
             greeting="Thanks for calling Example. How can I help?",
-            limits={
-                "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
-            },
+            limits=None,
             name="Receptionist",
             sandbox=False,
             session_type="text",
-            speech={
-                "language": "language",
-                "setting": "setting",
-                "voice": "voice",
-            },
+            speech=None,
             tools=["hangup", "transfer"],
-            transcripts={
-                "retention_days": 0,
-                "store": True,
-            },
-            transfer_targets=[
-                {
-                    "kind": "number",
-                    "value": "+12125550100",
-                }
-            ],
+            transcripts=None,
+            transfer_targets=[{
+                "kind": "number",
+                "value": "+12125550100",
+            }],
             websocket_url="wss://agent.example.com/calls",
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_create(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.create()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_create(self, client: Sent) -> None:
-        with client.voice.agents.with_streaming_response.create() as response:
+        with client.voice.agents.with_streaming_response.create() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -96,7 +88,7 @@ class TestAgents:
         agent = client.voice.agents.retrieve(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -105,31 +97,32 @@ class TestAgents:
             id="id",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_retrieve(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.retrieve(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_retrieve(self, client: Sent) -> None:
         with client.voice.agents.with_streaming_response.retrieve(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -137,9 +130,9 @@ class TestAgents:
     @parametrize
     def test_path_params_retrieve(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.agents.with_raw_response.retrieve(
-                id="",
-            )
+          client.voice.agents.with_raw_response.retrieve(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -147,14 +140,16 @@ class TestAgents:
         agent = client.voice.agents.update(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_update_with_all_params(self, client: Sent) -> None:
         agent = client.voice.agents.update(
             id="id",
-            audio={"sample_rate": 0},
+            audio={
+                "sample_rate": 0
+            },
             fallback={
                 "kind": "kind",
                 "value": "value",
@@ -162,12 +157,12 @@ class TestAgents:
             greeting="greeting",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
-            name="name",
+            name="P",
             sandbox=False,
-            session_type="session_type",
+            session_type="text",
             speech={
                 "language": "language",
                 "setting": "setting",
@@ -175,44 +170,43 @@ class TestAgents:
             },
             tools=["string"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
-            transfer_targets=[
-                {
-                    "kind": "kind",
-                    "value": "value",
-                }
-            ],
+            transfer_targets=[{
+                "kind": "kind",
+                "value": "value",
+            }],
             websocket_url="websocket_url",
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_update(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.update(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_update(self, client: Sent) -> None:
         with client.voice.agents.with_streaming_response.update(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -220,45 +214,46 @@ class TestAgents:
     @parametrize
     def test_path_params_update(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.agents.with_raw_response.update(
-                id="",
-            )
+          client.voice.agents.with_raw_response.update(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         agent = client.voice.agents.list()
-        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         agent = client.voice.agents.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
-        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list(self, client: Sent) -> None:
-        with client.voice.agents.with_streaming_response.list() as response:
+        with client.voice.agents.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
-            assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+            assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -283,12 +278,13 @@ class TestAgents:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_delete(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.delete(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
         assert agent is None
 
@@ -297,9 +293,9 @@ class TestAgents:
     def test_streaming_response_delete(self, client: Sent) -> None:
         with client.voice.agents.with_streaming_response.delete(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
             assert agent is None
@@ -310,9 +306,9 @@ class TestAgents:
     @parametrize
     def test_path_params_delete(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.agents.with_raw_response.delete(
-                id="",
-            )
+          client.voice.agents.with_raw_response.delete(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -320,7 +316,7 @@ class TestAgents:
         agent = client.voice.agents.rotate_secret(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -331,31 +327,32 @@ class TestAgents:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_rotate_secret(self, client: Sent) -> None:
+
         response = client.voice.agents.with_raw_response.rotate_secret(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = response.parse()
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_rotate_secret(self, client: Sent) -> None:
         with client.voice.agents.with_streaming_response.rotate_secret(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = response.parse()
-            assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -363,81 +360,63 @@ class TestAgents:
     @parametrize
     def test_path_params_rotate_secret(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.agents.with_raw_response.rotate_secret(
-                id="",
-            )
-
-
+          client.voice.agents.with_raw_response.rotate_secret(
+              id="",
+          )
 class TestAsyncAgents:
-    parametrize = pytest.mark.parametrize(
-        "async_client", [False, True, {"http_client": "aiohttp"}], indirect=True, ids=["loose", "strict", "aiohttp"]
-    )
+    parametrize = pytest.mark.parametrize("async_client", [False, True, {'http_client': 'aiohttp'}], indirect=True, ids=['loose', 'strict', 'aiohttp'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_create(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.create()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_create_with_all_params(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.create(
-            audio={"sample_rate": 0},
-            fallback={
-                "kind": "kind",
-                "value": "value",
-            },
+            audio=None,
+            fallback=None,
             greeting="Thanks for calling Example. How can I help?",
-            limits={
-                "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
-            },
+            limits=None,
             name="Receptionist",
             sandbox=False,
             session_type="text",
-            speech={
-                "language": "language",
-                "setting": "setting",
-                "voice": "voice",
-            },
+            speech=None,
             tools=["hangup", "transfer"],
-            transcripts={
-                "retention_days": 0,
-                "store": True,
-            },
-            transfer_targets=[
-                {
-                    "kind": "number",
-                    "value": "+12125550100",
-                }
-            ],
+            transcripts=None,
+            transfer_targets=[{
+                "kind": "number",
+                "value": "+12125550100",
+            }],
             websocket_url="wss://agent.example.com/calls",
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_create(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.create()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_create(self, async_client: AsyncSent) -> None:
-        async with async_client.voice.agents.with_streaming_response.create() as response:
+        async with async_client.voice.agents.with_streaming_response.create() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -447,7 +426,7 @@ class TestAsyncAgents:
         agent = await async_client.voice.agents.retrieve(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -456,31 +435,32 @@ class TestAsyncAgents:
             id="id",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_retrieve(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.retrieve(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_retrieve(self, async_client: AsyncSent) -> None:
         async with async_client.voice.agents.with_streaming_response.retrieve(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -488,9 +468,9 @@ class TestAsyncAgents:
     @parametrize
     async def test_path_params_retrieve(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.agents.with_raw_response.retrieve(
-                id="",
-            )
+          await async_client.voice.agents.with_raw_response.retrieve(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -498,14 +478,16 @@ class TestAsyncAgents:
         agent = await async_client.voice.agents.update(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_update_with_all_params(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.update(
             id="id",
-            audio={"sample_rate": 0},
+            audio={
+                "sample_rate": 0
+            },
             fallback={
                 "kind": "kind",
                 "value": "value",
@@ -513,12 +495,12 @@ class TestAsyncAgents:
             greeting="greeting",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
-            name="name",
+            name="P",
             sandbox=False,
-            session_type="session_type",
+            session_type="text",
             speech={
                 "language": "language",
                 "setting": "setting",
@@ -526,44 +508,43 @@ class TestAsyncAgents:
             },
             tools=["string"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
-            transfer_targets=[
-                {
-                    "kind": "kind",
-                    "value": "value",
-                }
-            ],
+            transfer_targets=[{
+                "kind": "kind",
+                "value": "value",
+            }],
             websocket_url="websocket_url",
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.update(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
-        assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_update(self, async_client: AsyncSent) -> None:
         async with async_client.voice.agents.with_streaming_response.update(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
-            assert_matches_type(APIResponseOfVoiceAgent, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgent, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -571,45 +552,46 @@ class TestAsyncAgents:
     @parametrize
     async def test_path_params_update(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.agents.with_raw_response.update(
-                id="",
-            )
+          await async_client.voice.agents.with_raw_response.update(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.list()
-        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
-        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+        assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list(self, async_client: AsyncSent) -> None:
-        async with async_client.voice.agents.with_streaming_response.list() as response:
+        async with async_client.voice.agents.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
-            assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
+            assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -634,12 +616,13 @@ class TestAsyncAgents:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_delete(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.delete(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
         assert agent is None
 
@@ -648,9 +631,9 @@ class TestAsyncAgents:
     async def test_streaming_response_delete(self, async_client: AsyncSent) -> None:
         async with async_client.voice.agents.with_streaming_response.delete(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
             assert agent is None
@@ -661,9 +644,9 @@ class TestAsyncAgents:
     @parametrize
     async def test_path_params_delete(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.agents.with_raw_response.delete(
-                id="",
-            )
+          await async_client.voice.agents.with_raw_response.delete(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -671,7 +654,7 @@ class TestAsyncAgents:
         agent = await async_client.voice.agents.rotate_secret(
             id="id",
         )
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -682,31 +665,32 @@ class TestAsyncAgents:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_rotate_secret(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.agents.with_raw_response.rotate_secret(
             id="id",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         agent = await response.parse()
-        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+        assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_rotate_secret(self, async_client: AsyncSent) -> None:
         async with async_client.voice.agents.with_streaming_response.rotate_secret(
             id="id",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             agent = await response.parse()
-            assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=["response"])
+            assert_matches_type(APIResponseOfVoiceAgentSecret, agent, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -714,6 +698,6 @@ class TestAsyncAgents:
     @parametrize
     async def test_path_params_rotate_secret(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.agents.with_raw_response.rotate_secret(
-                id="",
-            )
+          await async_client.voice.agents.with_raw_response.rotate_secret(
+              id="",
+          )

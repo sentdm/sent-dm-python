@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import TypedDict
+
+from typing_extensions import TypedDict, Required
 
 __all__ = ["SenderProfileWhatsappParam"]
-
 
 class SenderProfileWhatsappParam(TypedDict, total=False):
     """
@@ -32,6 +32,13 @@ class SenderProfileWhatsappParam(TypedDict, total=False):
     never meant to see, and it would say nothing about which solution the account came from or when it is
     revoked.
     """
+    waba_id: Required[str]
+    """WhatsApp Business Account id — one of the accounts shared into your
+    organization.
+
+    Required: the organization holds one per client, and nothing but the caller says
+    which belongs to this profile.
+    """
 
     phone_number_id: Optional[str]
     """The Meta phone-number id this profile sends from.
@@ -42,12 +49,4 @@ class SenderProfileWhatsappParam(TypedDict, total=False):
     channel reads as ACTION_NEEDED with CHANNEL_007, and the profile's WhatsApp
     messages fail until a number is named. They do not fall back to the
     organization's account. Nothing picks one on your behalf.
-    """
-
-    waba_id: Optional[str]
-    """WhatsApp Business Account id — one of the accounts shared into your
-    organization.
-
-    Required: the organization holds one per client, and nothing but the caller says
-    which belongs to this profile.
     """

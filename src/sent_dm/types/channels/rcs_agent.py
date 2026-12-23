@@ -1,14 +1,18 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from datetime import datetime
-from typing_extensions import Literal
+from typing import Union, Optional, List
 
-from ..._models import BaseModel
 from .rcs_address import RcsAddress
 
-__all__ = ["RcsAgent"]
+from typing_extensions import TypeAliasType, TypeAlias, Literal
 
+from ..._models import BaseModel
+
+from datetime import datetime
+
+__all__ = ["RcsAgent", "OfficialAddress"]
+
+OfficialAddress: TypeAlias = Union[RcsAddress, Optional[object], None]
 
 class RcsAgent(BaseModel):
     """
@@ -24,7 +28,6 @@ class RcsAgent(BaseModel):
     can answer: the record's id, its status, and the number it sends from. So a read after a
     write shows the form as stored rather than as echoed.
     """
-
     id: Optional[str] = None
     """The agent record.
 
@@ -69,7 +72,7 @@ class RcsAgent(BaseModel):
 
     help_message: Optional[str] = None
 
-    official_address: Optional[RcsAddress] = None
+    official_address: Optional[OfficialAddress] = None
     """The registered address of the company behind the agent."""
 
     opt_in_process_description: Optional[str] = None
@@ -97,7 +100,7 @@ class RcsAgent(BaseModel):
 
     start_message: Optional[str] = None
 
-    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE", "INACTIVE"]] = None
+    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE"]] = None
     """
     Where the agent stands, in terms of who is holding it up — PROVISIONING,
     ACTION_NEEDED, PENDING_REVIEW or ACTIVE.

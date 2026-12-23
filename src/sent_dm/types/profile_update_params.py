@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
+
+from typing import Optional, Union
 
 from .._utils import PropertyInfo
-from .payment_details_param import PaymentDetailsParam
-from .brands_brand_data_param import BrandsBrandDataParam
+
 from .billing_contact_info_param import BillingContactInfoParam
 
-__all__ = ["ProfileUpdateParams"]
+from .brands_brand_data_param import BrandsBrandDataParam
 
+from .payment_details_param import PaymentDetailsParam
+
+__all__ = ["ProfileUpdateParams", "BillingContact", "Brand", "PaymentDetails"]
 
 class ProfileUpdateParams(TypedDict, total=False):
     allow_contact_sharing: Optional[bool]
@@ -34,24 +37,32 @@ class ProfileUpdateParams(TypedDict, total=False):
 
     allow_template_sharing: Optional[bool]
 
-    billing_contact: Optional[BillingContactInfoParam]
-    """
-    Billing contact information for a profile. Required when billing_model is
-    "profile" or "profile_and_organization".
+    billing_contact: Optional[BillingContact]
+    """Required when switching to profile or profile_and_organization.
+
+    Validated but never saved. A request with only this field returns 400, including
+    in sandbox.
     """
 
-    billing_model: Optional[str]
-    """Billing model: profile, organization, or profile_and_organization (optional).
+    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]]
+    """
+    Billing model: profile, organization, or profile_and_organization (optional).
+    Switching to either profile billing model requires billing_contact.
 
     - "organization": the organization's billing details are used; no profile-level
       billing info needed.
-    - "profile": the profile is billed independently; billing_contact is required.
+    - "profile": the profile is billed independently.
     - "profile_and_organization": the profile is billed first with the organization
-      as fallback; billing_contact is required.
+      as fallback.
     """
 
-    brand: Optional[BrandsBrandDataParam]
-    """Brand and KYC data grouped into contact, business, and compliance sections"""
+    brand: Optional[Brand]
+    """
+    Brand and KYC information for this profile (optional). When provided, creates or
+    updates the brand associated with this profile. Cannot be set when
+    inherit_tcr_brand is true. Once a brand has been submitted to TCR it cannot be
+    modified.
+    """
 
     description: Optional[str]
     """Profile description (optional)"""
@@ -72,41 +83,31 @@ class ProfileUpdateParams(TypedDict, total=False):
     name: Optional[str]
     """Profile name (optional)"""
 
-    payment_details: Optional[PaymentDetailsParam]
-    """
-    Payment card details for this profile (optional). Accepted when billing_model is
-    "profile" or "profile_and_organization". Not persisted on our servers —
-    forwarded to the payment processor.
+    payment_details: Optional[PaymentDetails]
+    """Deprecated.
+
+    Omit this field. No card is registered or forwarded to a payment processor.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     sending_phone_number: Optional[str]
-    """Direct phone number for SMS sending (optional)"""
+    """Direct phone number for SMS sending (optional).
+
+    Replace a US sender with another US number. Blank input leaves the current
+    number in place and does not count as a change.
+    """
 
     sending_phone_number_profile_id: Optional[str]
     """Deprecated.
 
     Accepted and ignored. Sender borrowing is gone: a profile cannot send from
-    another profile's SMS number. Supplying this changes nothing and the request
-    still succeeds.
-
-    Bound rather than dropped so the property survives on the wire and in a
-    generated client — an SDK that assigns it keeps compiling, which is the
-    compatibility this exists for. It is deliberately not refused: a 400 here would
-    break an integration that is otherwise working, and the capability it asks for
-    is gone either way.
-
-    The trade-off, stated plainly. A caller asking for borrowing is told it
-    succeeded when nothing happened. What makes that survivable is the read:
-    sending_phone_number_profile_id comes back null on every profile, so a caller
-    that checks its own write can see it did not take. Every request that carries
-    one is logged, so we can tell when nobody is sending it any more and the field
-    can go for real.
+    another profile's SMS number. This field reads back as null. A request with only
+    retired fields returns 400.
 
     Give the profile a sender of its own instead: POST /v3/channels/sms with the
     x-profile-id header naming it.
@@ -115,10 +116,10 @@ class ProfileUpdateParams(TypedDict, total=False):
     sending_whatsapp_number_profile_id: Optional[str]
 
     short_name: Optional[str]
-    """Profile short name/abbreviation (optional).
+    """Set to an empty string to clear.
 
-    Must be 3–11 characters, contain only letters, numbers, and spaces, and include
-    at least one letter. Example: "SALES", "Mkt 2", "Support1".
+    Omit or send null to leave unchanged. A new name must be 3–11 ASCII letters,
+    digits and spaces, including at least one letter. Whitespace alone is ignored.
     """
 
     whatsapp_phone_number: Optional[str]
@@ -127,3 +128,9 @@ class ProfileUpdateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
+
+BillingContact: TypeAlias = Union[BillingContactInfoParam, Optional[object]]
+
+Brand: TypeAlias = Union[BrandsBrandDataParam, Optional[object]]
+
+PaymentDetails: TypeAlias = Union[PaymentDetailsParam, Optional[object]]

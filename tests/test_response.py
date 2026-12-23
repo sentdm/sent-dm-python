@@ -6,7 +6,7 @@ import httpx
 import pytest
 import pydantic
 
-from sent_dm import Sent, AsyncSent, BaseModel
+from sent_dm import BaseModel, Sent, AsyncSent
 from sent_dm._response import (
     APIResponse,
     BaseAPIResponse,

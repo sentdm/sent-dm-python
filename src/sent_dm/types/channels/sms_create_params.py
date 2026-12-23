@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
-from typing_extensions import Literal, Required, Annotated, TypedDict
+from typing_extensions import TypedDict, Required, Literal, Annotated
+
+from typing import Optional, Iterable
 
 from ..._types import SequenceNotStr
-from ..._utils import PropertyInfo
+
 from .market_compliance_param import MarketComplianceParam
+
 from .sms_number_request_param import SMSNumberRequestParam
+
+from ..._utils import PropertyInfo
 
 __all__ = ["SMSCreateParams"]
 
-
 class SMSCreateParams(TypedDict, total=False):
+    country: Required[str]
+    """ISO 3166-1 alpha-2 country."""
+
     number_type: Required[Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"]]
     """Sender type. Decides the provisioning flow and what compliance is asked for.
 
@@ -56,8 +62,8 @@ class SMSCreateParams(TypedDict, total=False):
     compliance: MarketComplianceParam
     """The compliance values a market registers with.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with
-    the document keys their own requirements name.
+    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
+    own requirements for answers. Upload files separately.
     """
 
     numbers: Optional[Iterable[SMSNumberRequestParam]]
@@ -69,16 +75,16 @@ class SMSCreateParams(TypedDict, total=False):
 
     Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
     validated against country the same way area_codes is and may appear once, and at
-    most one entry may leave area_code out. On a LOCAL market you already hold, this
-    adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-    approved, not at request time. Not available when the profile inherits the
-    organization's campaign.
+    most one entry may leave area_code out. For an existing LOCAL market this call
+    returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+    assigned when the campaign is approved. Not available when the profile inherits
+    the organization's campaign. The sum of all quantities must not exceed 49.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     sender_value: Optional[str]

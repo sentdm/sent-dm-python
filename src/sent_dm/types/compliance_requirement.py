@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from .._models import BaseModel
+
+from typing import Optional, List
 
 __all__ = ["ComplianceRequirement"]
 
-
 class ComplianceRequirement(BaseModel):
     """One value a market expects in a channel call's compliance map."""
-
     format: Optional[str] = None
     """Refinement of type where the market demands a specific shape, e.g.
 

@@ -1,17 +1,34 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from datetime import datetime
+from typing import Union, Optional, List
 
-from .._models import BaseModel
 from .template_definition import TemplateDefinition
 
-__all__ = ["Template"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .._models import BaseModel
+
+from datetime import datetime
+
+__all__ = ["Template", "Definition", "Pending", "PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse"]
+
+Definition: TypeAlias = Union[TemplateDefinition, Optional[object], None]
+
+class PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(BaseModel):
+    """An edit of a template that is not what the template sends yet."""
+    reason: Optional[str] = None
+    """Why it was rejected"""
+
+    status: Optional[str] = None
+    """PENDING while it is in review, REJECTED once it was rejected"""
+
+    version: Optional[int] = None
+    """The edit's version number"""
+
+Pending: TypeAlias = Union[PendingSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, Optional[object], None]
 
 class Template(BaseModel):
     """Template response for v3 API"""
-
     customer_id: str
     """Which customer owns this — the key's own, or the profile named in x-profile-id.
 
@@ -69,13 +86,19 @@ class Template(BaseModel):
     media_urls or the template's mms body.
     """
 
+    content_format: Optional[str] = None
+    """
+    legacy for a template with a definition, or content for one written as content
+    (STL)
+    """
+
     created_at: Optional[datetime] = None
     """When the template was created"""
 
-    definition: Optional[TemplateDefinition] = None
+    definition: Optional[Definition] = None
     """
-    Complete definition of a message template including header, body, footer, and
-    buttons
+    The template's content per channel, in the shape a create or an update takes, so
+    a caller can read what the template says before it sends it.
     """
 
     is_published: Optional[bool] = None
@@ -87,6 +110,12 @@ class Template(BaseModel):
     name: Optional[str] = None
     """Template display name"""
 
+    pending: Optional[Pending] = None
+    """
+    List and detail reads can return a newer version awaiting review (PENDING) or
+    rejected (REJECTED). Null otherwise, including on creation and update.
+    """
+
     slug: Optional[str] = None
     """
     The template's slug: a stable, URL-safe name a send can use in place of the id
@@ -95,10 +124,16 @@ class Template(BaseModel):
     """
 
     status: Optional[str] = None
-    """Template status: DRAFT, PENDING, APPROVED, REJECTED.
+    """Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or
+    REVOKED.
 
     A template created with submit_for_review: false starts as DRAFT and stays there
     until it is submitted.
+
+    Describes what the template sends, as do channels and variables: while an edit
+    of an approved template is in review, or after it was rejected, the template
+    stays APPROVED and keeps sending its approved content, and the edit is described
+    by pending.
     """
 
     updated_at: Optional[datetime] = None

@@ -1,33 +1,41 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
+from typing import Union, Optional
+
+from .brand_business import BrandBusiness
+
+from typing_extensions import TypeAliasType, TypeAlias, Literal
+
+from .brand_compliance import BrandCompliance
+
+from .brand_contact import BrandContact
 
 from .._models import BaseModel
-from .brand_contact import BrandContact
-from .brand_business import BrandBusiness
-from .brand_compliance import BrandCompliance
-from .tcr_brand_status import TcrBrandStatus
-from .tcr_brand_identity_status import TcrBrandIdentityStatus
 
-__all__ = ["BrandWithKYC"]
+from datetime import datetime
 
+__all__ = ["BrandWithKYC", "Business", "Compliance", "Contact"]
+
+Business: TypeAlias = Union[BrandBusiness, Optional[object], None]
+
+Compliance: TypeAlias = Union[BrandCompliance, Optional[object], None]
+
+Contact: TypeAlias = Union[BrandContact, Optional[object], None]
 
 class BrandWithKYC(BaseModel):
     """
     Brand response with nested contact, business, and compliance sections — mirrors the request structure.
     """
-
     id: Optional[str] = None
     """Unique identifier for the brand"""
 
-    business: Optional[BrandBusiness] = None
+    business: Optional[Business] = None
     """Business details and address information"""
 
-    compliance: Optional[BrandCompliance] = None
+    compliance: Optional[Compliance] = None
     """Compliance and TCR-related information"""
 
-    contact: Optional[BrandContact] = None
+    contact: Optional[Contact] = None
     """Contact information for the brand"""
 
     created_at: Optional[datetime] = None
@@ -41,12 +49,14 @@ class BrandWithKYC(BaseModel):
     your side can act on it and there is no replacement. Stop reading it.
     """
 
-    identity_status: Optional[TcrBrandIdentityStatus] = None
+    identity_status: Optional[Literal["SELF_DECLARED", "UNVERIFIED", "VERIFIED", "VETTED_VERIFIED"]] = None
+    """TCR brand identity verification status"""
 
     is_inherited: Optional[bool] = None
     """Whether this brand is inherited from the parent organization"""
 
-    status: Optional[TcrBrandStatus] = None
+    status: Optional[Literal["ACTIVE", "INACTIVE", "SUSPENDED"]] = None
+    """TCR brand status"""
 
     submitted_at: Optional[datetime] = None
     """When the brand was submitted to TCR"""

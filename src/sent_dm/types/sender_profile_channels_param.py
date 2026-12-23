@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import TypedDict
+from typing import Union, Optional
 
-from .sender_profile_rcs_param import SenderProfileRcsParam
 from .sender_profile_sms_param import SenderProfileSMSParam
+
+from typing_extensions import TypeAliasType, TypeAlias, TypedDict
+
 from .sender_profile_whatsapp_param import SenderProfileWhatsappParam
 
-__all__ = ["SenderProfileChannelsParam"]
+__all__ = ["SenderProfileChannelsParam", "SMS", "Whatsapp"]
 
+SMS: TypeAlias = Union[SenderProfileSMSParam, Optional[object]]
+
+Whatsapp: TypeAlias = Union[SenderProfileWhatsappParam, Optional[object]]
 
 class SenderProfileChannelsParam(TypedDict, total=False):
     """The channels the profile sends on.
@@ -23,38 +27,16 @@ class SenderProfileChannelsParam(TypedDict, total=False):
     them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
     the constraint is in the type, and there is no later widening to break the contract.
     """
+    rcs: Union[object, object, Optional[object], None]
 
-    rcs: Optional[SenderProfileRcsParam]
+    sms: Optional[SMS]
     """
-    Asks for an RCS agent of the profile's own, optionally with the full order form
-    inline.
-
-    Two modes, distinguished by whether any field is populated: "rcs": {} — intent
-    only. Records that the profile wants its own agent; the order form is submitted
-    separately through POST /v3/channels/rcs once the fields are ready. "rcs": {
-    ...fields... } — full form. All required fields must be present; the agent is
-    created alongside the profile in one call. Omitting opt_in_screenshot_url is
-    allowed.
+    The market this profile starts sending SMS in — one country and number_type,
+    which is also what the compliance block is answering for. Omit for a profile
+    with no SMS sender of its own.
     """
 
-    sms: Optional[SenderProfileSMSParam]
-    """One SMS market a profile sends in — a country and a sender type.
-
-    A profile may have several. It is a tenant, not a market: a business sending to
-    two countries is one customer of yours, and forcing it into two profiles would
-    give it two API keys, two inboxes and two contact lists for one business. The
-    platform already assumes many — CustomerChannelProviders is unique on (customer,
-    channel, iso, number).
-
-    No mode: a sender is the profile's own or it has none. Listing a market is the
-    request for one.
-
-    Also the discriminator for everything else: the compliance catalog is keyed on
-    (country, number type), and that pair decides which fields brand accepts and
-    what compliance is asked for.
-    """
-
-    whatsapp: Optional[SenderProfileWhatsappParam]
+    whatsapp: Optional[Whatsapp]
     """
     The profile's own WhatsApp Business Account, named by the two identifiers the
     organization cannot answer for you.

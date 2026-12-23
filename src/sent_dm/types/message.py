@@ -1,14 +1,20 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from datetime import datetime
+from typing import Union, Optional, List
+
+from typing_extensions import TypeAliasType, TypeAlias
 
 from .._models import BaseModel
-from .message_body import MessageBody
+
+from datetime import datetime
+
 from .message_status_event import MessageStatusEvent
 
-__all__ = ["Message"]
+from . import message_body
 
+__all__ = ["Message", "MessageBody"]
+
+MessageBody: TypeAlias = Union[message_body.MessageBody, Optional[object], None]
 
 class Message(BaseModel):
     """
@@ -19,7 +25,6 @@ class Message(BaseModel):
     the two to answer with. From
     always returns this type.
     """
-
     id: Optional[str] = None
 
     active_contact_price: Optional[float] = None
@@ -79,6 +84,9 @@ class Message(BaseModel):
     """
 
     region_code: Optional[str] = None
+
+    scheduled_at: Optional[datetime] = None
+    """UTC release time when the message was scheduled. Omitted for immediate sends."""
 
     status: Optional[str] = None
 

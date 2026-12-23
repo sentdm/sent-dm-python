@@ -65,22 +65,20 @@ client = AsyncSent(
     api_key=os.environ.get("SENT_DM_API_KEY"),  # This is the default and can be omitted
 )
 
-
 async def main() -> None:
-    message_send_response = await client.messages.send(
-        channel=["sms", "whatsapp"],
-        template={
-            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-            "name": "order_confirmation",
-            "parameters": {
-                "name": "John Doe",
-                "order_id": "12345",
-            },
-        },
-        to=["+14155551234", "+14155555678"],
-    )
-    print(message_send_response.data)
-
+  message_send_response = await client.messages.send(
+      channel=["sms", "whatsapp"],
+      template={
+          "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+          "name": "order_confirmation",
+          "parameters": {
+              "name": "John Doe",
+              "order_id": "12345",
+          },
+      },
+      to=["+14155551234", "+14155555678"],
+  )
+  print(message_send_response.data)
 
 asyncio.run(main())
 ```
@@ -106,26 +104,24 @@ import asyncio
 from sent_dm import DefaultAioHttpClient
 from sent_dm import AsyncSent
 
-
 async def main() -> None:
-    async with AsyncSent(
-        api_key=os.environ.get("SENT_DM_API_KEY"),  # This is the default and can be omitted
-        http_client=DefaultAioHttpClient(),
-    ) as client:
-        message_send_response = await client.messages.send(
-            channel=["sms", "whatsapp"],
-            template={
-                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
-                "parameters": {
-                    "name": "John Doe",
-                    "order_id": "12345",
-                },
+  async with AsyncSent(
+    api_key=os.environ.get("SENT_DM_API_KEY"),  # This is the default and can be omitted
+    http_client=DefaultAioHttpClient(),
+) as client:
+    message_send_response = await client.messages.send(
+        channel=["sms", "whatsapp"],
+        template={
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
             },
-            to=["+14155551234", "+14155555678"],
-        )
-        print(message_send_response.data)
-
+        },
+        to=["+14155551234", "+14155555678"],
+    )
+    print(message_send_response.data)
 
 asyncio.run(main())
 ```
@@ -166,14 +162,12 @@ from sent_dm import AsyncSent
 
 client = AsyncSent()
 
-
 async def main() -> None:
     all_webhooks = []
     # Iterate through items across all pages, issuing requests as needed.
     async for webhook in client.webhooks.list():
         all_webhooks.append(webhook)
     print(all_webhooks)
-
 
 asyncio.run(main())
 ```
@@ -209,17 +203,35 @@ from sent_dm import Sent
 
 client = Sent()
 
-message_send_response = client.messages.send(
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
+api_response_template = client.templates.create(
+    definition={
+        "body": {
+            "multi_channel": {
+                "template": "Hello {{0:variable}}! Welcome to {{1:variable}}. We are glad to have you on board.",
+                "type": "text",
+                "variables": [{
+                    "props": {
+                        "variableType": "text",
+                        "sample": "John",
+                    },
+                    "type": "variable",
+                    "id": 0,
+                    "name": "name",
+                }, {
+                    "props": {
+                        "variableType": "text",
+                        "sample": "SentDM",
+                    },
+                    "type": "variable",
+                    "id": 1,
+                    "name": "company",
+                }],
+            }
         },
+        "definition_version": "1.0",
     },
 )
-print(message_send_response.template)
+print(api_response_template.definition)
 ```
 
 ## Handling errors
@@ -252,7 +264,7 @@ try:
     )
 except sent_dm.APIConnectionError as e:
     print("The server could not be reached")
-    print(e.__cause__)  # an underlying Exception, likely raised within httpx.
+    print(e.__cause__) # an underlying Exception, likely raised within httpx.
 except sent_dm.RateLimitError as e:
     print("A 429 status code was received; we should back off a bit.")
 except sent_dm.APIStatusError as e:
@@ -292,7 +304,7 @@ client = Sent(
 )
 
 # Or, configure per-request:
-client.with_options(max_retries=5).messages.send(
+client.with_options(max_retries = 5).messages.send(
     channel=["sms"],
     template={
         "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
@@ -326,7 +338,7 @@ client = Sent(
 )
 
 # Override per-request:
-client.with_options(timeout=5.0).messages.send(
+client.with_options(timeout = 5.0).messages.send(
     channel=["sms"],
     template={
         "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
@@ -418,11 +430,11 @@ with client.messages.with_streaming_response.send(
         },
     },
     to=["+14155551234"],
-) as response:
-    print(response.headers.get("X-My-Header"))
+) as response :
+    print(response.headers.get('X-My-Header'))
 
     for line in response.iter_lines():
-        print(line)
+      print(line)
 ```
 
 The context manager is required so that the response will reliably be closed.
@@ -476,10 +488,7 @@ from sent_dm import Sent, DefaultHttpxClient
 client = Sent(
     # Or use the `SENT_BASE_URL` env var
     base_url="http://my.test.server.example.com:8083",
-    http_client=DefaultHttpxClient(
-        proxy="http://my.test.proxy.example.com",
-        transport=httpx.HTTPTransport(local_address="0.0.0.0"),
-    ),
+    http_client=DefaultHttpxClient(proxy="http://my.test.proxy.example.com", transport=httpx.HTTPTransport(local_address="0.0.0.0")),
 )
 ```
 

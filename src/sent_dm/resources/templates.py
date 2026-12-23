@@ -2,41 +2,49 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import httpx
 
-from ..types import (
-    template_list_params,
-    template_create_params,
-    template_delete_params,
-    template_update_params,
-)
-from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
-from .._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
-from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
-from .._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from ..pagination import SyncTemplatesPage, AsyncTemplatesPage
-from .._base_client import AsyncPaginator, make_request_options
-from ..types.template import Template
+
+from .._compat import cached_property
+
 from ..types.api_response_template import APIResponseTemplate
+
+from .._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
+
+from .._base_client import make_request_options, AsyncPaginator
+
+from .._types import Omit, omit, NotGiven
+
+from typing import Optional
+
+from typing_extensions import Literal
+
 from ..types.template_definition_param import TemplateDefinitionParam
 
-__all__ = ["TemplatesResource", "AsyncTemplatesResource"]
+from ..types.template import Template
 
+from ..pagination import SyncTemplatesPage, AsyncTemplatesPage
+
+from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from ..types import template_update_params
+
+from typing_extensions import Literal, overload
+from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ..types import template_create_params
+from ..types import template_update_params
+from ..types import template_list_params
+from ..types import template_delete_params
+from ..types import TemplateDefinition
+
+__all__ = ["TemplatesResource", "AsyncTemplatesResource"]
 
 class TemplatesResource(SyncAPIResource):
     """Reusable message bodies with named variables.
 
     A template is substituted at send time from the values you pass, so the copy lives here rather than in your application. WhatsApp templates additionally need Meta's approval before they can be sent, and a template's channel status reports where that stands — an approved SMS template and an unapproved WhatsApp one are the same template in two states.
     """
-
     @cached_property
     def with_raw_response(self) -> TemplatesResourceWithRawResponse:
         """
@@ -56,26 +64,24 @@ class TemplatesResource(SyncAPIResource):
         """
         return TemplatesResourceWithStreamingResponse(self)
 
-    def create(
-        self,
-        *,
-        auto_create_for_sp: bool | Omit = omit,
-        category: Optional[str] | Omit = omit,
-        creation_source: Optional[str] | Omit = omit,
-        definition: TemplateDefinitionParam | Omit = omit,
-        language: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        submit_for_review: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    def create(self,
+    *,
+    auto_create_for_sp: bool | Omit = omit,
+    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]] | Omit = omit,
+    creation_source: Optional[str] | Omit = omit,
+    definition: TemplateDefinitionParam | Omit = omit,
+    language: Optional[str] | Omit = omit,
+    name: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    submit_for_review: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """Creates a new message template with header, body, footer, and buttons.
 
         The
@@ -92,7 +98,8 @@ class TemplatesResource(SyncAPIResource):
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
               if not provided)
 
-          creation_source: Source of template creation (default: from-api)
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
@@ -103,8 +110,8 @@ class TemplatesResource(SyncAPIResource):
               from the template's content. It can be changed afterwards with PUT
               /v3/templates/{id}.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -116,48 +123,36 @@ class TemplatesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             "/v3/templates",
-            body=maybe_transform(
-                {
-                    "auto_create_for_sp": auto_create_for_sp,
-                    "category": category,
-                    "creation_source": creation_source,
-                    "definition": definition,
-                    "language": language,
-                    "name": name,
-                    "sandbox": sandbox,
-                    "submit_for_review": submit_for_review,
-                },
-                template_create_params.TemplateCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "auto_create_for_sp": auto_create_for_sp,
+                "category": category,
+                "creation_source": creation_source,
+                "definition": definition,
+                "language": language,
+                "name": name,
+                "sandbox": sandbox,
+                "submit_for_review": submit_for_review,
+            }, template_create_params.TemplateCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    def retrieve(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    def retrieve(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """Retrieves a specific template by its ID.
 
         Returns template details including
@@ -173,35 +168,35 @@ class TemplatesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/templates/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    def update(
-        self,
-        id: str,
-        *,
-        category: Optional[str] | Omit = omit,
-        definition: Optional[TemplateDefinitionParam] | Omit = omit,
-        language: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        submit_for_review: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    def update(self,
+    id: str,
+    *,
+    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]] | Omit = omit,
+    definition: Optional[template_update_params.Definition] | Omit = omit,
+    language: Optional[str] | Omit = omit,
+    name: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    submit_for_review: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """
         Updates an existing template's name, category, language, definition, or submits
         it for review. While the template is in review (status PENDING, or any channel
@@ -217,31 +212,29 @@ class TemplatesResource(SyncAPIResource):
         PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
         review and does not move the status — only the reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        On content-format templates, `definition` or `submit_for_review` can return 409
+        CONFLICT*026. Protected onboarding templates can return 400 BUSINESS_030. Legacy
+        display names reserve the `sent*` prefix.
 
         Args:
           category: Template category: MARKETING, UTILITY, AUTHENTICATION
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          definition: Template definition including header, body, footer, and buttons
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -254,52 +247,42 @@ class TemplatesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._put(
             path_template("/v3/templates/{id}", id=id),
-            body=maybe_transform(
-                {
-                    "category": category,
-                    "definition": definition,
-                    "language": language,
-                    "name": name,
-                    "sandbox": sandbox,
-                    "submit_for_review": submit_for_review,
-                },
-                template_update_params.TemplateUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "category": category,
+                "definition": definition,
+                "language": language,
+                "name": name,
+                "sandbox": sandbox,
+                "submit_for_review": submit_for_review,
+            }, template_update_params.TemplateUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    def list(
-        self,
-        *,
-        category: Optional[str] | Omit = omit,
-        is_welcome_playground: Optional[bool] | Omit = omit,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        search: Optional[str] | Omit = omit,
-        status: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> SyncTemplatesPage[Template]:
+    def list(self,
+    *,
+    category: Optional[str] | Omit = omit,
+    is_welcome_playground: Optional[bool] | Omit = omit,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    search: Optional[str] | Omit = omit,
+    status: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncTemplatesPage[Template]:
         """
         Retrieves a paginated list of message templates for the authenticated customer.
         Supports filtering by status, category, and search term.
@@ -329,55 +312,49 @@ class TemplatesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get_api_list(
             "/v3/templates",
-            page=SyncTemplatesPage[Template],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "category": category,
-                        "is_welcome_playground": is_welcome_playground,
-                        "page": page,
-                        "page_size": page_size,
-                        "search": search,
-                        "status": status,
-                    },
-                    template_list_params.TemplateListParams,
-                ),
-            ),
+            page = SyncTemplatesPage[Template],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "category": category,
+                "is_welcome_playground": is_welcome_playground,
+                "page": page,
+                "page_size": page_size,
+                "search": search,
+                "status": status,
+            }, template_list_params.TemplateListParams)),
             model=Template,
         )
 
-    def delete(
-        self,
-        id: str,
-        *,
-        delete_from_meta: Optional[bool] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
-        """Deletes a template by ID.
+    def delete(self,
+    id: str,
+    *,
+    delete_from_meta: Optional[bool] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. A 204 confirms local
+        deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -388,31 +365,28 @@ class TemplatesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._delete(
             path_template("/v3/templates/{id}", id=id),
-            body=maybe_transform(
-                {
-                    "delete_from_meta": delete_from_meta,
-                    "sandbox": sandbox,
-                },
-                template_delete_params.TemplateDeleteParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "delete_from_meta": delete_from_meta,
+                "sandbox": sandbox,
+            }, template_delete_params.TemplateDeleteParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class AsyncTemplatesResource(AsyncAPIResource):
     """Reusable message bodies with named variables.
 
     A template is substituted at send time from the values you pass, so the copy lives here rather than in your application. WhatsApp templates additionally need Meta's approval before they can be sent, and a template's channel status reports where that stands — an approved SMS template and an unapproved WhatsApp one are the same template in two states.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncTemplatesResourceWithRawResponse:
         """
@@ -432,26 +406,24 @@ class AsyncTemplatesResource(AsyncAPIResource):
         """
         return AsyncTemplatesResourceWithStreamingResponse(self)
 
-    async def create(
-        self,
-        *,
-        auto_create_for_sp: bool | Omit = omit,
-        category: Optional[str] | Omit = omit,
-        creation_source: Optional[str] | Omit = omit,
-        definition: TemplateDefinitionParam | Omit = omit,
-        language: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        submit_for_review: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    async def create(self,
+    *,
+    auto_create_for_sp: bool | Omit = omit,
+    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]] | Omit = omit,
+    creation_source: Optional[str] | Omit = omit,
+    definition: TemplateDefinitionParam | Omit = omit,
+    language: Optional[str] | Omit = omit,
+    name: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    submit_for_review: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """Creates a new message template with header, body, footer, and buttons.
 
         The
@@ -468,7 +440,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
               if not provided)
 
-          creation_source: Source of template creation (default: from-api)
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
@@ -479,8 +452,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
               from the template's content. It can be changed afterwards with PUT
               /v3/templates/{id}.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -492,48 +465,36 @@ class AsyncTemplatesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             "/v3/templates",
-            body=await async_maybe_transform(
-                {
-                    "auto_create_for_sp": auto_create_for_sp,
-                    "category": category,
-                    "creation_source": creation_source,
-                    "definition": definition,
-                    "language": language,
-                    "name": name,
-                    "sandbox": sandbox,
-                    "submit_for_review": submit_for_review,
-                },
-                template_create_params.TemplateCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "auto_create_for_sp": auto_create_for_sp,
+                "category": category,
+                "creation_source": creation_source,
+                "definition": definition,
+                "language": language,
+                "name": name,
+                "sandbox": sandbox,
+                "submit_for_review": submit_for_review,
+            }, template_create_params.TemplateCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    async def retrieve(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    async def retrieve(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """Retrieves a specific template by its ID.
 
         Returns template details including
@@ -549,35 +510,35 @@ class AsyncTemplatesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/templates/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    async def update(
-        self,
-        id: str,
-        *,
-        category: Optional[str] | Omit = omit,
-        definition: Optional[TemplateDefinitionParam] | Omit = omit,
-        language: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        submit_for_review: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseTemplate:
+    async def update(self,
+    id: str,
+    *,
+    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]] | Omit = omit,
+    definition: Optional[template_update_params.Definition] | Omit = omit,
+    language: Optional[str] | Omit = omit,
+    name: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    submit_for_review: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseTemplate:
         """
         Updates an existing template's name, category, language, definition, or submits
         it for review. While the template is in review (status PENDING, or any channel
@@ -593,31 +554,29 @@ class AsyncTemplatesResource(AsyncAPIResource):
         PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
         review and does not move the status — only the reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        On content-format templates, `definition` or `submit_for_review` can return 409
+        CONFLICT*026. Protected onboarding templates can return 400 BUSINESS_030. Legacy
+        display names reserve the `sent*` prefix.
 
         Args:
           category: Template category: MARKETING, UTILITY, AUTHENTICATION
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          definition: Template definition including header, body, footer, and buttons
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -630,52 +589,42 @@ class AsyncTemplatesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._put(
             path_template("/v3/templates/{id}", id=id),
-            body=await async_maybe_transform(
-                {
-                    "category": category,
-                    "definition": definition,
-                    "language": language,
-                    "name": name,
-                    "sandbox": sandbox,
-                    "submit_for_review": submit_for_review,
-                },
-                template_update_params.TemplateUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "category": category,
+                "definition": definition,
+                "language": language,
+                "name": name,
+                "sandbox": sandbox,
+                "submit_for_review": submit_for_review,
+            }, template_update_params.TemplateUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseTemplate,
         )
 
-    def list(
-        self,
-        *,
-        category: Optional[str] | Omit = omit,
-        is_welcome_playground: Optional[bool] | Omit = omit,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        search: Optional[str] | Omit = omit,
-        status: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AsyncPaginator[Template, AsyncTemplatesPage[Template]]:
+    def list(self,
+    *,
+    category: Optional[str] | Omit = omit,
+    is_welcome_playground: Optional[bool] | Omit = omit,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    search: Optional[str] | Omit = omit,
+    status: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[Template, AsyncTemplatesPage[Template]]:
         """
         Retrieves a paginated list of message templates for the authenticated customer.
         Supports filtering by status, category, and search term.
@@ -705,55 +654,49 @@ class AsyncTemplatesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get_api_list(
             "/v3/templates",
-            page=AsyncTemplatesPage[Template],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "category": category,
-                        "is_welcome_playground": is_welcome_playground,
-                        "page": page,
-                        "page_size": page_size,
-                        "search": search,
-                        "status": status,
-                    },
-                    template_list_params.TemplateListParams,
-                ),
-            ),
+            page = AsyncTemplatesPage[Template],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "category": category,
+                "is_welcome_playground": is_welcome_playground,
+                "page": page,
+                "page_size": page_size,
+                "search": search,
+                "status": status,
+            }, template_list_params.TemplateListParams)),
             model=Template,
         )
 
-    async def delete(
-        self,
-        id: str,
-        *,
-        delete_from_meta: Optional[bool] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
-        """Deletes a template by ID.
+    async def delete(self,
+    id: str,
+    *,
+    delete_from_meta: Optional[bool] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. A 204 confirms local
+        deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -764,24 +707,22 @@ class AsyncTemplatesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._delete(
             path_template("/v3/templates/{id}", id=id),
-            body=await async_maybe_transform(
-                {
-                    "delete_from_meta": delete_from_meta,
-                    "sandbox": sandbox,
-                },
-                template_delete_params.TemplateDeleteParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "delete_from_meta": delete_from_meta,
+                "sandbox": sandbox,
+            }, template_delete_params.TemplateDeleteParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class TemplatesResourceWithRawResponse:
     def __init__(self, templates: TemplatesResource) -> None:
@@ -803,7 +744,6 @@ class TemplatesResourceWithRawResponse:
             templates.delete,
         )
 
-
 class AsyncTemplatesResourceWithRawResponse:
     def __init__(self, templates: AsyncTemplatesResource) -> None:
         self._templates = templates
@@ -824,7 +764,6 @@ class AsyncTemplatesResourceWithRawResponse:
             templates.delete,
         )
 
-
 class TemplatesResourceWithStreamingResponse:
     def __init__(self, templates: TemplatesResource) -> None:
         self._templates = templates
@@ -844,7 +783,6 @@ class TemplatesResourceWithStreamingResponse:
         self.delete = to_streamed_response_wrapper(
             templates.delete,
         )
-
 
 class AsyncTemplatesResourceWithStreamingResponse:
     def __init__(self, templates: AsyncTemplatesResource) -> None:

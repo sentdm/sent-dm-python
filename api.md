@@ -3,46 +3,7 @@
 Types:
 
 ```python
-from sent_dm.types import (
-    AgentEvent,
-    AgentEventPayload,
-    APIMeta,
-    APIResponseOfWebhookEventTypesList,
-    APIResponseOfWebhookEventsList,
-    APIResponseOfWebhookSecret,
-    APIResponseOfWebhookTest,
-    APIResponseOfWebhooksList,
-    APIResponseWebhook,
-    CallEvent,
-    CallEventPayload,
-    ChannelEvent,
-    ChannelEventPayload,
-    ContactEvent,
-    ContactEventPayload,
-    ErrorDetail,
-    InboundMedia,
-    InboundMessageEvent,
-    InboundMessageEventPayload,
-    LinkEvent,
-    LinkEventPayload,
-    MessageEvent,
-    MessageEventPayload,
-    MutationRequest,
-    PaginationCursors,
-    PaginationMeta,
-    TemplateEvent,
-    TemplateEventPayload,
-    WebhookDelivery,
-    WebhookEventType,
-    WebhookEventTypesList,
-    WebhookEventsList,
-    WebhookResponse,
-    WebhookSecret,
-    WebhookSenderProfile,
-    WebhookSenderProfileConfig,
-    WebhookTest,
-    WebhooksList,
-)
+from sent_dm.types import AgentEvent, AgentEventPayload, APIMeta, APIResponseOfWebhookEventTypesList, APIResponseOfWebhookEventsList, APIResponseOfWebhookSecret, APIResponseOfWebhookTest, APIResponseOfWebhooksList, APIResponseWebhook, CallEvent, CallEventPayload, ChannelEvent, ChannelEventPayload, ContactEvent, ContactEventPayload, ErrorDetail, InboundMedia, InboundMessageEvent, InboundMessageEventPayload, LinkEvent, LinkEventPayload, MessageEvent, MessageEventPayload, MutationRequest, PaginationCursors, PaginationMeta, TemplateEvent, TemplateEventPayload, WebhookDelivery, WebhookEventType, WebhookEventTypesList, WebhookEventsList, WebhookResponse, WebhookSecret, WebhookSenderProfile, WebhookSenderProfileConfig, WebhookTest, WebhooksList
 ```
 
 Methods:
@@ -51,7 +12,7 @@ Methods:
 - <code title="get /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">retrieve</a>(id) -> <a href="./src/sent_dm/types/api_response_webhook.py">APIResponseWebhook</a></code>
 - <code title="put /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">update</a>(id, \*\*<a href="src/sent_dm/types/webhook_update_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_webhook.py">APIResponseWebhook</a></code>
 - <code title="get /v3/webhooks">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list</a>(\*\*<a href="src/sent_dm/types/webhook_list_params.py">params</a>) -> <a href="./src/sent_dm/types/webhook_response.py">SyncWebhooksPage[WebhookResponse]</a></code>
-- <code title="delete /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">delete</a>(id) -> None</code>
+- <code title="delete /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">delete</a>(id, \*\*<a href="src/sent_dm/types/webhook_delete_params.py">params</a>) -> None</code>
 - <code title="get /v3/webhooks/event-types">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list_event_types</a>() -> <a href="./src/sent_dm/types/api_response_of_webhook_event_types_list.py">APIResponseOfWebhookEventTypesList</a></code>
 - <code title="get /v3/webhooks/{id}/events">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list_events</a>(id, \*\*<a href="src/sent_dm/types/webhook_list_events_params.py">params</a>) -> <a href="./src/sent_dm/types/webhook_delivery.py">SyncWebhookEventsPage[WebhookDelivery]</a></code>
 - <code title="post /v3/webhooks/{id}/rotate-secret">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">rotate_secret</a>(id, \*\*<a href="src/sent_dm/types/webhook_rotate_secret_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_of_webhook_secret.py">APIResponseOfWebhookSecret</a></code>
@@ -79,26 +40,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfTemplatesList,
-    APIResponseTemplate,
-    AuthenticationConfig,
-    Template,
-    TemplateBody,
-    TemplateBodyContent,
-    TemplateButton,
-    TemplateButtonProps,
-    TemplateDefinition,
-    TemplateFooter,
-    TemplateHeader,
-    TemplateHeaderLocation,
-    TemplateMediaItem,
-    TemplateMmsBodyContent,
-    TemplateRef,
-    TemplateVariable,
-    TemplateVariableProps,
-    TemplatesList,
-)
+from sent_dm.types import APIResponseOfTemplatesList, APIResponseTemplate, AuthenticationConfig, Template, TemplateBody, TemplateBodyContent, TemplateButton, TemplateButtonProps, TemplateDefinition, TemplateFooter, TemplateHeader, TemplateHeaderLocation, TemplateMediaItem, TemplateMmsBodyContent, TemplateRef, TemplateVariable, TemplateVariableProps, TemplatesList
 ```
 
 Methods:
@@ -114,34 +56,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfProfileCompletionAccepted,
-    APIResponseOfProfileCompletionResult,
-    APIResponseOfProfileDetail,
-    APIResponseOfProfilesList,
-    BillingContact,
-    BillingContactInfo,
-    BrandBusiness,
-    BrandBusinessInfo,
-    BrandCompliance,
-    BrandComplianceInfo,
-    BrandContact,
-    BrandContactInfo,
-    BrandWithKYC,
-    BrandsBrandData,
-    DestinationCountry,
-    EntityType,
-    PaymentDetails,
-    ProfileCompletionAccepted,
-    ProfileCompletionResult,
-    ProfileDetail,
-    ProfilesList,
-    TcrBrandIdentityStatus,
-    TcrBrandRelationship,
-    TcrBrandStatus,
-    TcrCampaignStatus,
-    TcrVertical,
-)
+from sent_dm.types import APIResponseOfProfileCompletionAccepted, APIResponseOfProfileCompletionResult, APIResponseOfProfileDetail, APIResponseOfProfilesList, BillingContact, BillingContactInfo, BrandBusiness, BrandBusinessInfo, BrandCompliance, BrandComplianceInfo, BrandContact, BrandContactInfo, BrandWithKYC, BrandsBrandData, DestinationCountry, EntityType, PaymentDetails, ProfileCompletionAccepted, ProfileCompletionResult, ProfileDetail, ProfilesList, TcrBrandIdentityStatus, TcrBrandRelationship, TcrBrandStatus, TcrCampaignStatus, TcrVertical
 ```
 
 Methods:
@@ -158,15 +73,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.profiles import (
-    APIResponseOfBrandCampaign,
-    APIResponseOfListOfBrandCampaign,
-    BrandCampaign,
-    CampaignData,
-    CampaignUseCase,
-    CampaignUseCaseData,
-    MessagingUseCaseUs,
-)
+from sent_dm.types.profiles import APIResponseOfBrandCampaign, APIResponseOfListOfBrandCampaign, BrandCampaign, CampaignData, CampaignUseCase, CampaignUseCaseData, MessagingUseCaseUs
 ```
 
 Methods:
@@ -181,18 +88,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfSenderProfile,
-    APIResponseOfSenderProfilesList,
-    SenderProfile,
-    SenderProfileBilling,
-    SenderProfileBillingRequest,
-    SenderProfileChannels,
-    SenderProfileRcs,
-    SenderProfileSMS,
-    SenderProfileWhatsapp,
-    SenderProfilesList,
-)
+from sent_dm.types import APIResponseOfSenderProfile, APIResponseOfSenderProfilesList, SenderProfile, SenderProfileBilling, SenderProfileBillingRequest, SenderProfileChannels, SenderProfileRcs, SenderProfileSMS, SenderProfileWhatsapp, SenderProfilesList
 ```
 
 Methods:
@@ -201,7 +97,7 @@ Methods:
 - <code title="get /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">retrieve</a>(id) -> <a href="./src/sent_dm/types/api_response_of_sender_profile.py">APIResponseOfSenderProfile</a></code>
 - <code title="patch /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">update</a>(id, \*\*<a href="src/sent_dm/types/sender_profile_update_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_of_sender_profile.py">APIResponseOfSenderProfile</a></code>
 - <code title="get /v3/sender-profiles">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">list</a>(\*\*<a href="src/sent_dm/types/sender_profile_list_params.py">params</a>) -> <a href="./src/sent_dm/types/sender_profile.py">SyncSenderProfilesPage[SenderProfile]</a></code>
-- <code title="delete /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">delete</a>(id) -> None</code>
+- <code title="delete /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">delete</a>(id, \*\*<a href="src/sent_dm/types/sender_profile_delete_params.py">params</a>) -> None</code>
 
 # Numbers
 
@@ -220,24 +116,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfCancelledMessage,
-    APIResponseOfMessage,
-    APIResponseOfMessageActivities,
-    CancelledMessage,
-    Message,
-    MessageActivities,
-    MessageActivity,
-    MessageBody,
-    MessageButton,
-    MessageChannelOptions,
-    MessageHeaderMedia,
-    MessageMedia,
-    MessageRecipient,
-    MessageSendResponse,
-    MessageSendResult,
-    MessageStatusEvent,
-)
+from sent_dm.types import APIResponseOfCancelledMessage, APIResponseOfMessage, APIResponseOfMessageActivities, CancelledMessage, Message, MessageActivities, MessageActivity, MessageBody, MessageButton, MessageChannelOptions, MessageHeaderMedia, MessageMedia, MessageRecipient, MessageSendResponse, MessageSendResult, MessageStatusEvent
 ```
 
 Methods:
@@ -253,15 +132,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfContact,
-    APIResponseOfContactMessageSummary,
-    APIResponseOfContactsList,
-    ChannelScore,
-    ContactMessageSummary,
-    ContactResponse,
-    ContactsList,
-)
+from sent_dm.types import APIResponseOfContact, APIResponseOfContactMessageSummary, APIResponseOfContactsList, ChannelScore, ContactMessageSummary, ContactResponse, ContactsList
 ```
 
 Methods:
@@ -293,18 +164,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.voice import (
-    APIResponseOfCall,
-    APIResponseOfCallRecordings,
-    APIResponseOfCallsList,
-    Call,
-    CallLeg,
-    CallParty,
-    CallRecording,
-    CallRecordings,
-    CallTimelineEntry,
-    CallsList,
-)
+from sent_dm.types.voice import APIResponseOfCall, APIResponseOfCallRecordings, APIResponseOfCallsList, Call, CallLeg, CallParty, CallRecording, CallRecordings, CallTimelineEntry, CallsList
 ```
 
 Methods:
@@ -320,11 +180,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.voice.calls import (
-    APIResponseOfListOfCallParticipant,
-    CallParticipant,
-    CallParticipantTarget,
-)
+from sent_dm.types.voice.calls import APIResponseOfListOfCallParticipant, CallParticipant, CallParticipantTarget
 ```
 
 Methods:
@@ -352,24 +208,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.voice import (
-    APIResponseOfVoiceAgent,
-    APIResponseOfVoiceAgentSecret,
-    APIResponseOfVoiceAgentsList,
-    VoiceAgent,
-    VoiceAgentAudio,
-    VoiceAgentAudioSpec,
-    VoiceAgentLimits,
-    VoiceAgentLimitsSpec,
-    VoiceAgentParty,
-    VoiceAgentPartySpec,
-    VoiceAgentSecret,
-    VoiceAgentSpeech,
-    VoiceAgentSpeechSpec,
-    VoiceAgentTranscripts,
-    VoiceAgentTranscriptsSpec,
-    VoiceAgentsList,
-)
+from sent_dm.types.voice import APIResponseOfVoiceAgent, APIResponseOfVoiceAgentSecret, APIResponseOfVoiceAgentsList, VoiceAgent, VoiceAgentAudio, VoiceAgentAudioSpec, VoiceAgentLimits, VoiceAgentLimitsSpec, VoiceAgentParty, VoiceAgentPartySpec, VoiceAgentSecret, VoiceAgentSpeech, VoiceAgentSpeechSpec, VoiceAgentTranscripts, VoiceAgentTranscriptsSpec, VoiceAgentsList
 ```
 
 Methods:
@@ -410,14 +249,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.channels import (
-    APIResponseOfChannelMarket,
-    APIResponseOfListOfChannelMarket,
-    APIResponseOfMarketNumbers,
-    ChannelMarket,
-    MarketNumber,
-    MarketNumbers,
-)
+from sent_dm.types.channels import APIResponseOfChannelMarket, APIResponseOfListOfChannelMarket, APIResponseOfMarketNumbers, ChannelMarket, MarketNumber, MarketNumbers
 ```
 
 Methods:
@@ -434,14 +266,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.channels import (
-    MarketCompliance,
-    SMSNumber,
-    SMSNumberRequest,
-    SuppliedCampaign,
-    SuppliedCompliance,
-    SuppliedDocument,
-)
+from sent_dm.types.channels import MarketCompliance, SMSNumber, SMSNumberRequest, SuppliedCampaign, SuppliedCompliance, SuppliedDocument
 ```
 
 Methods:
@@ -491,20 +316,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types.channels import (
-    APIResponseOfListOfVoiceNumber,
-    APIResponseOfVoiceCallbackTest,
-    APIResponseOfVoiceNumber,
-    APIResponseOfVoiceNumberCreated,
-    APIResponseOfVoiceSecret,
-    VoiceCallbackTest,
-    VoiceCallbackTestErrorInfo,
-    VoiceCallbackTestRequestInfo,
-    VoiceCallbackTestResponseInfo,
-    VoiceNumber,
-    VoiceNumberCreated,
-    VoiceSecret,
-)
+from sent_dm.types.channels import APIResponseOfListOfVoiceNumber, APIResponseOfVoiceCallbackTest, APIResponseOfVoiceNumber, APIResponseOfVoiceNumberCreated, APIResponseOfVoiceSecret, VoiceCallbackTest, VoiceCallbackTestErrorInfo, VoiceCallbackTestRequestInfo, VoiceCallbackTestResponseInfo, VoiceNumber, VoiceNumberCreated, VoiceSecret
 ```
 
 Methods:
@@ -521,13 +333,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    APIResponseOfComplianceRequirements,
-    ComplianceAttachmentTemplate,
-    ComplianceRequirement,
-    ComplianceRequirements,
-    ComplianceSetupStep,
-)
+from sent_dm.types import APIResponseOfComplianceRequirements, ComplianceAttachmentTemplate, ComplianceRequirement, ComplianceRequirements, ComplianceSetupStep
 ```
 
 Methods:
@@ -539,16 +345,7 @@ Methods:
 Types:
 
 ```python
-from sent_dm.types import (
-    Account,
-    AccountChannels,
-    AccountProfile,
-    AccountRcsChannel,
-    AccountSMSChannel,
-    AccountWhatsappChannel,
-    APIResponseOfAccount,
-    ProfileSettings,
-)
+from sent_dm.types import Account, AccountChannels, AccountProfile, AccountRcsChannel, AccountSMSChannel, AccountWhatsappChannel, APIResponseOfAccount, ProfileSettings
 ```
 
 Methods:

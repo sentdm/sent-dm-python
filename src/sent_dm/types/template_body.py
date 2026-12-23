@@ -1,15 +1,56 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional, List
+
+from .._models import BaseModel
+
+from typing_extensions import TypeAliasType, TypeAlias
+
+from .template_body_content import TemplateBodyContent
 
 from pydantic import Field as FieldInfo
 
-from .._models import BaseModel
-from .template_body_content import TemplateBodyContent
-from .template_mms_body_content import TemplateMmsBodyContent
+__all__ = ["TemplateBody", "Mms", "MmsTemplate", "MmsMedia", "MultiChannel", "MultiChannelTemplatesTemplateBodyContent", "MultiChannelTemplate", "Rcs", "RcsTemplatesTemplateBodyContent", "RcsTemplate", "SMS", "SMSTemplatesTemplateBodyContent", "SMSTemplate", "Whatsapp", "WhatsappTemplatesTemplateBodyContent", "WhatsappTemplate"]
 
-__all__ = ["TemplateBody"]
+class MmsTemplate(BaseModel):
+    template: str
 
+class MmsMedia(BaseModel):
+    media: List[object]
+
+Mms: TypeAlias = Union[MmsTemplate, MmsMedia, Optional[object], None]
+
+class MultiChannelTemplatesTemplateBodyContent(TemplateBodyContent):
+    template: str# type: ignore
+
+class MultiChannelTemplate(BaseModel):
+    template: str
+
+MultiChannel: TypeAlias = Union[MultiChannelTemplatesTemplateBodyContent, Optional[MultiChannelTemplate], None]
+
+class RcsTemplatesTemplateBodyContent(TemplateBodyContent):
+    template: str# type: ignore
+
+class RcsTemplate(BaseModel):
+    template: str
+
+Rcs: TypeAlias = Union[RcsTemplatesTemplateBodyContent, Optional[RcsTemplate], None]
+
+class SMSTemplatesTemplateBodyContent(TemplateBodyContent):
+    template: str# type: ignore
+
+class SMSTemplate(BaseModel):
+    template: str
+
+SMS: TypeAlias = Union[SMSTemplatesTemplateBodyContent, Optional[SMSTemplate], None]
+
+class WhatsappTemplatesTemplateBodyContent(TemplateBodyContent):
+    template: str# type: ignore
+
+class WhatsappTemplate(BaseModel):
+    template: str
+
+Whatsapp: TypeAlias = Union[WhatsappTemplatesTemplateBodyContent, Optional[WhatsappTemplate], None]
 
 class TemplateBody(BaseModel):
     """
@@ -25,8 +66,7 @@ class TemplateBody(BaseModel):
     channel. rcs is the one true override: it may accompany either strategy to vary the copy,
     but cannot stand alone.
     """
-
-    mms: Optional[TemplateMmsBodyContent] = None
+    mms: Optional[Mms] = None
     """MMS-specific content — subject, text and attachments.
 
     Like Rcs, an override that cannot stand on its own: a template still needs a
@@ -36,21 +76,21 @@ class TemplateBody(BaseModel):
     on MMS rather than adding to it.
     """
 
-    multi_channel: Optional[TemplateBodyContent] = FieldInfo(alias="multiChannel", default=None)
+    multi_channel: Optional[MultiChannel] = FieldInfo(alias = "multiChannel", default = None)
     """The shared body, used for every channel.
 
     One half of the choice described above.
     """
 
-    rcs: Optional[TemplateBodyContent] = None
+    rcs: Optional[Rcs] = None
     """RCS-specific copy that overrides the chosen strategy for RCS only.
 
     The one true override: optional on top of either strategy, but it cannot be the
     only body present. Its length cap is the higher one described on Template.
     """
 
-    sms: Optional[TemplateBodyContent] = None
+    sms: Optional[SMS] = None
     """The SMS body. It does not override multiChannel, it replaces it."""
 
-    whatsapp: Optional[TemplateBodyContent] = None
+    whatsapp: Optional[Whatsapp] = None
     """The WhatsApp body. It does not override multiChannel, it replaces it."""

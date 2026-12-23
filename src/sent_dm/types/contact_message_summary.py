@@ -1,13 +1,14 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from datetime import datetime
-
 from .._models import BaseModel
+
+from typing import Optional, List
+
 from .channel_score import ChannelScore
 
-__all__ = ["ContactMessageSummary"]
+from datetime import datetime
 
+__all__ = ["ContactMessageSummary"]
 
 class ContactMessageSummary(BaseModel):
     channel_scores: Optional[List[ChannelScore]] = None

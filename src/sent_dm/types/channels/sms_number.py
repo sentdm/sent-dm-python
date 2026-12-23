@@ -1,15 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from ..._models import BaseModel
+
+from typing import Optional
 
 __all__ = ["SMSNumber"]
 
-
 class SMSNumber(BaseModel):
     """One number of an SMS market."""
-
     area_code: Optional[str] = None
     """The number's area code, e.g.
 
@@ -23,6 +21,12 @@ class SMSNumber(BaseModel):
     compliance.campaigns. Omitted for a market that registers no campaigns, and
     where the campaign is not known — a number recorded without one, or one owed on
     a campaign inherited from the organization.
+    """
+
+    sender_id: Optional[str] = None
+    """
+    The sender row's UUID, usable in channels.sender_ids; null while the number is
+    still owed.
     """
 
     sender_value: Optional[str] = None

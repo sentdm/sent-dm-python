@@ -1,16 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
-
 from ..._models import BaseModel
+
+from typing import Optional
+
+from datetime import datetime
 
 __all__ = ["CallRecording"]
 
-
 class CallRecording(BaseModel):
     """A short-lived link to a call recording"""
-
     download_url: Optional[str] = None
     """A pre-signed link that downloads the recording as an MP3 file.
 

@@ -3,26 +3,30 @@
 from __future__ import annotations
 
 import typing_extensions
-from typing import Optional
 
 import httpx
 
-from ..types import compliance_retrieve_requirements_params
-from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
-from .._utils import maybe_transform, strip_not_given, async_maybe_transform
-from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
-from .._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from .._base_client import make_request_options
+
+from .._compat import cached_property
+
 from ..types.api_response_of_compliance_requirements import APIResponseOfComplianceRequirements
 
-__all__ = ["ComplianceResource", "AsyncComplianceResource"]
+from .._utils import strip_not_given, is_given, maybe_transform, async_maybe_transform
 
+from .._base_client import make_request_options
+
+from typing import Optional
+
+from .._types import Omit, omit, NotGiven
+
+from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from typing_extensions import Literal, overload
+from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ..types import compliance_retrieve_requirements_params
+
+__all__ = ["ComplianceResource", "AsyncComplianceResource"]
 
 class ComplianceResource(SyncAPIResource):
     """What a market demands, before you have it.
@@ -33,7 +37,6 @@ class ComplianceResource(SyncAPIResource):
 
     What you supplied, as opposed to what is asked of you, is reported on the market under **Channels**.
     """
-
     @cached_property
     def with_raw_response(self) -> ComplianceResourceWithRawResponse:
         """
@@ -54,20 +57,18 @@ class ComplianceResource(SyncAPIResource):
         return ComplianceResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    def retrieve_requirements(
-        self,
-        *,
-        channel: Optional[str] | Omit = omit,
-        country: Optional[str] | Omit = omit,
-        type: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfComplianceRequirements:
+    def retrieve_requirements(self,
+    *,
+    channel: Optional[str] | Omit = omit,
+    country: Optional[str] | Omit = omit,
+    type: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfComplianceRequirements:
         """
         **Deprecated.** Use `GET /v3/channels/{channel}/{country}/compliance` instead,
         and expect this to be removed in a future release. It answers exactly as before,
@@ -80,15 +81,10 @@ class ComplianceResource(SyncAPIResource):
 
         ## Channel
 
-        `channel` is `sms`, `whatsapp` or `rcs`, and **defaults to `sms`** — so a caller
-        that omits it gets exactly what this endpoint has always returned.
-
-        `sms` is the only one answered today; the other two are `501` until their
-        requirements are declared. They are refused rather than answered with an empty
-        requirement set, because empty would say the channel demands nothing, and both
-        demand plenty — WhatsApp a business verification and a display name review, RCS
-        a carrier approval. Saying "not yet" is the true answer and the same one
-        `POST /v3/sender-profiles` gives for `channels.whatsapp`.
+        Only `sms` (the default) has published requirements here. Recognized
+        alternatives including `mms`, `whatsapp` and `rcs` return 501. An unknown
+        nonblank country can return 200 with an empty list and `required: false`. That
+        result does not establish market availability.
 
         `type` is an SMS sender type, and SMS is the only channel whose senders have
         one.
@@ -116,7 +112,8 @@ class ComplianceResource(SyncAPIResource):
         body is meant to be sent: a null value counts as not supplied, so posting a step
         verbatim comes back naming every blank you left. `attachments[]` lists files to
         send as multipart on the channel call, each under the field name given — a file
-        cannot be a JSON value, so documents are never listed in `compliance[]`.
+        cannot be a JSON value, so documents are never listed in the `compliance`
+        object.
 
         Every step is a call for whoever holds the key. To set a **sender profile** up
         instead, send the same requests with the `x-profile-id` header naming it; there
@@ -124,7 +121,7 @@ class ComplianceResource(SyncAPIResource):
 
         ## `requirements[]` — what each value means
 
-        Each entry names a key for the `compliance` array, its value type, and whether
+        Each entry names a key for the `compliance` object, its value type, and whether
         it is required. `required_when` marks values needed only in certain cases —
         evaluate it against your own payload, e.g. `brand.entity_type == PUBLIC_PROFIT`.
         `options` lists accepted values where the market constrains them, and `label` is
@@ -141,9 +138,8 @@ class ComplianceResource(SyncAPIResource):
         — many markets constrain the sender string without registering anything.
 
         Args:
-          channel: Channel the sender is for: sms, whatsapp or rcs. Defaults to sms, which is the
-              only one answered today — the other two are 501 until their requirements are
-              declared.
+          channel: Defaults to sms. Other recognized channels, including mms, whatsapp and rcs,
+              return 501.
 
           country: ISO 3166-1 alpha-2 country code, e.g. US, XK, IN
 
@@ -159,26 +155,18 @@ class ComplianceResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             "/v3/compliance/requirements",
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "channel": channel,
-                        "country": country,
-                        "type": type,
-                    },
-                    compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams,
-                ),
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "channel": channel,
+                "country": country,
+                "type": type,
+            }, compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams)),
             cast_to=APIResponseOfComplianceRequirements,
         )
-
 
 class AsyncComplianceResource(AsyncAPIResource):
     """What a market demands, before you have it.
@@ -189,7 +177,6 @@ class AsyncComplianceResource(AsyncAPIResource):
 
     What you supplied, as opposed to what is asked of you, is reported on the market under **Channels**.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncComplianceResourceWithRawResponse:
         """
@@ -210,20 +197,18 @@ class AsyncComplianceResource(AsyncAPIResource):
         return AsyncComplianceResourceWithStreamingResponse(self)
 
     @typing_extensions.deprecated("deprecated")
-    async def retrieve_requirements(
-        self,
-        *,
-        channel: Optional[str] | Omit = omit,
-        country: Optional[str] | Omit = omit,
-        type: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfComplianceRequirements:
+    async def retrieve_requirements(self,
+    *,
+    channel: Optional[str] | Omit = omit,
+    country: Optional[str] | Omit = omit,
+    type: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfComplianceRequirements:
         """
         **Deprecated.** Use `GET /v3/channels/{channel}/{country}/compliance` instead,
         and expect this to be removed in a future release. It answers exactly as before,
@@ -236,15 +221,10 @@ class AsyncComplianceResource(AsyncAPIResource):
 
         ## Channel
 
-        `channel` is `sms`, `whatsapp` or `rcs`, and **defaults to `sms`** — so a caller
-        that omits it gets exactly what this endpoint has always returned.
-
-        `sms` is the only one answered today; the other two are `501` until their
-        requirements are declared. They are refused rather than answered with an empty
-        requirement set, because empty would say the channel demands nothing, and both
-        demand plenty — WhatsApp a business verification and a display name review, RCS
-        a carrier approval. Saying "not yet" is the true answer and the same one
-        `POST /v3/sender-profiles` gives for `channels.whatsapp`.
+        Only `sms` (the default) has published requirements here. Recognized
+        alternatives including `mms`, `whatsapp` and `rcs` return 501. An unknown
+        nonblank country can return 200 with an empty list and `required: false`. That
+        result does not establish market availability.
 
         `type` is an SMS sender type, and SMS is the only channel whose senders have
         one.
@@ -272,7 +252,8 @@ class AsyncComplianceResource(AsyncAPIResource):
         body is meant to be sent: a null value counts as not supplied, so posting a step
         verbatim comes back naming every blank you left. `attachments[]` lists files to
         send as multipart on the channel call, each under the field name given — a file
-        cannot be a JSON value, so documents are never listed in `compliance[]`.
+        cannot be a JSON value, so documents are never listed in the `compliance`
+        object.
 
         Every step is a call for whoever holds the key. To set a **sender profile** up
         instead, send the same requests with the `x-profile-id` header naming it; there
@@ -280,7 +261,7 @@ class AsyncComplianceResource(AsyncAPIResource):
 
         ## `requirements[]` — what each value means
 
-        Each entry names a key for the `compliance` array, its value type, and whether
+        Each entry names a key for the `compliance` object, its value type, and whether
         it is required. `required_when` marks values needed only in certain cases —
         evaluate it against your own payload, e.g. `brand.entity_type == PUBLIC_PROFIT`.
         `options` lists accepted values where the market constrains them, and `label` is
@@ -297,9 +278,8 @@ class AsyncComplianceResource(AsyncAPIResource):
         — many markets constrain the sender string without registering anything.
 
         Args:
-          channel: Channel the sender is for: sms, whatsapp or rcs. Defaults to sms, which is the
-              only one answered today — the other two are 501 until their requirements are
-              declared.
+          channel: Defaults to sms. Other recognized channels, including mms, whatsapp and rcs,
+              return 501.
 
           country: ISO 3166-1 alpha-2 country code, e.g. US, XK, IN
 
@@ -315,66 +295,55 @@ class AsyncComplianceResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             "/v3/compliance/requirements",
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform(
-                    {
-                        "channel": channel,
-                        "country": country,
-                        "type": type,
-                    },
-                    compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams,
-                ),
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=await async_maybe_transform({
+                "channel": channel,
+                "country": country,
+                "type": type,
+            }, compliance_retrieve_requirements_params.ComplianceRetrieveRequirementsParams)),
             cast_to=APIResponseOfComplianceRequirements,
         )
-
 
 class ComplianceResourceWithRawResponse:
     def __init__(self, compliance: ComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-            to_raw_response_wrapper(
-                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
-            )
+        to_raw_response_wrapper(
+            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
         )
-
+        )
 
 class AsyncComplianceResourceWithRawResponse:
     def __init__(self, compliance: AsyncComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-            async_to_raw_response_wrapper(
-                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
-            )
+        async_to_raw_response_wrapper(
+            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
         )
-
+        )
 
 class ComplianceResourceWithStreamingResponse:
     def __init__(self, compliance: ComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-            to_streamed_response_wrapper(
-                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
-            )
+        to_streamed_response_wrapper(
+            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
         )
-
+        )
 
 class AsyncComplianceResourceWithStreamingResponse:
     def __init__(self, compliance: AsyncComplianceResource) -> None:
         self._compliance = compliance
 
         self.retrieve_requirements = (  # pyright: ignore[reportDeprecated]
-            async_to_streamed_response_wrapper(
-                compliance.retrieve_requirements,  # pyright: ignore[reportDeprecated],
-            )
+        async_to_streamed_response_wrapper(
+            compliance.retrieve_requirements , # pyright: ignore[reportDeprecated],
+        )
         )

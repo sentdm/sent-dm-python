@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from typing_extensions import TypedDict, Annotated
+
 from typing import Optional
-from typing_extensions import Annotated, TypedDict
 
 from ..._utils import PropertyInfo
 
 __all__ = ["TokenCreateParams"]
-
 
 class TokenCreateParams(TypedDict, total=False):
     identity: str
@@ -25,9 +25,9 @@ class TokenCreateParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     ttl: Optional[int]

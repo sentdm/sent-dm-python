@@ -1,18 +1,25 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
+from typing import Union, Optional
+
+from typing_extensions import TypeAliasType, TypeAlias, Literal
+
+from .brand_with_kyc import BrandWithKYC
 
 from .._models import BaseModel
-from .brand_with_kyc import BrandWithKYC
-from .billing_contact import BillingContact
 
-__all__ = ["ProfileDetail"]
+from datetime import datetime
 
+from . import billing_contact
+
+__all__ = ["ProfileDetail", "BillingContact", "Brand"]
+
+BillingContact: TypeAlias = Union[billing_contact.BillingContact, Optional[object], None]
+
+Brand: TypeAlias = Union[BrandWithKYC, Optional[object], None]
 
 class ProfileDetail(BaseModel):
     """Detailed profile response for v3 API"""
-
     id: Optional[str] = None
     """Profile unique identifier"""
 
@@ -25,7 +32,7 @@ class ProfileDetail(BaseModel):
     """
 
     allow_number_change_during_onboarding: Optional[bool] = None
-    """Whether number changes are allowed during onboarding"""
+    """Whether number changes are allowed during onboarding. Populated on writes only."""
 
     allow_template_sharing: Optional[bool] = None
     """Always false.
@@ -36,15 +43,16 @@ class ProfileDetail(BaseModel):
     """
 
     billing_contact: Optional[BillingContact] = None
-    """Billing contact info returned in profile responses"""
+    """Legacy field. Live profile responses leave it unset for every billing model."""
 
     billing_model: Optional[str] = None
     """Billing model: profile, organization, or profile_and_organization"""
 
-    brand: Optional[BrandWithKYC] = None
-    """
-    Brand response with nested contact, business, and compliance sections — mirrors
-    the request structure.
+    brand: Optional[Brand] = None
+    """Brand associated with this profile.
+
+    Null if no brand has been configured yet. Includes KYC information and TCR
+    registration status.
     """
 
     created_at: Optional[datetime] = None
@@ -88,7 +96,7 @@ class ProfileDetail(BaseModel):
     """Parent organization ID"""
 
     sending_phone_number: Optional[str] = None
-    """Direct SMS phone number"""
+    """SMS number when available on create or update. Unset on list and detail reads."""
 
     sending_phone_number_profile_id: Optional[str] = None
     """Deprecated.
@@ -117,17 +125,20 @@ class ProfileDetail(BaseModel):
     3–11 characters: letters, numbers, and spaces only, with at least one letter.
     """
 
-    status: Optional[str] = None
-    """Profile setup status: incomplete, pending_review, approved, rejected"""
+    status: Optional[Literal["incomplete", "processing", "pending_review", "approved"]] = None
+    """Profile setup status: incomplete, processing, pending_review or approved."""
 
     updated_at: Optional[datetime] = None
     """When the profile was last updated"""
 
     waba_id: Optional[str] = None
-    """
-    WhatsApp Business Account ID associated with this profile. Present whether the
-    WABA is inherited from the organization or configured directly.
+    """WhatsApp Business Account ID on live creation with supplied credentials.
+
+    Unset on reads and updates.
     """
 
     whatsapp_phone_number: Optional[str] = None
-    """Direct WhatsApp phone number"""
+    """WhatsApp number when available on create or update.
+
+    Unset on list and detail reads.
+    """

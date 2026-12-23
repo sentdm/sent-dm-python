@@ -1,15 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from ..._models import BaseModel
+
+from typing import Optional
 
 __all__ = ["VoiceCallbackTestErrorInfo"]
 
-
 class VoiceCallbackTestErrorInfo(BaseModel):
     """Why the test did not end with ok"""
-
     message: Optional[str] = None
     """What to fix"""
 

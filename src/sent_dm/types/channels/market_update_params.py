@@ -2,24 +2,24 @@
 
 from __future__ import annotations
 
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Required, Annotated
+
+from .market_compliance_param import MarketComplianceParam
 
 from ..._utils import PropertyInfo
-from .market_compliance_param import MarketComplianceParam
 
 __all__ = ["MarketUpdateParams"]
 
-
 class MarketUpdateParams(TypedDict, total=False):
-    channel: Required[str]
+    channel: Required[Literal["sms"]]
 
     country: Required[str]
 
     compliance: MarketComplianceParam
     """The compliance values a market registers with.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with
-    the document keys their own requirements name.
+    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
+    own requirements for answers. Upload files separately.
     """
 
     sandbox: bool

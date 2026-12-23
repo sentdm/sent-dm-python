@@ -1,18 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-
 from ..._models import BaseModel
+
+from typing import Optional, List
+
 from .market_number import MarketNumber
 
 __all__ = ["MarketNumbers"]
-
 
 class MarketNumbers(BaseModel):
     """
     The numbers a customer holds in one market: GET /v3/channels/{channel}/{country}/{type}/numbers.
     """
-
     channel: Optional[str] = None
 
     country: Optional[str] = None

@@ -2,23 +2,32 @@
 
 from __future__ import annotations
 
+from sent_dm import Sent, AsyncSent
+
+from typing import cast, Any
+
+from sent_dm.types.voice.calls import APIResponseOfListOfCallParticipant
+
+from sent_dm.types.voice import APIResponseOfCall
+
 import os
-from typing import Any, cast
-
 import pytest
-
+import httpx
+from typing_extensions import get_args
+from respx import MockRouter
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
-from sent_dm.types.voice import APIResponseOfCall
-from sent_dm.types.voice.calls import (
-    APIResponseOfListOfCallParticipant,
-)
+from sent_dm.types.voice.calls import participant_update_params
+from sent_dm.types.voice.calls import participant_add_params
+from sent_dm.types.voice.calls import participant_remove_params
+from sent_dm.types.voice.calls import participant_remove_all_params
+from sent_dm.types.voice.calls import CallParticipantTarget
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
-
 class TestParticipants:
-    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=["loose", "strict"])
+    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=['loose', 'strict'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -45,13 +54,14 @@ class TestParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_update(self, client: Sent) -> None:
+
         response = client.voice.calls.participants.with_raw_response.update(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = response.parse()
         assert participant is None
 
@@ -61,9 +71,9 @@ class TestParticipants:
         with client.voice.calls.participants.with_streaming_response.update(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = response.parse()
             assert participant is None
@@ -74,16 +84,16 @@ class TestParticipants:
     @parametrize
     def test_path_params_update(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.calls.participants.with_raw_response.update(
-                participant_id="call_9f2ab000-0000-4000-8000-000000000002",
-                id="",
-            )
+          client.voice.calls.participants.with_raw_response.update(
+              participant_id="call_9f2ab000-0000-4000-8000-000000000002",
+              id="",
+          )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `participant_id` but received ''"):
-            client.voice.calls.participants.with_raw_response.update(
-                participant_id="",
-                id="call_9f2ab000-0000-4000-8000-000000000001",
-            )
+          client.voice.calls.participants.with_raw_response.update(
+              participant_id="",
+              id="call_9f2ab000-0000-4000-8000-000000000001",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -91,7 +101,7 @@ class TestParticipants:
         participant = client.voice.calls.participants.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -100,31 +110,32 @@ class TestParticipants:
             id="call_9f2ab000-0000-4000-8000-000000000001",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list(self, client: Sent) -> None:
+
         response = client.voice.calls.participants.with_raw_response.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = response.parse()
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list(self, client: Sent) -> None:
         with client.voice.calls.participants.with_streaming_response.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = response.parse()
-            assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+            assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -132,9 +143,9 @@ class TestParticipants:
     @parametrize
     def test_path_params_list(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.calls.participants.with_raw_response.list(
-                id="",
-            )
+          client.voice.calls.participants.with_raw_response.list(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -142,7 +153,7 @@ class TestParticipants:
         participant = client.voice.calls.participants.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -158,31 +169,32 @@ class TestParticipants:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_add(self, client: Sent) -> None:
+
         response = client.voice.calls.participants.with_raw_response.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = response.parse()
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_add(self, client: Sent) -> None:
         with client.voice.calls.participants.with_streaming_response.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = response.parse()
-            assert_matches_type(APIResponseOfCall, participant, path=["response"])
+            assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -190,9 +202,9 @@ class TestParticipants:
     @parametrize
     def test_path_params_add(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.calls.participants.with_raw_response.add(
-                id="",
-            )
+          client.voice.calls.participants.with_raw_response.add(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -217,13 +229,14 @@ class TestParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_remove(self, client: Sent) -> None:
+
         response = client.voice.calls.participants.with_raw_response.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = response.parse()
         assert participant is None
 
@@ -233,9 +246,9 @@ class TestParticipants:
         with client.voice.calls.participants.with_streaming_response.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = response.parse()
             assert participant is None
@@ -246,16 +259,16 @@ class TestParticipants:
     @parametrize
     def test_path_params_remove(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.calls.participants.with_raw_response.remove(
-                participant_id="call_9f2ab000-0000-4000-8000-000000000002",
-                id="",
-            )
+          client.voice.calls.participants.with_raw_response.remove(
+              participant_id="call_9f2ab000-0000-4000-8000-000000000002",
+              id="",
+          )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `participant_id` but received ''"):
-            client.voice.calls.participants.with_raw_response.remove(
-                participant_id="",
-                id="call_9f2ab000-0000-4000-8000-000000000001",
-            )
+          client.voice.calls.participants.with_raw_response.remove(
+              participant_id="",
+              id="call_9f2ab000-0000-4000-8000-000000000001",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -278,12 +291,13 @@ class TestParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_remove_all(self, client: Sent) -> None:
+
         response = client.voice.calls.participants.with_raw_response.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = response.parse()
         assert participant is None
 
@@ -292,9 +306,9 @@ class TestParticipants:
     def test_streaming_response_remove_all(self, client: Sent) -> None:
         with client.voice.calls.participants.with_streaming_response.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = response.parse()
             assert participant is None
@@ -305,15 +319,12 @@ class TestParticipants:
     @parametrize
     def test_path_params_remove_all(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.voice.calls.participants.with_raw_response.remove_all(
-                id="",
-            )
-
-
+          client.voice.calls.participants.with_raw_response.remove_all(
+              id="",
+          )
 class TestAsyncParticipants:
-    parametrize = pytest.mark.parametrize(
-        "async_client", [False, True, {"http_client": "aiohttp"}], indirect=True, ids=["loose", "strict", "aiohttp"]
-    )
+    parametrize = pytest.mark.parametrize("async_client", [False, True, {'http_client': 'aiohttp'}], indirect=True, ids=['loose', 'strict', 'aiohttp'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -340,13 +351,14 @@ class TestAsyncParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.calls.participants.with_raw_response.update(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = await response.parse()
         assert participant is None
 
@@ -356,9 +368,9 @@ class TestAsyncParticipants:
         async with async_client.voice.calls.participants.with_streaming_response.update(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = await response.parse()
             assert participant is None
@@ -369,16 +381,16 @@ class TestAsyncParticipants:
     @parametrize
     async def test_path_params_update(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.update(
-                participant_id="call_9f2ab000-0000-4000-8000-000000000002",
-                id="",
-            )
+          await async_client.voice.calls.participants.with_raw_response.update(
+              participant_id="call_9f2ab000-0000-4000-8000-000000000002",
+              id="",
+          )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `participant_id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.update(
-                participant_id="",
-                id="call_9f2ab000-0000-4000-8000-000000000001",
-            )
+          await async_client.voice.calls.participants.with_raw_response.update(
+              participant_id="",
+              id="call_9f2ab000-0000-4000-8000-000000000001",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -386,7 +398,7 @@ class TestAsyncParticipants:
         participant = await async_client.voice.calls.participants.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -395,31 +407,32 @@ class TestAsyncParticipants:
             id="call_9f2ab000-0000-4000-8000-000000000001",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.calls.participants.with_raw_response.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = await response.parse()
-        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+        assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list(self, async_client: AsyncSent) -> None:
         async with async_client.voice.calls.participants.with_streaming_response.list(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = await response.parse()
-            assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=["response"])
+            assert_matches_type(APIResponseOfListOfCallParticipant, participant, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -427,9 +440,9 @@ class TestAsyncParticipants:
     @parametrize
     async def test_path_params_list(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.list(
-                id="",
-            )
+          await async_client.voice.calls.participants.with_raw_response.list(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -437,7 +450,7 @@ class TestAsyncParticipants:
         participant = await async_client.voice.calls.participants.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -453,31 +466,32 @@ class TestAsyncParticipants:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_add(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.calls.participants.with_raw_response.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = await response.parse()
-        assert_matches_type(APIResponseOfCall, participant, path=["response"])
+        assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_add(self, async_client: AsyncSent) -> None:
         async with async_client.voice.calls.participants.with_streaming_response.add(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = await response.parse()
-            assert_matches_type(APIResponseOfCall, participant, path=["response"])
+            assert_matches_type(APIResponseOfCall, participant, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -485,9 +499,9 @@ class TestAsyncParticipants:
     @parametrize
     async def test_path_params_add(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.add(
-                id="",
-            )
+          await async_client.voice.calls.participants.with_raw_response.add(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -512,13 +526,14 @@ class TestAsyncParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_remove(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.calls.participants.with_raw_response.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = await response.parse()
         assert participant is None
 
@@ -528,9 +543,9 @@ class TestAsyncParticipants:
         async with async_client.voice.calls.participants.with_streaming_response.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = await response.parse()
             assert participant is None
@@ -541,16 +556,16 @@ class TestAsyncParticipants:
     @parametrize
     async def test_path_params_remove(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.remove(
-                participant_id="call_9f2ab000-0000-4000-8000-000000000002",
-                id="",
-            )
+          await async_client.voice.calls.participants.with_raw_response.remove(
+              participant_id="call_9f2ab000-0000-4000-8000-000000000002",
+              id="",
+          )
 
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `participant_id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.remove(
-                participant_id="",
-                id="call_9f2ab000-0000-4000-8000-000000000001",
-            )
+          await async_client.voice.calls.participants.with_raw_response.remove(
+              participant_id="",
+              id="call_9f2ab000-0000-4000-8000-000000000001",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -573,12 +588,13 @@ class TestAsyncParticipants:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_remove_all(self, async_client: AsyncSent) -> None:
+
         response = await async_client.voice.calls.participants.with_raw_response.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         participant = await response.parse()
         assert participant is None
 
@@ -587,9 +603,9 @@ class TestAsyncParticipants:
     async def test_streaming_response_remove_all(self, async_client: AsyncSent) -> None:
         async with async_client.voice.calls.participants.with_streaming_response.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             participant = await response.parse()
             assert participant is None
@@ -600,6 +616,6 @@ class TestAsyncParticipants:
     @parametrize
     async def test_path_params_remove_all(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.voice.calls.participants.with_raw_response.remove_all(
-                id="",
-            )
+          await async_client.voice.calls.participants.with_raw_response.remove_all(
+              id="",
+          )

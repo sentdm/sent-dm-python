@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias, Required
+
+from typing import Optional, Union
 
 from .._utils import PropertyInfo
-from .payment_details_param import PaymentDetailsParam
-from .brands_brand_data_param import BrandsBrandDataParam
+
 from .billing_contact_info_param import BillingContactInfoParam
 
-__all__ = ["ProfileCreateParams", "WhatsappBusinessAccount"]
+from .brands_brand_data_param import BrandsBrandDataParam
 
+from .payment_details_param import PaymentDetailsParam
+
+__all__ = ["ProfileCreateParams", "BillingContact", "Brand", "PaymentDetails", "WhatsappBusinessAccount", "WhatsappBusinessAccountSentDmServicesEndpointsCustomerApIv3ProfilesRequestsWhatsappBusinessAccountCredentials"]
 
 class ProfileCreateParams(TypedDict, total=False):
     allow_contact_sharing: Optional[bool]
@@ -36,26 +39,32 @@ class ProfileCreateParams(TypedDict, total=False):
 
     allow_template_sharing: Optional[bool]
 
-    billing_contact: Optional[BillingContactInfoParam]
+    billing_contact: Optional[BillingContact]
     """
-    Billing contact information for a profile. Required when billing_model is
-    "profile" or "profile_and_organization".
+    Required for validation when explicitly selecting profile or
+    profile_and_organization. This legacy field does not change the invoice
+    recipient.
     """
 
-    billing_model: Optional[str]
+    billing_model: Optional[Literal["profile", "organization", "profile_and_organization"]]
     """
     Billing model: profile, organization, or profile_and_organization (default:
-    profile).
+    profile). Explicitly selecting either profile billing model requires
+    billing_contact. Omitting the model does not.
 
     - "organization": the organization's billing details are used; no profile-level
       billing info needed.
-    - "profile": the profile is billed independently; billing_contact is required.
+    - "profile": the profile is billed independently.
     - "profile_and_organization": the profile is billed first with the organization
-      as fallback; billing_contact is required.
+      as fallback.
     """
 
-    brand: Optional[BrandsBrandDataParam]
-    """Brand and KYC data grouped into contact, business, and compliance sections"""
+    brand: Optional[Brand]
+    """
+    Brand and KYC information for this profile (optional). When provided, creates
+    the brand associated with this profile. Cannot be set when inherit_tcr_brand is
+    true.
+    """
 
     description: Optional[str]
     """Profile description (optional)"""
@@ -76,17 +85,16 @@ class ProfileCreateParams(TypedDict, total=False):
     name: str
     """Profile name (required)"""
 
-    payment_details: Optional[PaymentDetailsParam]
-    """
-    Payment card details for this profile (optional). Accepted when billing_model is
-    "profile" or "profile_and_organization". Not persisted on our servers —
-    forwarded to the payment processor.
+    payment_details: Optional[PaymentDetails]
+    """Deprecated.
+
+    Omit this field. No card is registered or forwarded to a payment processor.
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     short_name: Optional[str]
@@ -98,26 +106,27 @@ class ProfileCreateParams(TypedDict, total=False):
 
     whatsapp_business_account: Optional[WhatsappBusinessAccount]
     """
-    Direct WhatsApp Business Account credentials for a profile. Use this when the
-    profile should have its own WhatsApp Business Account instead of inheriting from
-    the organization. Credentials must be obtained from Meta Business Manager by
-    creating a System User with whatsapp_business_messaging and
-    whatsapp_business_management scopes.
+    Direct WhatsApp Business Account credentials for this profile. When omitted, the
+    profile is created without a WhatsApp account.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
 
+BillingContact: TypeAlias = Union[BillingContactInfoParam, Optional[object]]
 
-class WhatsappBusinessAccount(TypedDict, total=False):
+Brand: TypeAlias = Union[BrandsBrandDataParam, Optional[object]]
+
+PaymentDetails: TypeAlias = Union[PaymentDetailsParam, Optional[object]]
+
+class WhatsappBusinessAccountSentDmServicesEndpointsCustomerApIv3ProfilesRequestsWhatsappBusinessAccountCredentials(TypedDict, total=False):
     """
     Direct WhatsApp Business Account credentials for a profile.
-    Use this when the profile should have its own WhatsApp Business Account instead of inheriting from the organization.
+    An omitted account leaves WhatsApp unconfigured; it is never inherited.
     Credentials must be obtained from Meta Business Manager by creating a System User with
     whatsapp_business_messaging and whatsapp_business_management scopes.
     """
-
     access_token: Required[str]
     """
     System User access token with whatsapp_business_messaging and
@@ -135,3 +144,5 @@ class WhatsappBusinessAccount(TypedDict, total=False):
     pool and registered in the WABA during the onboarding flow. When provided, the
     number must already exist in the WABA.
     """
+
+WhatsappBusinessAccount: TypeAlias = Union[WhatsappBusinessAccountSentDmServicesEndpointsCustomerApIv3ProfilesRequestsWhatsappBusinessAccountCredentials, Optional[object]]

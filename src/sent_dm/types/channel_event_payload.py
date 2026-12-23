@@ -1,12 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from .._models import BaseModel
 from .channels.supplied_compliance import SuppliedCompliance
 
-__all__ = ["ChannelEventPayload"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .._models import BaseModel
+
+__all__ = ["ChannelEventPayload", "Compliance"]
+
+Compliance: TypeAlias = Union[SuppliedCompliance, Optional[object], None]
 
 class ChannelEventPayload(BaseModel):
     """
@@ -20,7 +24,7 @@ class ChannelEventPayload(BaseModel):
     SenderValue name which one, so a customer terminating only to Kosovo never
     receives an event about US 10DLC.
 
-    Status is the stable half of the contract. It is the same four-value
+    Status is the stable half of the contract. It is the same five-value
     set GET /v3/channels publishes, computed through the same code, so an event and a read of
     the same market cannot disagree. A subscriber that reads nothing but the status and the subject
     fields is a correct subscriber. The sub-type on the envelope names the specific milestone and is
@@ -32,13 +36,11 @@ class ChannelEventPayload(BaseModel):
     rule, without either showing up here. Those are separate surfaces and deliberately not modelled
     on this payload.
     """
-
     country: str
-    """The market's destination country as an ISO 3166-1 alpha-2 code, for example XK.
+    """ISO 3166-1 alpha-2 destination, e.g.
 
-    Always present, and the property that identifies this payload among the
-    delivered envelopes — see DeliveredWebhookEvents. Every event in this family
-    reports one market, and a market has a country.
+    XK. An empty string means the source supplied no country, which can occur on
+    rejection, deactivation and WhatsApp events.
     """
 
     account_id: Optional[str] = None
@@ -58,25 +60,20 @@ class ChannelEventPayload(BaseModel):
     smart-routing brand rather than a channel that can be provisioned.
     """
 
-    compliance: Optional[SuppliedCompliance] = None
+    compliance: Optional[Compliance] = None
     """
-    What a market has been given: the identity it registers under, its programme,
-    and any documents attached.
+    What this market has supplied for compliance, in the same shape as GET
+    /v3/channels/sms/{country}/{type}. A US 10DLC market carries its brand and
+    campaign when available, including their inheritance flags. Other markets carry
+    their own documents, without a brand or campaign. When available, brand includes
+    the registration ID and each entry in campaigns includes its campaign ID.
 
-    What it does not carry is what the market asks for. That is the subject of GET
-    /v3/compliance/requirements, and it is the same answer for every caller — a
-    description of what a compliance regime wants, not a record of one customer's
-    progress through it. It was reported here as well for a while, which put the
-    same array in six response shapes and left a caller deciding which of two
-    sources to believe.
+    Includes supplied tax identifiers and contact details, as on the market read.
 
-    Present on a list read for markets that register (carrying brand and campaign),
-    but with documents absent — documents are not fetched for a list, because a
-    catalog lookup and a document read per market would multiply across a page.
-    Absent documents is distinct from an empty list: absent says they were not
-    fetched; empty says the market has been given none. The parent object is null
-    only when the market registers with nobody and compliance was not computed —
-    nothing to show at all.
+    Omitted when no compliance data is available, including sender release and
+    removal events emitted after the market is deleted or cleared. Within the
+    object, absent documents means they were not read, while an empty list means
+    none were supplied.
     """
 
     number_type: Optional[str] = None
@@ -89,7 +86,8 @@ class ChannelEventPayload(BaseModel):
     """
     Why the market reached this state, as a sentence to show a person: the specific
     explanation when one was given (a correction explained, a campaign lapse),
-    otherwise what reason_code means for this market. Not a value to branch on.
+    otherwise what reason_code means for this market. WhatsApp includes a reason
+    only when one was supplied. Use the code when available.
     """
 
     reason_code: Optional[str] = None
@@ -97,7 +95,7 @@ class ChannelEventPayload(BaseModel):
     Why the market is not ACTIVE, as a stable code: an ErrorCodes CHANNEL_xxx value
     such as CHANNEL_001 (something you owe) or CHANNEL_002 (a correction was
     requested). The same code the channels resource reports for the market. Switch
-    on this rather than on reason. Omitted while ACTIVE.
+    on this rather than on reason. Omitted while ACTIVE and on WhatsApp events.
     """
 
     sender_value: Optional[str] = None

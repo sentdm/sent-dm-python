@@ -7,7 +7,6 @@ from typing import Type, Union
 from datetime import date, datetime, timezone, timedelta
 
 import pytest
-
 from sent_dm._utils import parse_date, parse_datetime
 
 

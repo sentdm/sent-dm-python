@@ -1,15 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from ..._models import BaseModel
+
+from typing import Optional
 
 __all__ = ["CallLeg"]
 
-
 class CallLeg(BaseModel):
     """One leg of a call the price covers"""
-
     billed_minutes: Optional[int] = None
     """The whole minutes the leg was billed for"""
 

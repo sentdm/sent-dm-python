@@ -1,23 +1,21 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import Union, Optional, List
 
-from .._models import BaseModel
-from .template_variable import TemplateVariable
 from .template_header_location import TemplateHeaderLocation
 
-__all__ = ["TemplateHeader"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .._models import BaseModel
+
+from .template_variable import TemplateVariable
+
+__all__ = ["TemplateHeader", "Location"]
+
+Location: TypeAlias = Union[TemplateHeaderLocation, Optional[object], None]
 
 class TemplateHeader(BaseModel):
     """Header section of a message template"""
-
-    template: str
-    """
-    The header template text with optional variable placeholders (e.g., "Welcome to
-    {{0:variable}}")
-    """
-
     example_url: Optional[str] = None
     """Request-only.
 
@@ -33,12 +31,11 @@ class TemplateHeader(BaseModel):
     so must be ours. Do not "fix" one to match the other.
     """
 
-    location: Optional[TemplateHeaderLocation] = None
-    """The map pin a location header drops.
+    location: Optional[Location] = None
+    """Request-only, location headers only.
 
-    Meta wants none of this at creation — the component is just
-    {"type":"header","format":"location"} — so these values exist for Sent: a
-    preview, and the default a StaticResource header falls back to at send.
+    Normalized into the four reserved LocationVariableNames variables and cleared,
+    for the same reason as ExampleUrl.
     """
 
     static_resource: Optional[bool] = None
@@ -54,14 +51,23 @@ class TemplateHeader(BaseModel):
     first place.
     """
 
+    template: Optional[str] = None
+    """
+    The header template text with optional variable placeholders (e.g., "Welcome to
+    {{0:variable}}")
+    """
+
     type: Optional[str] = None
-    """The kind of header. One of:
+    """Header kinds supported for Meta submission.
+
+    Saving a draft can apply text rules to an unknown kind; submission rejects
+    unsupported kinds. On creation, media headers require an s.dm sample in
+    example_url or the media variable's sample. On update it is optional.
 
     text — up to 60 characters, at most one variable. image — png, jpg or jpeg.
-    Needs ExampleUrl. video — mp4. Needs ExampleUrl. gif — mp4, max 3.5MB. WhatsApp
-    renders larger files as an ordinary video. Needs ExampleUrl. document — pdf or
-    docx; only the first page is shown as a thumbnail, so pdf is the practical
-    choice. Needs ExampleUrl. location — a map pin, supplied through Location.
+    video — mp4. gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary
+    video. document — pdf or docx; only the first page is shown as a thumbnail, so
+    pdf is the practical choice. location — a map pin, supplied through Location.
 
     Kept lowercase because MetaToTemplateConverter writes Meta's format through
     ToLowerInvariant() into this field on import, and the two are compared directly.
