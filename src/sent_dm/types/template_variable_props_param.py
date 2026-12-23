@@ -12,6 +12,7 @@ __all__ = ["TemplateVariablePropsParam"]
 
 class TemplateVariablePropsParam(TypedDict, total=False):
     media_type: Required[Annotated[str, PropertyInfo(alias="mediaType")]]
+    """Media format. A header media slot can supply a sample without a static URL."""
 
     sample: Required[str]
     """

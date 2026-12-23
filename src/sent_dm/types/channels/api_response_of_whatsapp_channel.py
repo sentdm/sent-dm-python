@@ -14,7 +14,11 @@ class APIResponseOfWhatsappChannel(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
 
     data: Optional[WhatsappChannel] = None
-    """The profile's WhatsApp account. Its status is Meta's verification state."""
+    """Local WhatsApp status.
+
+    An active row is ACTIVE. Otherwise, a missing account or phone number ID means
+    ACTION_NEEDED, and having both means PROVISIONING.
+    """
 
     error: Optional[ErrorDetail] = None
     """Error information"""

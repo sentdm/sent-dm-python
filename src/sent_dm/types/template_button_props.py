@@ -38,6 +38,10 @@ class TemplateButtonProps(BaseModel):
     """
 
     url: str
+    """Static URLs have no variables.
+
+    A dynamic URL ends in its single variable placeholder.
+    """
 
     url_type: str = FieldInfo(alias="urlType")
 

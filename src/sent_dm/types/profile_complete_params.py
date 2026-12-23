@@ -11,12 +11,16 @@ __all__ = ["ProfileCompleteParams"]
 
 class ProfileCompleteParams(TypedDict, total=False):
     web_hook_url: Required[Annotated[str, PropertyInfo(alias="webHookUrl")]]
-    """Webhook URL to call when profile completion finishes (success or failure)"""
+    """Public HTTPS callback.
+
+    Local and private destinations, numeric host shortcuts and restricted ports are
+    rejected.
+    """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

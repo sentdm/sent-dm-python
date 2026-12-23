@@ -227,8 +227,8 @@ class CallsResource(SyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -324,10 +324,10 @@ class CallsResource(SyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -557,8 +557,8 @@ class AsyncCallsResource(AsyncAPIResource):
         between two app users, and a call one of your voice agents answers.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -654,10 +654,10 @@ class AsyncCallsResource(AsyncAPIResource):
         your voice agents answers, neither of which can be recorded this way.
 
         Args:
-          action: start to begin recording, stop to end it
+          action: start or stop, trimmed and matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
