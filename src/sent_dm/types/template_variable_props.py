@@ -10,14 +10,10 @@ __all__ = ["TemplateVariableProps"]
 
 
 class TemplateVariableProps(BaseModel):
-    alt: Optional[str] = None
-
-    media_type: Optional[str] = FieldInfo(alias="mediaType", default=None)
+    media_type: str = FieldInfo(alias="mediaType")
     """Media format. A header media slot can supply a sample without a static URL."""
 
-    regex: Optional[str] = None
-
-    sample: Optional[str] = None
+    sample: str
     """
     Example value substituted into the template when previewing it and when
     submitting it to Meta for review. Free text by nature, so the converter accepts
@@ -26,8 +22,12 @@ class TemplateVariableProps(BaseModel):
     back out as a JSON string.
     """
 
+    url: str
+
+    variable_type: str = FieldInfo(alias="variableType")
+
+    alt: Optional[str] = None
+
+    regex: Optional[str] = None
+
     short_url: Optional[str] = FieldInfo(alias="shortUrl", default=None)
-
-    url: Optional[str] = None
-
-    variable_type: Optional[str] = FieldInfo(alias="variableType", default=None)

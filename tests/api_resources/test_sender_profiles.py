@@ -35,6 +35,7 @@ class TestSenderProfiles:
             billing={"inherit": True},
             channels={
                 "rcs": {
+                    "description": "P",
                     "agent_use_case": "P",
                     "banner_url": "https://",
                     "billing_category": "billing_category",
@@ -47,7 +48,6 @@ class TestSenderProfiles:
                     "contact_name_and_title": "P",
                     "customer_support_email": "P",
                     "customer_support_phone_number": "P",
-                    "description": "P",
                     "display_name": "P",
                     "entity_type": "P",
                     "help_message": "P",
@@ -363,6 +363,7 @@ class TestAsyncSenderProfiles:
             billing={"inherit": True},
             channels={
                 "rcs": {
+                    "description": "P",
                     "agent_use_case": "P",
                     "banner_url": "https://",
                     "billing_category": "billing_category",
@@ -375,7 +376,6 @@ class TestAsyncSenderProfiles:
                     "contact_name_and_title": "P",
                     "customer_support_email": "P",
                     "customer_support_phone_number": "P",
-                    "description": "P",
                     "display_name": "P",
                     "entity_type": "P",
                     "help_message": "P",

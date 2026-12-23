@@ -12,6 +12,12 @@ __all__ = ["TemplateHeader"]
 class TemplateHeader(BaseModel):
     """Header section of a message template"""
 
+    template: str
+    """
+    The header template text with optional variable placeholders (e.g., "Welcome to
+    {{0:variable}}")
+    """
+
     example_url: Optional[str] = None
     """Request-only.
 
@@ -46,12 +52,6 @@ class TemplateHeader(BaseModel):
     Stored and validated but not yet honoured at send: that lands with the Resumable
     Upload work, alongside the code that lets such a template be approved in the
     first place.
-    """
-
-    template: Optional[str] = None
-    """
-    The header template text with optional variable placeholders (e.g., "Welcome to
-    {{0:variable}}")
     """
 
     type: Optional[str] = None

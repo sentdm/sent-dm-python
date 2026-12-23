@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import TypedDict
+from typing_extensions import Required, TypedDict
 
 from .._types import SequenceNotStr
 from .channels.rcs_address_param import RcsAddressParam
@@ -21,6 +21,8 @@ class SenderProfileRcsParam(TypedDict, total=False):
     "rcs": { ...fields... } — full form. All required fields must be present; the agent is
     created alongside the profile in one call. Omitting opt_in_screenshot_url is allowed.
     """
+
+    description: Required[str]
 
     agent_use_case: Optional[str]
 
@@ -45,8 +47,6 @@ class SenderProfileRcsParam(TypedDict, total=False):
     customer_support_email: Optional[str]
 
     customer_support_phone_number: Optional[str]
-
-    description: str
 
     display_name: Optional[str]
 

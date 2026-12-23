@@ -11,25 +11,17 @@ __all__ = ["TemplateButtonProps"]
 
 
 class TemplateButtonProps(BaseModel):
-    active_for: Optional[int] = FieldInfo(alias="activeFor", default=None)
+    active_for: int = FieldInfo(alias="activeFor")
 
-    autofill_text: Optional[str] = FieldInfo(alias="autofillText", default=None)
+    country_code: str = FieldInfo(alias="countryCode")
 
-    country_code: Optional[str] = FieldInfo(alias="countryCode", default=None)
+    offer_code: str = FieldInfo(alias="offerCode")
 
-    offer_code: Optional[str] = FieldInfo(alias="offerCode", default=None)
+    phone_number: str = FieldInfo(alias="phoneNumber")
 
-    otp_type: Optional[str] = FieldInfo(alias="otpType", default=None)
+    quick_reply_type: str = FieldInfo(alias="quickReplyType")
 
-    package_name: Optional[str] = FieldInfo(alias="packageName", default=None)
-
-    phone_number: Optional[str] = FieldInfo(alias="phoneNumber", default=None)
-
-    quick_reply_type: Optional[str] = FieldInfo(alias="quickReplyType", default=None)
-
-    signature_hash: Optional[str] = FieldInfo(alias="signatureHash", default=None)
-
-    text: Optional[str] = None
+    text: str
     """The button's label.
 
     Required for every button type, and capped at
@@ -45,17 +37,25 @@ class TemplateButtonProps(BaseModel):
     from the template language, and the converter drops whatever text was sent.
     """
 
-    url: Optional[str] = None
+    url: str
     """Static URLs have no variables.
 
     A dynamic URL ends in its single variable placeholder.
     """
 
-    url_type: Optional[str] = FieldInfo(alias="urlType", default=None)
+    url_type: str = FieldInfo(alias="urlType")
 
-    variables: Optional[List[TemplateVariable]] = None
+    variables: List[TemplateVariable]
     """
     Variables embedded in a dynamic URL button (only when UrlType = dynamic). Count
     is capped by TemplateContentLimits.MaxUrlButtonVariables; the placeholder must
     appear at the end of Url (validated in TemplateDefinitionValidator).
     """
+
+    autofill_text: Optional[str] = FieldInfo(alias="autofillText", default=None)
+
+    otp_type: Optional[str] = FieldInfo(alias="otpType", default=None)
+
+    package_name: Optional[str] = FieldInfo(alias="packageName", default=None)
+
+    signature_hash: Optional[str] = FieldInfo(alias="signatureHash", default=None)

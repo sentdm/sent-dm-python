@@ -9,7 +9,7 @@ __all__ = ["TemplateBodyContent"]
 
 
 class TemplateBodyContent(BaseModel):
-    template: Optional[str] = None
+    template: str
     """The body copy, with variables written as {{index:variable}}.
 
     Up to 1,024 characters for multiChannel, sms and whatsapp, 1,600 for mms and

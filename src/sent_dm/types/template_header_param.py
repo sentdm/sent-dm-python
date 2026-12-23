@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Iterable, Optional
-from typing_extensions import TypedDict
+from typing_extensions import Required, TypedDict
 
 from .template_variable_param import TemplateVariableParam
 from .template_header_location_param import TemplateHeaderLocationParam
@@ -13,6 +13,12 @@ __all__ = ["TemplateHeaderParam"]
 
 class TemplateHeaderParam(TypedDict, total=False):
     """Header section of a message template"""
+
+    template: Required[str]
+    """
+    The header template text with optional variable placeholders (e.g., "Welcome to
+    {{0:variable}}")
+    """
 
     example_url: Optional[str]
     """Request-only.
@@ -48,12 +54,6 @@ class TemplateHeaderParam(TypedDict, total=False):
     Stored and validated but not yet honoured at send: that lands with the Resumable
     Upload work, alongside the code that lets such a template be approved in the
     first place.
-    """
-
-    template: str
-    """
-    The header template text with optional variable placeholders (e.g., "Welcome to
-    {{0:variable}}")
     """
 
     type: Optional[str]
