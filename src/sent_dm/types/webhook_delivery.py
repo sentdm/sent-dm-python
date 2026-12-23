@@ -17,7 +17,7 @@ from .inbound_message_event import InboundMessageEvent
 __all__ = ["WebhookDelivery", "EventData"]
 
 EventData: TypeAlias = Union[
-    MessageEvent, InboundMessageEvent, TemplateEvent, ChannelEvent, ContactEvent, LinkEvent, CallEvent, AgentEvent, None
+    MessageEvent, InboundMessageEvent, TemplateEvent, ChannelEvent, ContactEvent, LinkEvent, CallEvent, AgentEvent
 ]
 
 
