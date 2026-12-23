@@ -1,28 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from ..._models import BaseModel
-from ..api_meta import APIMeta
 from .voice_agent import VoiceAgent
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from ..error_detail import ErrorDetail
 
-__all__ = ["APIResponseOfVoiceAgent"]
+from ..._models import BaseModel
 
+from ..api_meta import APIMeta
+
+__all__ = ["APIResponseOfVoiceAgent", "Data", "Error"]
+
+Data: TypeAlias = Union[VoiceAgent, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfVoiceAgent(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[VoiceAgent] = None
-    """
-    A voice agent as stored: what was written with every default filled in, plus the
-    signing secret the one time it is shown (on create, and on rotate). The one
-    shape every read of an agent answers with, on /v3/voice/agents and on the admin
-    API the dashboard uses, so the two cannot drift.
-    """
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

@@ -1,11 +1,10 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from .._models import BaseModel
 
-__all__ = ["LinkEventPayload"]
+from typing import Optional
 
+__all__ = ["LinkEventPayload"]
 
 class LinkEventPayload(BaseModel):
     """
@@ -31,7 +30,6 @@ class LinkEventPayload(BaseModel):
     buckets derived at the edge and are absent whenever the request did not supply enough to derive
     them.
     """
-
     record_id: str
     """
     The link's public identifier — the eight-character code in the short URL, for

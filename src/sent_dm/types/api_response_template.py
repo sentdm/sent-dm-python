@@ -1,23 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from .._models import BaseModel
-from .api_meta import APIMeta
 from .template import Template
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from .error_detail import ErrorDetail
 
-__all__ = ["APIResponseTemplate"]
+from .._models import BaseModel
 
+from .api_meta import APIMeta
+
+__all__ = ["APIResponseTemplate", "Data", "Error"]
+
+Data: TypeAlias = Union[Template, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseTemplate(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[Template] = None
-    """Template response for v3 API"""
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

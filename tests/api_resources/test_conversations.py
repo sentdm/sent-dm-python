@@ -2,57 +2,66 @@
 
 from __future__ import annotations
 
+from sent_dm import Sent, AsyncSent
+
+from sent_dm.types import Message
+
+from sent_dm.pagination import SyncConversationsPage, AsyncConversationsPage
+
+from typing import cast, Any
+
 import os
-from typing import Any, cast
-
 import pytest
-
+import httpx
+from typing_extensions import get_args
+from respx import MockRouter
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
-from sent_dm.types import Message
-from sent_dm.pagination import SyncConversationsPage, AsyncConversationsPage
+from sent_dm.types import conversation_list_params
+from sent_dm.types import conversation_list_messages_params
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
-
 class TestConversations:
-    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=["loose", "strict"])
+    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=['loose', 'strict'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         conversation = client.conversations.list()
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         conversation = client.conversations.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list(self, client: Sent) -> None:
+
         response = client.conversations.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         conversation = response.parse()
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list(self, client: Sent) -> None:
-        with client.conversations.with_streaming_response.list() as response:
+        with client.conversations.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             conversation = response.parse()
-            assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+            assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -62,42 +71,43 @@ class TestConversations:
         conversation = client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
         )
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list_messages_with_all_params(self, client: Sent) -> None:
         conversation = client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list_messages(self, client: Sent) -> None:
+
         response = client.conversations.with_raw_response.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         conversation = response.parse()
-        assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list_messages(self, client: Sent) -> None:
         with client.conversations.with_streaming_response.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             conversation = response.parse()
-            assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
+            assert_matches_type(SyncConversationsPage[Message], conversation, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -105,51 +115,49 @@ class TestConversations:
     @parametrize
     def test_path_params_list_messages(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.conversations.with_raw_response.list_messages(
-                id="",
-            )
-
-
+          client.conversations.with_raw_response.list_messages(
+              id="",
+          )
 class TestAsyncConversations:
-    parametrize = pytest.mark.parametrize(
-        "async_client", [False, True, {"http_client": "aiohttp"}], indirect=True, ids=["loose", "strict", "aiohttp"]
-    )
+    parametrize = pytest.mark.parametrize("async_client", [False, True, {'http_client': 'aiohttp'}], indirect=True, ids=['loose', 'strict', 'aiohttp'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         conversation = await async_client.conversations.list()
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         conversation = await async_client.conversations.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list(self, async_client: AsyncSent) -> None:
+
         response = await async_client.conversations.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         conversation = await response.parse()
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list(self, async_client: AsyncSent) -> None:
-        async with async_client.conversations.with_streaming_response.list() as response:
+        async with async_client.conversations.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             conversation = await response.parse()
-            assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+            assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -159,42 +167,43 @@ class TestAsyncConversations:
         conversation = await async_client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
         )
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list_messages_with_all_params(self, async_client: AsyncSent) -> None:
         conversation = await async_client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list_messages(self, async_client: AsyncSent) -> None:
+
         response = await async_client.conversations.with_raw_response.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         conversation = await response.parse()
-        assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+        assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list_messages(self, async_client: AsyncSent) -> None:
         async with async_client.conversations.with_streaming_response.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             conversation = await response.parse()
-            assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
+            assert_matches_type(AsyncConversationsPage[Message], conversation, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -202,6 +211,6 @@ class TestAsyncConversations:
     @parametrize
     async def test_path_params_list_messages(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.conversations.with_raw_response.list_messages(
-                id="",
-            )
+          await async_client.conversations.with_raw_response.list_messages(
+              id="",
+          )

@@ -2,27 +2,33 @@
 
 from __future__ import annotations
 
+from sent_dm import Sent, AsyncSent
+
+from sent_dm.types import APIResponseOfContact, ContactResponse, APIResponseOfContactMessageSummary
+
+from typing import cast, Any
+
+from sent_dm.pagination import SyncContactsPage, AsyncContactsPage
+
 import os
-from typing import Any, cast
-
 import pytest
-
+import httpx
+from typing_extensions import get_args
+from respx import MockRouter
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
-from sent_dm.types import (
-    ContactResponse,
-    APIResponseOfContact,
-    APIResponseOfContactMessageSummary,
-)
-from sent_dm.pagination import SyncContactsPage, AsyncContactsPage
+from sent_dm.types import contact_create_params
+from sent_dm.types import contact_update_params
+from sent_dm.types import contact_list_params
+from sent_dm.types import contact_delete_params
 
 # pyright: reportDeprecated=false
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
-
 class TestContacts:
-    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=["loose", "strict"])
+    parametrize = pytest.mark.parametrize("client", [False, True], indirect=True, ids=['loose', 'strict'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -30,7 +36,7 @@ class TestContacts:
         contact = client.contacts.create(
             phone_number="+1234567890",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -41,31 +47,32 @@ class TestContacts:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_create(self, client: Sent) -> None:
+
         response = client.contacts.with_raw_response.create(
             phone_number="+1234567890",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_create(self, client: Sent) -> None:
         with client.contacts.with_streaming_response.create(
             phone_number="+1234567890",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -75,7 +82,7 @@ class TestContacts:
         contact = client.contacts.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -84,31 +91,32 @@ class TestContacts:
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_retrieve(self, client: Sent) -> None:
+
         response = client.contacts.with_raw_response.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_retrieve(self, client: Sent) -> None:
         with client.contacts.with_streaming_response.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -116,9 +124,9 @@ class TestContacts:
     @parametrize
     def test_path_params_retrieve(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.contacts.with_raw_response.retrieve(
-                id="",
-            )
+          client.contacts.with_raw_response.retrieve(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -126,7 +134,7 @@ class TestContacts:
         contact = client.contacts.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -139,31 +147,32 @@ class TestContacts:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_update(self, client: Sent) -> None:
+
         response = client.contacts.with_raw_response.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_update(self, client: Sent) -> None:
         with client.contacts.with_streaming_response.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -171,55 +180,56 @@ class TestContacts:
     @parametrize
     def test_path_params_update(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            client.contacts.with_raw_response.update(
-                id="",
-            )
+          client.contacts.with_raw_response.update(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         contact = client.contacts.list()
-        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         contact = client.contacts.list(
             channel="channel",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             phone="phone",
             search="search",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_list(self, client: Sent) -> None:
+
         response = client.contacts.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
-        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(SyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_list(self, client: Sent) -> None:
-        with client.contacts.with_streaming_response.list() as response:
+        with client.contacts.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = response.parse()
-            assert_matches_type(SyncContactsPage[ContactResponse], contact, path=["response"])
+            assert_matches_type(SyncContactsPage[ContactResponse], contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_delete(self, client: Sent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             contact = client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             )
@@ -229,7 +239,7 @@ class TestContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_delete_with_all_params(self, client: Sent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             contact = client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
                 sandbox=False,
@@ -241,25 +251,26 @@ class TestContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_delete(self, client: Sent) -> None:
-        with pytest.warns(DeprecationWarning):
+
+        with pytest.warns(DeprecationWarning) :
             response = client.contacts.with_raw_response.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
         assert contact is None
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_delete(self, client: Sent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             with client.contacts.with_streaming_response.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-            ) as response:
+            ) as response :
                 assert not response.is_closed
-                assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+                assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
                 contact = response.parse()
                 assert contact is None
@@ -269,11 +280,11 @@ class TestContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_path_params_delete(self, client: Sent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-                client.contacts.with_raw_response.delete(
-                    id="",
-                )
+              client.contacts.with_raw_response.delete(
+                  id="",
+              )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -281,7 +292,7 @@ class TestContacts:
         contact = client.contacts.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -290,31 +301,32 @@ class TestContacts:
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_retrieve_message_summary(self, client: Sent) -> None:
+
         response = client.contacts.with_raw_response.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = response.parse()
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_retrieve_message_summary(self, client: Sent) -> None:
         with client.contacts.with_streaming_response.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = response.parse()
-            assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+            assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -322,15 +334,12 @@ class TestContacts:
     @parametrize
     def test_path_params_retrieve_message_summary(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `contact_id` but received ''"):
-            client.contacts.with_raw_response.retrieve_message_summary(
-                contact_id="",
-            )
-
-
+          client.contacts.with_raw_response.retrieve_message_summary(
+              contact_id="",
+          )
 class TestAsyncContacts:
-    parametrize = pytest.mark.parametrize(
-        "async_client", [False, True, {"http_client": "aiohttp"}], indirect=True, ids=["loose", "strict", "aiohttp"]
-    )
+    parametrize = pytest.mark.parametrize("async_client", [False, True, {'http_client': 'aiohttp'}], indirect=True, ids=['loose', 'strict', 'aiohttp'])
+
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -338,7 +347,7 @@ class TestAsyncContacts:
         contact = await async_client.contacts.create(
             phone_number="+1234567890",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -349,31 +358,32 @@ class TestAsyncContacts:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_create(self, async_client: AsyncSent) -> None:
+
         response = await async_client.contacts.with_raw_response.create(
             phone_number="+1234567890",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_create(self, async_client: AsyncSent) -> None:
         async with async_client.contacts.with_streaming_response.create(
             phone_number="+1234567890",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = await response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -383,7 +393,7 @@ class TestAsyncContacts:
         contact = await async_client.contacts.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -392,31 +402,32 @@ class TestAsyncContacts:
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_retrieve(self, async_client: AsyncSent) -> None:
+
         response = await async_client.contacts.with_raw_response.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_retrieve(self, async_client: AsyncSent) -> None:
         async with async_client.contacts.with_streaming_response.retrieve(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = await response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -424,9 +435,9 @@ class TestAsyncContacts:
     @parametrize
     async def test_path_params_retrieve(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.contacts.with_raw_response.retrieve(
-                id="",
-            )
+          await async_client.contacts.with_raw_response.retrieve(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -434,7 +445,7 @@ class TestAsyncContacts:
         contact = await async_client.contacts.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -447,31 +458,32 @@ class TestAsyncContacts:
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncSent) -> None:
+
         response = await async_client.contacts.with_raw_response.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
-        assert_matches_type(APIResponseOfContact, contact, path=["response"])
+        assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_update(self, async_client: AsyncSent) -> None:
         async with async_client.contacts.with_streaming_response.update(
             id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = await response.parse()
-            assert_matches_type(APIResponseOfContact, contact, path=["response"])
+            assert_matches_type(APIResponseOfContact, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -479,55 +491,56 @@ class TestAsyncContacts:
     @parametrize
     async def test_path_params_update(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-            await async_client.contacts.with_raw_response.update(
-                id="",
-            )
+          await async_client.contacts.with_raw_response.update(
+              id="",
+          )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         contact = await async_client.contacts.list()
-        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         contact = await async_client.contacts.list(
             channel="channel",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             phone="phone",
             search="search",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_list(self, async_client: AsyncSent) -> None:
+
         response = await async_client.contacts.with_raw_response.list()
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
-        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=["response"])
+        assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_list(self, async_client: AsyncSent) -> None:
-        async with async_client.contacts.with_streaming_response.list() as response:
+        async with async_client.contacts.with_streaming_response.list() as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = await response.parse()
-            assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=["response"])
+            assert_matches_type(AsyncContactsPage[ContactResponse], contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_delete(self, async_client: AsyncSent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             contact = await async_client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             )
@@ -537,7 +550,7 @@ class TestAsyncContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_delete_with_all_params(self, async_client: AsyncSent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             contact = await async_client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
                 sandbox=False,
@@ -549,25 +562,26 @@ class TestAsyncContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_delete(self, async_client: AsyncSent) -> None:
-        with pytest.warns(DeprecationWarning):
+
+        with pytest.warns(DeprecationWarning) :
             response = await async_client.contacts.with_raw_response.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
         assert contact is None
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_delete(self, async_client: AsyncSent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             async with async_client.contacts.with_streaming_response.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-            ) as response:
+            ) as response :
                 assert not response.is_closed
-                assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+                assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
                 contact = await response.parse()
                 assert contact is None
@@ -577,11 +591,11 @@ class TestAsyncContacts:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_path_params_delete(self, async_client: AsyncSent) -> None:
-        with pytest.warns(DeprecationWarning):
+        with pytest.warns(DeprecationWarning) :
             with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
-                await async_client.contacts.with_raw_response.delete(
-                    id="",
-                )
+              await async_client.contacts.with_raw_response.delete(
+                  id="",
+              )
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -589,7 +603,7 @@ class TestAsyncContacts:
         contact = await async_client.contacts.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -598,31 +612,32 @@ class TestAsyncContacts:
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_retrieve_message_summary(self, async_client: AsyncSent) -> None:
+
         response = await async_client.contacts.with_raw_response.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         )
 
         assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
         contact = await response.parse()
-        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+        assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_retrieve_message_summary(self, async_client: AsyncSent) -> None:
         async with async_client.contacts.with_streaming_response.retrieve_message_summary(
             contact_id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-        ) as response:
+        ) as response :
             assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+            assert response.http_request.headers.get('X-Stainless-Lang') == 'python'
 
             contact = await response.parse()
-            assert_matches_type(APIResponseOfContactMessageSummary, contact, path=["response"])
+            assert_matches_type(APIResponseOfContactMessageSummary, contact, path=['response'])
 
         assert cast(Any, response.is_closed) is True
 
@@ -630,6 +645,6 @@ class TestAsyncContacts:
     @parametrize
     async def test_path_params_retrieve_message_summary(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `contact_id` but received ''"):
-            await async_client.contacts.with_raw_response.retrieve_message_summary(
-                contact_id="",
-            )
+          await async_client.contacts.with_raw_response.retrieve_message_summary(
+              contact_id="",
+          )

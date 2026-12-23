@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from typing_extensions import Required, Annotated, TypedDict
+from .messaging_use_case_us import MessagingUseCaseUs
 
 from ..._types import SequenceNotStr
+
+from typing_extensions import TypedDict, Annotated, Required
+
 from ..._utils import PropertyInfo
-from .messaging_use_case_us import MessagingUseCaseUs
 
 __all__ = ["CampaignUseCaseDataParam"]
 
-
 class CampaignUseCaseDataParam(TypedDict, total=False):
     """Campaign use case with sample messages"""
-
     messaging_use_case_us: Required[Annotated[MessagingUseCaseUs, PropertyInfo(alias="messagingUseCaseUs")]]
 
     sample_messages: Required[Annotated[SequenceNotStr[str], PropertyInfo(alias="sampleMessages")]]

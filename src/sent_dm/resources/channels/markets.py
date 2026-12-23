@@ -2,35 +2,43 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
-
 import httpx
 
-from ..._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
-from ..._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
-from ..._compat import cached_property
 from ..._resource import SyncAPIResource, AsyncAPIResource
-from ..._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from ..._base_client import make_request_options
-from ...types.channels import (
-    market_update_params,
-    market_add_numbers_params,
-    market_list_numbers_params,
-    market_replace_numbers_params,
-)
-from ...types.channels.market_compliance_param import MarketComplianceParam
-from ...types.channels.sms_number_request_param import SMSNumberRequestParam
+
+from ..._compat import cached_property
+
+from ..._utils import path_template, strip_not_given, is_given, maybe_transform, async_maybe_transform
+
 from ...types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
-from ...types.channels.api_response_of_market_numbers import APIResponseOfMarketNumbers
+
+from ..._base_client import make_request_options
+
+from typing_extensions import Literal
+
+from ..._types import Omit, omit, NotGiven
+
+from ...types.channels.market_compliance_param import MarketComplianceParam
+
 from ...types.channels.api_response_of_list_of_channel_market import APIResponseOfListOfChannelMarket
 
-__all__ = ["MarketsResource", "AsyncMarketsResource"]
+from typing import Iterable, Optional
 
+from ...types.channels.sms_number_request_param import SMSNumberRequestParam
+
+from ...types.channels.api_response_of_market_numbers import APIResponseOfMarketNumbers
+
+from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from typing_extensions import Literal, overload
+from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ...types.channels import market_update_params
+from ...types.channels import market_add_numbers_params
+from ...types.channels import market_list_numbers_params
+from ...types.channels import market_replace_numbers_params
+from ...types.channels import MarketCompliance
+
+__all__ = ["MarketsResource", "AsyncMarketsResource"]
 
 class MarketsResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -45,7 +53,6 @@ class MarketsResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def with_raw_response(self) -> MarketsResourceWithRawResponse:
         """
@@ -65,20 +72,18 @@ class MarketsResource(SyncAPIResource):
         """
         return MarketsResourceWithStreamingResponse(self)
 
-    def retrieve(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    def retrieve(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Reads one market you send in — its sender, where that sender stands, and
         everything its compliance holds.
@@ -136,37 +141,41 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    def update(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        compliance: MarketComplianceParam | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    def update(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    compliance: MarketComplianceParam | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Supplies the market's identity or its answers, and its documents, and answers
         with the market as stored — the same shape `GET` on this path returns.
@@ -190,12 +199,13 @@ class MarketsResource(SyncAPIResource):
         { "compliance": { "brand": { "contact_phone": "+12125550123" } } }
         ```
 
-        | Body                           | Effect                                                       |
-        | ------------------------------ | ------------------------------------------------------------ |
-        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own |
-        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own              |
-        | `"brand": null`                | the same thing, said the short way                           |
-        | key omitted                    | left exactly as it is                                        |
+        | Body                           | Effect                                                                                                                  |
+        | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own                                                            |
+        | `"brand": { "field": null }`   | clears that field of your own; a field the brand must have is `400`                                                     |
+        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
+        | `"brand": null`                | the same thing, said the short way                                                                                      |
+        | key omitted                    | left exactly as it is                                                                                                   |
 
         The brand read on this path, its `id` and `vetting` included, can be sent back
         unchanged: both are read-only and ignored.
@@ -246,8 +256,8 @@ class MarketsResource(SyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -258,47 +268,41 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._patch(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            body=maybe_transform(
-                {
-                    "compliance": compliance,
-                    "sandbox": sandbox,
-                },
-                market_update_params.MarketUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "compliance": compliance,
+                "sandbox": sandbox,
+            }, market_update_params.MarketUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    def list(
-        self,
-        channel: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfListOfChannelMarket:
+    def list(self,
+    channel: Literal["sms"],
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfChannelMarket:
         """
         Every market you send SMS in, each with its sender, where that sender stands,
         and what its compliance holds.
@@ -320,34 +324,34 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/channels/{channel}", channel=channel),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfListOfChannelMarket,
         )
 
-    def add_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
-        idempotency_key: str,
-        campaign_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    def add_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    numbers: Iterable[SMSNumberRequestParam],
+    idempotency_key: str,
+    campaign_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """Adds numbers to a market you hold.
 
         They are **added** to what it already asks
@@ -387,14 +391,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -405,53 +409,45 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            body=maybe_transform(
-                {
-                    "numbers": numbers,
-                    "campaign_id": campaign_id,
-                    "sandbox": sandbox,
-                },
-                market_add_numbers_params.MarketAddNumbersParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            body=maybe_transform({
+                "numbers": numbers,
+                "campaign_id": campaign_id,
+                "sandbox": sandbox,
+            }, market_add_numbers_params.MarketAddNumbersParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    def list_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        campaign_id: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfMarketNumbers:
+    def list_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    campaign_id: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMarketNumbers:
         """
         Every number you hold in one market (country and sender type): `ACTIVE` once it
         can send, `PROVISIONING` while it is still to be assigned (it then has no
@@ -473,44 +469,44 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform({"campaign_id": campaign_id}, market_list_numbers_params.MarketListNumbersParams),
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "campaign_id": campaign_id
+            }, market_list_numbers_params.MarketListNumbersParams)),
             cast_to=APIResponseOfMarketNumbers,
         )
 
-    def replace_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
-        campaign_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    def replace_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    numbers: Iterable[SMSNumberRequestParam],
+    campaign_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Replaces the numbers a market you hold asks for — their area codes and counts —
         with the list you send. To add to them instead, use `POST` on this path.
@@ -547,14 +543,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -565,38 +561,31 @@ class MarketsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._patch(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            body=maybe_transform(
-                {
-                    "numbers": numbers,
-                    "campaign_id": campaign_id,
-                    "sandbox": sandbox,
-                },
-                market_replace_numbers_params.MarketReplaceNumbersParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            body=maybe_transform({
+                "numbers": numbers,
+                "campaign_id": campaign_id,
+                "sandbox": sandbox,
+            }, market_replace_numbers_params.MarketReplaceNumbersParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
-
 
 class AsyncMarketsResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -611,7 +600,6 @@ class AsyncMarketsResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncMarketsResourceWithRawResponse:
         """
@@ -631,20 +619,18 @@ class AsyncMarketsResource(AsyncAPIResource):
         """
         return AsyncMarketsResourceWithStreamingResponse(self)
 
-    async def retrieve(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    async def retrieve(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Reads one market you send in — its sender, where that sender stands, and
         everything its compliance holds.
@@ -702,37 +688,41 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    async def update(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        compliance: MarketComplianceParam | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    async def update(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    compliance: MarketComplianceParam | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Supplies the market's identity or its answers, and its documents, and answers
         with the market as stored — the same shape `GET` on this path returns.
@@ -756,12 +746,13 @@ class AsyncMarketsResource(AsyncAPIResource):
         { "compliance": { "brand": { "contact_phone": "+12125550123" } } }
         ```
 
-        | Body                           | Effect                                                       |
-        | ------------------------------ | ------------------------------------------------------------ |
-        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own |
-        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own              |
-        | `"brand": null`                | the same thing, said the short way                           |
-        | key omitted                    | left exactly as it is                                        |
+        | Body                           | Effect                                                                                                                  |
+        | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own                                                            |
+        | `"brand": { "field": null }`   | clears that field of your own; a field the brand must have is `400`                                                     |
+        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
+        | `"brand": null`                | the same thing, said the short way                                                                                      |
+        | key omitted                    | left exactly as it is                                                                                                   |
 
         The brand read on this path, its `id` and `vetting` included, can be sent back
         unchanged: both are read-only and ignored.
@@ -812,8 +803,8 @@ class AsyncMarketsResource(AsyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -824,47 +815,41 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._patch(
             path_template("/v3/channels/{channel}/{country}/{type}", channel=channel, country=country, type=type),
-            body=await async_maybe_transform(
-                {
-                    "compliance": compliance,
-                    "sandbox": sandbox,
-                },
-                market_update_params.MarketUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "compliance": compliance,
+                "sandbox": sandbox,
+            }, market_update_params.MarketUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    async def list(
-        self,
-        channel: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfListOfChannelMarket:
+    async def list(self,
+    channel: Literal["sms"],
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfChannelMarket:
         """
         Every market you send SMS in, each with its sender, where that sender stands,
         and what its compliance holds.
@@ -886,34 +871,34 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/channels/{channel}", channel=channel),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfListOfChannelMarket,
         )
 
-    async def add_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
-        idempotency_key: str,
-        campaign_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    async def add_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    numbers: Iterable[SMSNumberRequestParam],
+    idempotency_key: str,
+    campaign_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """Adds numbers to a market you hold.
 
         They are **added** to what it already asks
@@ -953,14 +938,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -971,53 +956,45 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            body=await async_maybe_transform(
-                {
-                    "numbers": numbers,
-                    "campaign_id": campaign_id,
-                    "sandbox": sandbox,
-                },
-                market_add_numbers_params.MarketAddNumbersParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            body=await async_maybe_transform({
+                "numbers": numbers,
+                "campaign_id": campaign_id,
+                "sandbox": sandbox,
+            }, market_add_numbers_params.MarketAddNumbersParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
 
-    async def list_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        campaign_id: Optional[str] | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfMarketNumbers:
+    async def list_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    campaign_id: Optional[str] | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfMarketNumbers:
         """
         Every number you hold in one market (country and sender type): `ACTIVE` once it
         can send, `PROVISIONING` while it is still to be assigned (it then has no
@@ -1039,46 +1016,44 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform(
-                    {"campaign_id": campaign_id}, market_list_numbers_params.MarketListNumbersParams
-                ),
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=await async_maybe_transform({
+                "campaign_id": campaign_id
+            }, market_list_numbers_params.MarketListNumbersParams)),
             cast_to=APIResponseOfMarketNumbers,
         )
 
-    async def replace_numbers(
-        self,
-        type: str,
-        *,
-        channel: str,
-        country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
-        campaign_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    async def replace_numbers(self,
+    type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    *,
+    channel: Literal["sms"],
+    country: str,
+    numbers: Iterable[SMSNumberRequestParam],
+    campaign_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Replaces the numbers a market you hold asks for — their area codes and counts —
         with the list you send. To add to them instead, use `POST` on this path.
@@ -1115,14 +1090,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -1133,38 +1108,31 @@ class AsyncMarketsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not channel:
-            raise ValueError(f"Expected a non-empty value for `channel` but received {channel!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `channel` but received {channel!r}'
+          )
         if not country:
-            raise ValueError(f"Expected a non-empty value for `country` but received {country!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `country` but received {country!r}'
+          )
         if not type:
-            raise ValueError(f"Expected a non-empty value for `type` but received {type!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `type` but received {type!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._patch(
-            path_template(
-                "/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type
-            ),
-            body=await async_maybe_transform(
-                {
-                    "numbers": numbers,
-                    "campaign_id": campaign_id,
-                    "sandbox": sandbox,
-                },
-                market_replace_numbers_params.MarketReplaceNumbersParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            path_template("/v3/channels/{channel}/{country}/{type}/numbers", channel=channel, country=country, type=type),
+            body=await async_maybe_transform({
+                "numbers": numbers,
+                "campaign_id": campaign_id,
+                "sandbox": sandbox,
+            }, market_replace_numbers_params.MarketReplaceNumbersParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
-
 
 class MarketsResourceWithRawResponse:
     def __init__(self, markets: MarketsResource) -> None:
@@ -1189,7 +1157,6 @@ class MarketsResourceWithRawResponse:
             markets.replace_numbers,
         )
 
-
 class AsyncMarketsResourceWithRawResponse:
     def __init__(self, markets: AsyncMarketsResource) -> None:
         self._markets = markets
@@ -1213,7 +1180,6 @@ class AsyncMarketsResourceWithRawResponse:
             markets.replace_numbers,
         )
 
-
 class MarketsResourceWithStreamingResponse:
     def __init__(self, markets: MarketsResource) -> None:
         self._markets = markets
@@ -1236,7 +1202,6 @@ class MarketsResourceWithStreamingResponse:
         self.replace_numbers = to_streamed_response_wrapper(
             markets.replace_numbers,
         )
-
 
 class AsyncMarketsResourceWithStreamingResponse:
     def __init__(self, markets: AsyncMarketsResource) -> None:

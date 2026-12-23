@@ -2,37 +2,38 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
-from typing_extensions import Literal
-
 import httpx
 
-from .ten_dlc import (
-    TenDlcResource,
-    AsyncTenDlcResource,
-    TenDlcResourceWithRawResponse,
-    AsyncTenDlcResourceWithRawResponse,
-    TenDlcResourceWithStreamingResponse,
-    AsyncTenDlcResourceWithStreamingResponse,
-)
-from ...._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
-from ...._utils import maybe_transform, strip_not_given, async_maybe_transform
-from ...._compat import cached_property
 from ...._resource import SyncAPIResource, AsyncAPIResource
-from ...._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from ...._base_client import make_request_options
-from ....types.channels import sms_create_params
-from ....types.channels.market_compliance_param import MarketComplianceParam
-from ....types.channels.sms_number_request_param import SMSNumberRequestParam
+
+from .ten_dlc import TenDlcResource, AsyncTenDlcResource, TenDlcResourceWithRawResponse, AsyncTenDlcResourceWithRawResponse, TenDlcResourceWithStreamingResponse, AsyncTenDlcResourceWithStreamingResponse
+
+from ...._compat import cached_property
+
 from ....types.channels.api_response_of_channel_market import APIResponseOfChannelMarket
 
-__all__ = ["SMSResource", "AsyncSMSResource"]
+from ...._utils import strip_not_given, is_given, maybe_transform, async_maybe_transform
 
+from ...._base_client import make_request_options
+
+from typing_extensions import Literal
+
+from typing import Optional, Iterable
+
+from ...._types import SequenceNotStr, Omit, omit, NotGiven
+
+from ....types.channels.market_compliance_param import MarketComplianceParam
+
+from ....types.channels.sms_number_request_param import SMSNumberRequestParam
+
+from ...._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from typing_extensions import Literal, overload
+from ...._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ....types.channels import sms_create_params
+from ....types.channels import MarketCompliance
+
+__all__ = ["SMSResource", "AsyncSMSResource"]
 
 class SMSResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -47,7 +48,6 @@ class SMSResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def ten_dlc(self) -> TenDlcResource:
         """The senders you send from, one per channel.
@@ -83,24 +83,23 @@ class SMSResource(SyncAPIResource):
         """
         return SMSResourceWithStreamingResponse(self)
 
-    def create(
-        self,
-        *,
-        number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
-        area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
-        compliance: MarketComplianceParam | Omit = omit,
-        numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        sender_value: Optional[str] | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    def create(self,
+    *,
+    country: str,
+    number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
+    compliance: MarketComplianceParam | Omit = omit,
+    numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    sender_value: Optional[str] | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Gives the customer a sender in one country — the first market it sends in, and
         the fifth. Two addresses, one call: `POST /v3/channels/sms` with `country` and
@@ -190,9 +189,15 @@ class SMSResource(SyncAPIResource):
         sender type in a country you already send in is fine** — `US TOLL_FREE`
         alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
 
-        One exception: while a market's sender type is still unassigned, adding any type
-        to that country is `409`, because the market you have may be about to become the
-        one you asked for.
+        An unassigned market normally blocks a second request in that country with
+        `409`. US `TEN_DLC` can take over an unassigned US market. Supplying an
+        inherited identity can return `400`. Otherwise this call opens the market in its
+        place as for a customer with no US market. Only when the brand is already
+        submitted for review and no campaign is held or inherited is the market recorded
+        as `TEN_DLC` and answered `409` instead, naming the routes that complete it —
+        `PATCH /v3/channels/sms/US/TEN_DLC` for the brand and
+        `POST /v3/channels/sms/US/TEN_DLC/campaigns` for the campaign; a campaign in the
+        request is not read then.
 
         Returns **the market**, in the shape `GET` and `PATCH` on
         `/v3/channels/sms/{country}/{type}` use — so what this answers can be read back
@@ -205,6 +210,8 @@ class SMSResource(SyncAPIResource):
         profiles.
 
         Args:
+          country: ISO 3166-1 alpha-2 country.
+
           number_type: Sender type. Decides the provisioning flow and what compliance is asked for.
 
               [Required] so the published document says so. The validator has always demanded
@@ -240,8 +247,8 @@ class SMSResource(SyncAPIResource):
               can delay or prevent the fill.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
@@ -250,13 +257,13 @@ class SMSResource(SyncAPIResource):
 
               Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
               validated against country the same way area_codes is and may appear once, and at
-              most one entry may leave area_code out. On a LOCAL market you already hold, this
-              adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-              approved, not at request time. Not available when the profile inherits the
-              organization's campaign.
+              most one entry may leave area_code out. For an existing LOCAL market this call
+              returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+              assigned when the campaign is approved. Not available when the profile inherits
+              the organization's campaign. The sum of all quantities must not exceed 49.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
               ALPHANUMERIC; optional for carrier-assigned types, which are procured
@@ -270,34 +277,24 @@ class SMSResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             "/v3/channels/sms",
-            body=maybe_transform(
-                {
-                    "number_type": number_type,
-                    "area_codes": area_codes,
-                    "compliance": compliance,
-                    "numbers": numbers,
-                    "sandbox": sandbox,
-                    "sender_value": sender_value,
-                },
-                sms_create_params.SMSCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "country": country,
+                "number_type": number_type,
+                "area_codes": area_codes,
+                "compliance": compliance,
+                "numbers": numbers,
+                "sandbox": sandbox,
+                "sender_value": sender_value,
+            }, sms_create_params.SMSCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
-
 
 class AsyncSMSResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -312,7 +309,6 @@ class AsyncSMSResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def ten_dlc(self) -> AsyncTenDlcResource:
         """The senders you send from, one per channel.
@@ -348,24 +344,23 @@ class AsyncSMSResource(AsyncAPIResource):
         """
         return AsyncSMSResourceWithStreamingResponse(self)
 
-    async def create(
-        self,
-        *,
-        number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
-        area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
-        compliance: MarketComplianceParam | Omit = omit,
-        numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        sender_value: Optional[str] | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfChannelMarket:
+    async def create(self,
+    *,
+    country: str,
+    number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
+    area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
+    compliance: MarketComplianceParam | Omit = omit,
+    numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    sender_value: Optional[str] | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfChannelMarket:
         """
         Gives the customer a sender in one country — the first market it sends in, and
         the fifth. Two addresses, one call: `POST /v3/channels/sms` with `country` and
@@ -455,9 +450,15 @@ class AsyncSMSResource(AsyncAPIResource):
         sender type in a country you already send in is fine** — `US TOLL_FREE`
         alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
 
-        One exception: while a market's sender type is still unassigned, adding any type
-        to that country is `409`, because the market you have may be about to become the
-        one you asked for.
+        An unassigned market normally blocks a second request in that country with
+        `409`. US `TEN_DLC` can take over an unassigned US market. Supplying an
+        inherited identity can return `400`. Otherwise this call opens the market in its
+        place as for a customer with no US market. Only when the brand is already
+        submitted for review and no campaign is held or inherited is the market recorded
+        as `TEN_DLC` and answered `409` instead, naming the routes that complete it —
+        `PATCH /v3/channels/sms/US/TEN_DLC` for the brand and
+        `POST /v3/channels/sms/US/TEN_DLC/campaigns` for the campaign; a campaign in the
+        request is not read then.
 
         Returns **the market**, in the shape `GET` and `PATCH` on
         `/v3/channels/sms/{country}/{type}` use — so what this answers can be read back
@@ -470,6 +471,8 @@ class AsyncSMSResource(AsyncAPIResource):
         profiles.
 
         Args:
+          country: ISO 3166-1 alpha-2 country.
+
           number_type: Sender type. Decides the provisioning flow and what compliance is asked for.
 
               [Required] so the published document says so. The validator has always demanded
@@ -505,8 +508,8 @@ class AsyncSMSResource(AsyncAPIResource):
               can delay or prevent the fill.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
@@ -515,13 +518,13 @@ class AsyncSMSResource(AsyncAPIResource):
 
               Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
               validated against country the same way area_codes is and may appear once, and at
-              most one entry may leave area_code out. On a LOCAL market you already hold, this
-              adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-              approved, not at request time. Not available when the profile inherits the
-              organization's campaign.
+              most one entry may leave area_code out. For an existing LOCAL market this call
+              returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+              assigned when the campaign is approved. Not available when the profile inherits
+              the organization's campaign. The sum of all quantities must not exceed 49.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
               ALPHANUMERIC; optional for carrier-assigned types, which are procured
@@ -535,34 +538,24 @@ class AsyncSMSResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             "/v3/channels/sms",
-            body=await async_maybe_transform(
-                {
-                    "number_type": number_type,
-                    "area_codes": area_codes,
-                    "compliance": compliance,
-                    "numbers": numbers,
-                    "sandbox": sandbox,
-                    "sender_value": sender_value,
-                },
-                sms_create_params.SMSCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "country": country,
+                "number_type": number_type,
+                "area_codes": area_codes,
+                "compliance": compliance,
+                "numbers": numbers,
+                "sandbox": sandbox,
+                "sender_value": sender_value,
+            }, sms_create_params.SMSCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfChannelMarket,
         )
-
 
 class SMSResourceWithRawResponse:
     def __init__(self, sms: SMSResource) -> None:
@@ -588,7 +581,6 @@ class SMSResourceWithRawResponse:
         """
         return TenDlcResourceWithRawResponse(self._sms.ten_dlc)
 
-
 class AsyncSMSResourceWithRawResponse:
     def __init__(self, sms: AsyncSMSResource) -> None:
         self._sms = sms
@@ -613,7 +605,6 @@ class AsyncSMSResourceWithRawResponse:
         """
         return AsyncTenDlcResourceWithRawResponse(self._sms.ten_dlc)
 
-
 class SMSResourceWithStreamingResponse:
     def __init__(self, sms: SMSResource) -> None:
         self._sms = sms
@@ -637,7 +628,6 @@ class SMSResourceWithStreamingResponse:
         Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
         """
         return TenDlcResourceWithStreamingResponse(self._sms.ten_dlc)
-
 
 class AsyncSMSResourceWithStreamingResponse:
     def __init__(self, sms: AsyncSMSResource) -> None:

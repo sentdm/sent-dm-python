@@ -1,14 +1,18 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from typing_extensions import Literal
+from typing import Union, Optional, List
 
-from ..._models import BaseModel
-from .sms_number import SMSNumber
 from .supplied_compliance import SuppliedCompliance
 
-__all__ = ["ChannelMarket"]
+from typing_extensions import TypeAliasType, TypeAlias, Literal
 
+from ..._models import BaseModel
+
+from .sms_number import SMSNumber
+
+__all__ = ["ChannelMarket", "Compliance"]
+
+Compliance: TypeAlias = Union[SuppliedCompliance, Optional[object], None]
 
 class ChannelMarket(BaseModel):
     """
@@ -20,26 +24,11 @@ class ChannelMarket(BaseModel):
     a profile can be live in one country and mid-registration in another — and each carries what it still owes,
     rather than that being reported in a separate array a caller has to join on.
     """
-
-    compliance: Optional[SuppliedCompliance] = None
+    compliance: Optional[Compliance] = None
     """
-    What a market has been given: the identity it registers under, its programme,
-    and any documents attached.
-
-    What it does not carry is what the market asks for. That is the subject of GET
-    /v3/compliance/requirements, and it is the same answer for every caller — a
-    description of what a compliance regime wants, not a record of one customer's
-    progress through it. It was reported here as well for a while, which put the
-    same array in six response shapes and left a caller deciding which of two
-    sources to believe.
-
-    Present on a list read for markets that register (carrying brand and campaign),
-    but with documents absent — documents are not fetched for a list, because a
-    catalog lookup and a document read per market would multiply across a page.
-    Absent documents is distinct from an empty list: absent says they were not
-    fetched; empty says the market has been given none. The parent object is null
-    only when the market registers with nobody and compliance was not computed —
-    nothing to show at all.
+    Channel reads, including lists, can include this market's identity and
+    documents. Sender profile responses put compliance at the profile root and leave
+    this field unset.
     """
 
     country: Optional[str] = None
@@ -72,7 +61,7 @@ class ChannelMarket(BaseModel):
     status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE", "INACTIVE"]] = None
     """
     Where this market's sender stands, in terms of who is holding it up —
-    PROVISIONING, ACTION_NEEDED, PENDING_REVIEW or ACTIVE. Read-only.
+    PROVISIONING, ACTION_NEEDED, PENDING_REVIEW, ACTIVE or INACTIVE. Read-only.
 
     Resolved rather than reported raw: a live sender reads ACTIVE whatever it still
     owes, a market with outstanding requirements or an open resubmission request

@@ -1,15 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from ..._models import BaseModel
+
+from typing import Optional
 
 __all__ = ["SuppliedDocument"]
 
-
 class SuppliedDocument(BaseModel):
     """A document a market asked for and has been given."""
-
     document_id: Optional[str] = None
     """Identifier of the upload, for fetching it back through the documents endpoints."""
 

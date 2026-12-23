@@ -2,16 +2,25 @@
 
 from __future__ import annotations
 
-from typing_extensions import TypedDict
+from typing_extensions import Literal, TypedDict, TypeAliasType, TypeAlias
 
-__all__ = ["CallParticipantTargetParam"]
+from typing import Union
 
+__all__ = ["CallParticipantTargetParam", "UnionMember0", "UnionMember1"]
 
-class CallParticipantTargetParam(TypedDict, total=False):
-    """A participant to add to a call"""
+class UnionMember0(TypedDict, total=False):
+    kind: Literal["number"]
 
-    kind: str
+    value: str
+    """For user, an identity matching ^[A-Za-z0-9_-]{1,200}$.
+
+    For number, an E.164 phone number.
+    """
+
+class UnionMember1(TypedDict, total=False):
+    kind: Literal["user", "number"]
     """user for one of your app users, number for a phone number"""
 
     value: str
-    """The app user's identity, or the phone number in E.164 format"""
+
+CallParticipantTargetParam: TypeAlias = Union[UnionMember0, UnionMember1]

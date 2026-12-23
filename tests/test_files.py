@@ -4,7 +4,7 @@ import anyio
 import pytest
 from dirty_equals import IsDict, IsList, IsBytes, IsTuple
 
-from sent_dm._files import to_httpx_files, deepcopy_with_paths, async_to_httpx_files
+from sent_dm._files import async_to_httpx_files, deepcopy_with_paths, to_httpx_files
 from sent_dm._utils import extract_files
 
 readme_path = Path(__file__).parent.parent.joinpath("README.md")

@@ -4,7 +4,6 @@ from .._models import BaseModel
 
 __all__ = ["TemplateHeaderLocation"]
 
-
 class TemplateHeaderLocation(BaseModel):
     """The map pin a location header drops.
 
@@ -12,7 +11,6 @@ class TemplateHeaderLocation(BaseModel):
     {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
     default a StaticResource header falls back to at send.
     """
-
     address: str
 
     latitude: str

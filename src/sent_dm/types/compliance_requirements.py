@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from .._models import BaseModel
+
+from typing import Optional, List
+
 from .compliance_setup_step import ComplianceSetupStep
 
 __all__ = ["ComplianceRequirements"]
-
 
 class ComplianceRequirements(BaseModel):
     """
     Everything a market expects of a sender, for one channel, country and sender type.
     """
-
     channel: Optional[str] = None
     """Channel the requirements apply to — sms, whatsapp or rcs.
 
@@ -28,10 +27,9 @@ class ComplianceRequirements(BaseModel):
     """ISO 3166-1 alpha-2 country the requirements apply to."""
 
     required: Optional[bool] = None
-    """Whether this market demands anything before a sender can be registered.
-
-    When false, the compliance array may be omitted entirely and the profile is
-    ready once provisioned.
+    """
+    True when the requirements list is nonempty, even if every entry is optional.
+    Supply answers in a compliance object keyed by requirement name.
     """
 
     requirements: Optional[List["ComplianceRequirement"]] = None
@@ -49,19 +47,10 @@ class ComplianceRequirements(BaseModel):
     """
 
     setup: Optional[List[ComplianceSetupStep]] = None
-    """
-    The calls that set this market up, in the order they have to be made, each
-    carrying a body that can be sent as it stands.
+    """One channel step.
 
-    This is the answer to "what do I actually do". Requirements describes each value
-    the market wants; this assembles those descriptions into the requests that
-    supply them, so a caller — or an agent acting for one — copies a body out and
-    sends it rather than building one from a table.
-
-    The last step is always the channel itself, and it is where the regime's own
-    values are supplied. The one before it, where there is one, is the brand a
-    registering market files against — so it is a step of its own and the channel
-    call refuses until it exists. A market that registers with nobody has one step.
+    Fill in the required values and POST to /v3/channels/sms. Include brand identity
+    under compliance.brand in the same request when needed.
     """
 
     type: Optional[str] = None
@@ -73,6 +62,5 @@ class ComplianceRequirements(BaseModel):
     today, and publishing a shape the API never sends is the same mistake as
     publishing a field it does not have.
     """
-
 
 from .compliance_requirement import ComplianceRequirement

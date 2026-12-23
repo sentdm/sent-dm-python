@@ -1,12 +1,16 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from .._models import BaseModel
 from .inbound_message_event_payload import InboundMessageEventPayload
 
-__all__ = ["InboundMessageEvent"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .._models import BaseModel
+
+__all__ = ["InboundMessageEvent", "Payload"]
+
+Payload: TypeAlias = Union[InboundMessageEventPayload, Optional[object], None]
 
 class InboundMessageEvent(BaseModel):
     """The envelope Sent POSTs to a subscribed webhook endpoint.
@@ -14,7 +18,6 @@ class InboundMessageEvent(BaseModel):
     Every event shares this shape and
     varies only in Payload.
     """
-
     event: Optional[str] = None
     """
     The specific event within the family, for example message.delivered,
@@ -28,14 +31,15 @@ class InboundMessageEvent(BaseModel):
     Route on this first, then on event for the specific change.
     """
 
-    payload: Optional[InboundMessageEventPayload] = None
-    """Body of a message.received event.
-
-    Delivered when a contact messages one of your numbers.
-    """
+    payload: Optional[Payload] = None
+    """The event-specific body."""
 
     request_id: Optional[str] = None
-    """The event-specific body."""
+    """
+    Groups every delivery that came from one action, so a subscriber can batch
+    without the feed having to send an aggregate event that averages several states.
+    Omitted on families that do not set it.
+    """
 
     timestamp: Optional[str] = None
     """When Sent emitted the event, in UTC (yyyy-MM-ddTHH:mm:ssZ).

@@ -1,27 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
 from .account import Account
-from .._models import BaseModel
-from .api_meta import APIMeta
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from .error_detail import ErrorDetail
 
-__all__ = ["APIResponseOfAccount"]
+from .._models import BaseModel
 
+from .api_meta import APIMeta
+
+__all__ = ["APIResponseOfAccount", "Data", "Error"]
+
+Data: TypeAlias = Union[Account, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfAccount(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[Account] = None
-    """
-    Account response for GET /v3/me endpoint. Returns organization (with profiles),
-    user (standalone), or profile (child of an organization) data depending on the
-    API key type. Always includes messaging channel configuration.
-    """
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

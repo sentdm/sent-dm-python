@@ -1,23 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from ..._models import BaseModel
-from ..api_meta import APIMeta
 from .voice_token import VoiceToken
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from ..error_detail import ErrorDetail
 
-__all__ = ["APIResponseOfVoiceToken"]
+from ..._models import BaseModel
 
+from ..api_meta import APIMeta
+
+__all__ = ["APIResponseOfVoiceToken", "Data", "Error"]
+
+Data: TypeAlias = Union[VoiceToken, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfVoiceToken(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[VoiceToken] = None
-    """A short-lived token your app passes to the voice client SDK to register"""
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

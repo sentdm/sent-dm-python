@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
+from typing_extensions import TypedDict, Annotated
+
 from typing import Optional
-from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
 
 __all__ = ["ComplianceRetrieveRequirementsParams"]
 
-
 class ComplianceRetrieveRequirementsParams(TypedDict, total=False):
     channel: Optional[str]
-    """Channel the sender is for: sms, whatsapp or rcs.
+    """Defaults to sms.
 
-    Defaults to sms, which is the only one answered today — the other two are 501
-    until their requirements are declared.
+    Other recognized channels, including mms, whatsapp and rcs, return 501.
     """
 
     country: Optional[str]

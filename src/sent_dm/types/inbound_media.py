@@ -1,15 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from .._models import BaseModel
+
+from typing import Optional
 
 __all__ = ["InboundMedia"]
 
-
 class InboundMedia(BaseModel):
     """One attachment on an inbound message."""
-
     hash_sha256: Optional[str] = None
     """SHA-256 of the file as the carrier declared it, when it declares one.
 

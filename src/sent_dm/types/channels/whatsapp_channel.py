@@ -1,24 +1,27 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from typing_extensions import Literal
-
 from ..._models import BaseModel
+
+from typing import Optional
+
+from typing_extensions import Literal
 
 __all__ = ["WhatsappChannel"]
 
-
 class WhatsappChannel(BaseModel):
-    """The profile's WhatsApp account. Its status is Meta's verification state."""
+    """Local WhatsApp status.
 
+    An active row is ACTIVE. Otherwise, a missing account or
+                phone number ID means ACTION_NEEDED, and having both means PROVISIONING.
+    """
     owner_business_id: Optional[str] = None
-    """Derived from the organization's shared-account listing, like SolutionId."""
+    """Owner business from the organization's shared-account listing."""
 
     phone_number_id: Optional[str] = None
     """
     The Meta phone-number id the profile sends from, or null when the account is
-    connected but no number has been named yet — which is what a provisioning status
-    means here.
+    connected but no number has been named yet. Select a number to resolve
+    ACTION_NEEDED.
     """
 
     reason: Optional[str] = None
@@ -36,14 +39,12 @@ class WhatsappChannel(BaseModel):
     """
 
     solution_id: Optional[str] = None
-    """Derived, not echoed.
+    """The organization's recorded solution for a shared account.
 
-    The request no longer accepts this — it is read off the organization's
-    shared-account listing at connect time and reported back so a caller can see
-    which partnership the account actually arrived through.
+    Null for its own account.
     """
 
-    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "PENDING_REVIEW", "ACTIVE", "INACTIVE"]] = None
+    status: Optional[Literal["PROVISIONING", "ACTION_NEEDED", "ACTIVE"]] = None
     """Read-only.
 
     Never carries a token — the row holds that and it is not returned. ACTION_NEEDED

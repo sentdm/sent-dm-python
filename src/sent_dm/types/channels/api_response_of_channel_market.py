@@ -1,33 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from ..._models import BaseModel
-from ..api_meta import APIMeta
-from ..error_detail import ErrorDetail
 from .channel_market import ChannelMarket
 
-__all__ = ["APIResponseOfChannelMarket"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from ..error_detail import ErrorDetail
+
+from ..._models import BaseModel
+
+from ..api_meta import APIMeta
+
+__all__ = ["APIResponseOfChannelMarket", "Data", "Error"]
+
+Data: TypeAlias = Union[ChannelMarket, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class APIResponseOfChannelMarket(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[ChannelMarket] = None
-    """
-    One market the profile sends in on a channel — its sender, where that sender
-    stands, and what the market wants. Named for no one channel, as the routes it
-    answers are not (/v3/channels/{channel}/{country}/{type}); SMS is the channel
-    with markets today.
-
-    A profile may send in several: it is a tenant, not a market. Each carries its
-    own status, because a profile can be live in one country and mid-registration in
-    another — and each carries what it still owes, rather than that being reported
-    in a separate array a caller has to join on.
-    """
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

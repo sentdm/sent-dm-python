@@ -2,22 +2,22 @@
 
 from __future__ import annotations
 
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import TypedDict, Required, Annotated
 
-from ..._utils import PropertyInfo
 from .campaign_data_param import CampaignDataParam
 
-__all__ = ["CampaignCreateParams"]
+from ..._utils import PropertyInfo
 
+__all__ = ["CampaignCreateParams"]
 
 class CampaignCreateParams(TypedDict, total=False):
     campaign: Required[CampaignDataParam]
     """Campaign data for create or update operation"""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

@@ -1,17 +1,18 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-
 from .._models import BaseModel
-from .tcr_vertical import TcrVertical
+
+from typing import Optional, List
+
+from typing_extensions import Literal
+
 from .destination_country import DestinationCountry
-from .tcr_brand_relationship import TcrBrandRelationship
 
 __all__ = ["BrandCompliance"]
 
-
 class BrandCompliance(BaseModel):
-    brand_relationship: Optional[TcrBrandRelationship] = None
+    brand_relationship: Optional[Literal["BASIC_ACCOUNT", "MEDIUM_ACCOUNT", "LARGE_ACCOUNT", "SMALL_ACCOUNT", "KEY_ACCOUNT"]] = None
+    """Brand relationship level with TCR"""
 
     destination_countries: Optional[List[DestinationCountry]] = None
     """List of destination countries for messaging"""
@@ -38,4 +39,5 @@ class BrandCompliance(BaseModel):
     wrong.
     """
 
-    vertical: Optional[TcrVertical] = None
+    vertical: Optional[Literal["PROFESSIONAL", "REAL_ESTATE", "HEALTHCARE", "HUMAN_RESOURCES", "ENERGY", "ENTERTAINMENT", "RETAIL", "TRANSPORTATION", "AGRICULTURE", "INSURANCE", "POSTAL", "EDUCATION", "HOSPITALITY", "FINANCIAL", "POLITICAL", "GAMBLING", "LEGAL", "CONSTRUCTION", "NGO", "MANUFACTURING", "GOVERNMENT", "TECHNOLOGY", "COMMUNICATION"]] = None
+    """Business vertical/industry category"""

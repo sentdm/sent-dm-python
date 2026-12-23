@@ -2,26 +2,29 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import httpx
 
-from ..._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
-from ..._utils import maybe_transform, strip_not_given, async_maybe_transform
-from ..._compat import cached_property
 from ..._resource import SyncAPIResource, AsyncAPIResource
-from ..._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from ..._base_client import make_request_options
-from ...types.channels import whatsapp_create_params
+
+from ..._compat import cached_property
+
 from ...types.channels.api_response_of_whatsapp_channel import APIResponseOfWhatsappChannel
 
-__all__ = ["WhatsappResource", "AsyncWhatsappResource"]
+from ..._utils import strip_not_given, is_given, maybe_transform, async_maybe_transform
 
+from ..._base_client import make_request_options
+
+from typing import Optional
+
+from ..._types import Omit, omit, NotGiven
+
+from ..._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from typing_extensions import Literal, overload
+from ..._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ...types.channels import whatsapp_create_params
+
+__all__ = ["WhatsappResource", "AsyncWhatsappResource"]
 
 class WhatsappResource(SyncAPIResource):
     """The senders you send from, one per channel.
@@ -36,7 +39,6 @@ class WhatsappResource(SyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def with_raw_response(self) -> WhatsappResourceWithRawResponse:
         """
@@ -56,25 +58,24 @@ class WhatsappResource(SyncAPIResource):
         """
         return WhatsappResourceWithStreamingResponse(self)
 
-    def create(
-        self,
-        *,
-        phone_number_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        waba_id: str | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfWhatsappChannel:
+    def create(self,
+    *,
+    phone_number_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    waba_id: str | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWhatsappChannel:
         """
         Connects a WhatsApp Business Account shared with us through a Multi-Partner
         Solution to the calling sender profile. Send `x-profile-id` for the profile the
-        account belongs to.
+        account belongs to. Sandbox checks the profile and simulates the connection
+        without contacting Meta.
 
         **Two fields, because everything else is derived.** `waba_id` says which of your
         organization's shared accounts this is — you hold one per client, and nothing
@@ -110,8 +111,8 @@ class WhatsappResource(SyncAPIResource):
               Optional: omit it to connect the account and settle the number later. Nothing
               picks one on your behalf.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           waba_id: WhatsApp Business Account id — one of the accounts shared into your
               organization. Required: the organization holds one per client, and nothing but
@@ -125,31 +126,20 @@ class WhatsappResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             "/v3/channels/whatsapp",
-            body=maybe_transform(
-                {
-                    "phone_number_id": phone_number_id,
-                    "sandbox": sandbox,
-                    "waba_id": waba_id,
-                },
-                whatsapp_create_params.WhatsappCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "phone_number_id": phone_number_id,
+                "sandbox": sandbox,
+                "waba_id": waba_id,
+            }, whatsapp_create_params.WhatsappCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfWhatsappChannel,
         )
-
 
 class AsyncWhatsappResource(AsyncAPIResource):
     """The senders you send from, one per channel.
@@ -164,7 +154,6 @@ class AsyncWhatsappResource(AsyncAPIResource):
 
     Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncWhatsappResourceWithRawResponse:
         """
@@ -184,25 +173,24 @@ class AsyncWhatsappResource(AsyncAPIResource):
         """
         return AsyncWhatsappResourceWithStreamingResponse(self)
 
-    async def create(
-        self,
-        *,
-        phone_number_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        waba_id: str | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfWhatsappChannel:
+    async def create(self,
+    *,
+    phone_number_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    waba_id: str | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfWhatsappChannel:
         """
         Connects a WhatsApp Business Account shared with us through a Multi-Partner
         Solution to the calling sender profile. Send `x-profile-id` for the profile the
-        account belongs to.
+        account belongs to. Sandbox checks the profile and simulates the connection
+        without contacting Meta.
 
         **Two fields, because everything else is derived.** `waba_id` says which of your
         organization's shared accounts this is — you hold one per client, and nothing
@@ -238,8 +226,8 @@ class AsyncWhatsappResource(AsyncAPIResource):
               Optional: omit it to connect the account and settle the number later. Nothing
               picks one on your behalf.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           waba_id: WhatsApp Business Account id — one of the accounts shared into your
               organization. Required: the organization holds one per client, and nothing but
@@ -253,31 +241,20 @@ class AsyncWhatsappResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             "/v3/channels/whatsapp",
-            body=await async_maybe_transform(
-                {
-                    "phone_number_id": phone_number_id,
-                    "sandbox": sandbox,
-                    "waba_id": waba_id,
-                },
-                whatsapp_create_params.WhatsappCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "phone_number_id": phone_number_id,
+                "sandbox": sandbox,
+                "waba_id": waba_id,
+            }, whatsapp_create_params.WhatsappCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfWhatsappChannel,
         )
-
 
 class WhatsappResourceWithRawResponse:
     def __init__(self, whatsapp: WhatsappResource) -> None:
@@ -287,7 +264,6 @@ class WhatsappResourceWithRawResponse:
             whatsapp.create,
         )
 
-
 class AsyncWhatsappResourceWithRawResponse:
     def __init__(self, whatsapp: AsyncWhatsappResource) -> None:
         self._whatsapp = whatsapp
@@ -296,7 +272,6 @@ class AsyncWhatsappResourceWithRawResponse:
             whatsapp.create,
         )
 
-
 class WhatsappResourceWithStreamingResponse:
     def __init__(self, whatsapp: WhatsappResource) -> None:
         self._whatsapp = whatsapp
@@ -304,7 +279,6 @@ class WhatsappResourceWithStreamingResponse:
         self.create = to_streamed_response_wrapper(
             whatsapp.create,
         )
-
 
 class AsyncWhatsappResourceWithStreamingResponse:
     def __init__(self, whatsapp: AsyncWhatsappResource) -> None:

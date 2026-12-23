@@ -2,32 +2,39 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Required, Annotated
 
 from .._utils import PropertyInfo
 
-__all__ = ["SenderProfileUpdateParams"]
+from .mutation_request_param import MutationRequestParam
 
+__all__ = ["SenderProfileUpdateParams", "Body"]
 
 class SenderProfileUpdateParams(TypedDict, total=False):
-    description: Optional[str]
+    body: Required[Body]
+    """Changes a sender profile's own attributes.
 
-    name: str
+    Only the profile's own attributes. Its identity, its markets and its compliance
+    each get a sub-resource of their own; accepting them here as well would give
+    every one of those fields two writers with different validation, and no way to
+    say which won.
 
-    notifications: Optional[str]
+    Supply at least one change. Omitted fields keep their values. Only description
+    can be cleared with null. Name, short_name and notifications must have a value
+    when supplied.
     """
-    Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
-    ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be
-    one of those.
-    """
-
-    sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
-    """
-
-    short_name: Optional[str]
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
+
+class Body(MutationRequestParam, total=False):
+    """
+    Changes a sender profile's own attributes.
+
+    Only the profile's own attributes. Its identity, its markets and its compliance each get a
+    sub-resource of their own; accepting them here as well would give every one of those fields two writers
+    with different validation, and no way to say which won.
+
+    Supply at least one change. Omitted fields keep their values. Only description can be
+    cleared with null. Name, short_name and notifications must have a value when supplied.
+    """
+    pass

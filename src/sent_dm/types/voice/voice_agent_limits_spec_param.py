@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import TypedDict
 
 from ..._types import SequenceNotStr
 
-__all__ = ["VoiceAgentLimitsSpecParam"]
+from typing_extensions import TypedDict
 
+__all__ = ["VoiceAgentLimitsSpecParam"]
 
 class VoiceAgentLimitsSpecParam(TypedDict, total=False):
     allowed_countries: Optional[SequenceNotStr[str]]
@@ -21,4 +21,8 @@ class VoiceAgentLimitsSpecParam(TypedDict, total=False):
     """The longest a call may last, 60 to 14,400 seconds. Default 3,600."""
 
     max_concurrent_calls: Optional[int]
-    """How many calls the agent may have going at once, from 1. Default 10."""
+    """Maximum: the lower of the account and server caps, at least one.
+
+    Defaults to 10 or that maximum if smaller. PATCH can retain an existing value
+    above a reduced cap.
+    """

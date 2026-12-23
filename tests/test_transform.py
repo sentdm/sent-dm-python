@@ -8,7 +8,7 @@ from typing_extensions import Required, Annotated, TypedDict
 
 import pytest
 
-from sent_dm._types import Base64FileInput, omit, not_given
+from sent_dm._types import not_given, omit, Base64FileInput
 from sent_dm._utils import (
     PropertyInfo,
     transform as _transform,

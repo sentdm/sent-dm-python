@@ -2,33 +2,37 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import httpx
 
-from ...._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
-from ...._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
-from ...._compat import cached_property
 from ...._resource import SyncAPIResource, AsyncAPIResource
-from ...._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
+
+from ...._compat import cached_property
+
+from ...._utils import path_template, strip_not_given, is_given, maybe_transform, async_maybe_transform
+
 from ...._base_client import make_request_options
-from ....types.voice.calls import (
-    participant_add_params,
-    participant_remove_params,
-    participant_update_params,
-    participant_remove_all_params,
-)
-from ....types.voice.api_response_of_call import APIResponseOfCall
-from ....types.voice.calls.call_participant_target_param import CallParticipantTargetParam
+
+from ...._types import Omit, omit, NotGiven
+
 from ....types.voice.calls.api_response_of_list_of_call_participant import APIResponseOfListOfCallParticipant
 
-__all__ = ["ParticipantsResource", "AsyncParticipantsResource"]
+from ....types.voice.api_response_of_call import APIResponseOfCall
 
+from typing import Optional
+
+from ....types.voice.calls.call_participant_target_param import CallParticipantTargetParam
+
+from ...._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from typing_extensions import Literal, overload
+from ...._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ....types.voice.calls import participant_update_params
+from ....types.voice.calls import participant_add_params
+from ....types.voice.calls import participant_remove_params
+from ....types.voice.calls import participant_remove_all_params
+from ....types.voice.calls import CallParticipantTarget
+
+__all__ = ["ParticipantsResource", "AsyncParticipantsResource"]
 
 class ParticipantsResource(SyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -39,7 +43,6 @@ class ParticipantsResource(SyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
-
     @cached_property
     def with_raw_response(self) -> ParticipantsResourceWithRawResponse:
         """
@@ -59,22 +62,20 @@ class ParticipantsResource(SyncAPIResource):
         """
         return ParticipantsResourceWithStreamingResponse(self)
 
-    def update(
-        self,
-        participant_id: str,
-        *,
-        id: str,
-        muted: bool | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def update(self,
+    participant_id: str,
+    *,
+    id: str,
+    muted: bool | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Mutes or unmutes one participant of the conference room a live call is in, named
         by the participant's own call id from the participants list: send muted true to
@@ -86,8 +87,8 @@ class ParticipantsResource(SyncAPIResource):
         Args:
           muted: true to mute the participant, false to unmute them
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -98,46 +99,38 @@ class ParticipantsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         if not participant_id:
-            raise ValueError(f"Expected a non-empty value for `participant_id` but received {participant_id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `participant_id` but received {participant_id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._patch(
             path_template("/v3/voice/calls/{id}/participants/{participant_id}", id=id, participant_id=participant_id),
-            body=maybe_transform(
-                {
-                    "muted": muted,
-                    "sandbox": sandbox,
-                },
-                participant_update_params.ParticipantUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "muted": muted,
+                "sandbox": sandbox,
+            }, participant_update_params.ParticipantUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    def list(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfListOfCallParticipant:
+    def list(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfCallParticipant:
         """
         Lists who is in the conference room one of your live calls is in: each
         participant's own call id, who they are, whether the room mutes them, and how
@@ -156,49 +149,49 @@ class ParticipantsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._get(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfListOfCallParticipant,
         )
 
-    def add(
-        self,
-        id: str,
-        *,
-        caller_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        to: CallParticipantTargetParam | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCall:
+    def add(self,
+    id: str,
+    *,
+    caller_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    to: CallParticipantTargetParam | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCall:
         """
         Dials one of your app users or a phone number into a call that is in a
-        conference room, and answers with the participant's own call record. The
-        participant is a call of their own: it has its own id, can be looked up and hung
-        up, and is billed and reported through call.completed and call.failed like any
-        other call. Every participant needs a payment method on file and a positive
-        balance. A phone participant is called from caller_id, which must be one of your
-        numbers, or from the call's owning number when omitted, and needs a destination
-        you may call. Only a call your answer connected to a conference can take
-        participants: a call connected to a user or a number answers 409.
+        conference room, and answers with the participant's own call record. Use
+        `DELETE /v3/voice/calls/{id}/participants/{participantId}` to remove an app
+        user. Hangup returns 409 for a participant without a phone leg. Every
+        participant needs a payment method on file and a positive balance. A phone
+        participant is called from caller_id, which must be one of your numbers, or from
+        the call's owning number when omitted, and needs a destination you may call.
+        Only a call your answer connected to a conference can take participants: a call
+        connected to a user or a number answers 409.
 
         Args:
           caller_id: The number shown to a phone participant as the caller, in E.164 format. Must be
               one of your numbers. The call's owning number when omitted
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           to: A participant to add to a call
 
@@ -211,46 +204,36 @@ class ParticipantsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return self._post(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            body=maybe_transform(
-                {
-                    "caller_id": caller_id,
-                    "sandbox": sandbox,
-                    "to": to,
-                },
-                participant_add_params.ParticipantAddParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "caller_id": caller_id,
+                "sandbox": sandbox,
+                "to": to,
+            }, participant_add_params.ParticipantAddParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCall,
         )
 
-    def remove(
-        self,
-        participant_id: str,
-        *,
-        id: str,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def remove(self,
+    participant_id: str,
+    *,
+    id: str,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Removes one participant from the conference room a live call is in, named by the
         participant's own call id from the participants list. Their leg ends and is
@@ -259,8 +242,8 @@ class ParticipantsResource(SyncAPIResource):
         has ended answers 409, as does a call that is not in a conference.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -271,33 +254,37 @@ class ParticipantsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         if not participant_id:
-            raise ValueError(f"Expected a non-empty value for `participant_id` but received {participant_id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `participant_id` but received {participant_id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._delete(
             path_template("/v3/voice/calls/{id}/participants/{participant_id}", id=id, participant_id=participant_id),
-            body=maybe_transform({"sandbox": sandbox}, participant_remove_params.ParticipantRemoveParams),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "sandbox": sandbox
+            }, participant_remove_params.ParticipantRemoveParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    def remove_all(
-        self,
-        id: str,
-        *,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def remove_all(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Removes every participant from the conference room a live call is in, the call
         itself included. Every leg ends and is reported through call.completed like any
@@ -305,8 +292,8 @@ class ParticipantsResource(SyncAPIResource):
         ended answers 409, as does a call that is not in a conference.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -317,18 +304,21 @@ class ParticipantsResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return self._delete(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            body=maybe_transform({"sandbox": sandbox}, participant_remove_all_params.ParticipantRemoveAllParams),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "sandbox": sandbox
+            }, participant_remove_all_params.ParticipantRemoveAllParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class AsyncParticipantsResource(AsyncAPIResource):
     """Phone calls from the numbers you hold, driven by your own callback URL.
@@ -339,7 +329,6 @@ class AsyncParticipantsResource(AsyncAPIResource):
 
     **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncParticipantsResourceWithRawResponse:
         """
@@ -359,22 +348,20 @@ class AsyncParticipantsResource(AsyncAPIResource):
         """
         return AsyncParticipantsResourceWithStreamingResponse(self)
 
-    async def update(
-        self,
-        participant_id: str,
-        *,
-        id: str,
-        muted: bool | Omit = omit,
-        sandbox: bool | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def update(self,
+    participant_id: str,
+    *,
+    id: str,
+    muted: bool | Omit = omit,
+    sandbox: bool | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Mutes or unmutes one participant of the conference room a live call is in, named
         by the participant's own call id from the participants list: send muted true to
@@ -386,8 +373,8 @@ class AsyncParticipantsResource(AsyncAPIResource):
         Args:
           muted: true to mute the participant, false to unmute them
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -398,46 +385,38 @@ class AsyncParticipantsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         if not participant_id:
-            raise ValueError(f"Expected a non-empty value for `participant_id` but received {participant_id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `participant_id` but received {participant_id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._patch(
             path_template("/v3/voice/calls/{id}/participants/{participant_id}", id=id, participant_id=participant_id),
-            body=await async_maybe_transform(
-                {
-                    "muted": muted,
-                    "sandbox": sandbox,
-                },
-                participant_update_params.ParticipantUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "muted": muted,
+                "sandbox": sandbox,
+            }, participant_update_params.ParticipantUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    async def list(
-        self,
-        id: str,
-        *,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfListOfCallParticipant:
+    async def list(self,
+    id: str,
+    *,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfListOfCallParticipant:
         """
         Lists who is in the conference room one of your live calls is in: each
         participant's own call id, who they are, whether the room mutes them, and how
@@ -456,49 +435,49 @@ class AsyncParticipantsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._get(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfListOfCallParticipant,
         )
 
-    async def add(
-        self,
-        id: str,
-        *,
-        caller_id: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        to: CallParticipantTargetParam | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfCall:
+    async def add(self,
+    id: str,
+    *,
+    caller_id: Optional[str] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    to: CallParticipantTargetParam | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfCall:
         """
         Dials one of your app users or a phone number into a call that is in a
-        conference room, and answers with the participant's own call record. The
-        participant is a call of their own: it has its own id, can be looked up and hung
-        up, and is billed and reported through call.completed and call.failed like any
-        other call. Every participant needs a payment method on file and a positive
-        balance. A phone participant is called from caller_id, which must be one of your
-        numbers, or from the call's owning number when omitted, and needs a destination
-        you may call. Only a call your answer connected to a conference can take
-        participants: a call connected to a user or a number answers 409.
+        conference room, and answers with the participant's own call record. Use
+        `DELETE /v3/voice/calls/{id}/participants/{participantId}` to remove an app
+        user. Hangup returns 409 for a participant without a phone leg. Every
+        participant needs a payment method on file and a positive balance. A phone
+        participant is called from caller_id, which must be one of your numbers, or from
+        the call's owning number when omitted, and needs a destination you may call.
+        Only a call your answer connected to a conference can take participants: a call
+        connected to a user or a number answers 409.
 
         Args:
           caller_id: The number shown to a phone participant as the caller, in E.164 format. Must be
               one of your numbers. The call's owning number when omitted
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           to: A participant to add to a call
 
@@ -511,46 +490,36 @@ class AsyncParticipantsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {
-            **strip_not_given(
-                {
-                    "Idempotency-Key": idempotency_key,
-                    "x-profile-id": x_profile_id,
-                }
-            ),
-            **(extra_headers or {}),
-        }
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key,
+            "x-profile-id": x_profile_id,
+        }), **(extra_headers or {}) }
         return await self._post(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            body=await async_maybe_transform(
-                {
-                    "caller_id": caller_id,
-                    "sandbox": sandbox,
-                    "to": to,
-                },
-                participant_add_params.ParticipantAddParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "caller_id": caller_id,
+                "sandbox": sandbox,
+                "to": to,
+            }, participant_add_params.ParticipantAddParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfCall,
         )
 
-    async def remove(
-        self,
-        participant_id: str,
-        *,
-        id: str,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def remove(self,
+    participant_id: str,
+    *,
+    id: str,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Removes one participant from the conference room a live call is in, named by the
         participant's own call id from the participants list. Their leg ends and is
@@ -559,8 +528,8 @@ class AsyncParticipantsResource(AsyncAPIResource):
         has ended answers 409, as does a call that is not in a conference.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -571,33 +540,37 @@ class AsyncParticipantsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         if not participant_id:
-            raise ValueError(f"Expected a non-empty value for `participant_id` but received {participant_id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `participant_id` but received {participant_id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._delete(
             path_template("/v3/voice/calls/{id}/participants/{participant_id}", id=id, participant_id=participant_id),
-            body=await async_maybe_transform({"sandbox": sandbox}, participant_remove_params.ParticipantRemoveParams),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "sandbox": sandbox
+            }, participant_remove_params.ParticipantRemoveParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
 
-    async def remove_all(
-        self,
-        id: str,
-        *,
-        sandbox: bool | Omit = omit,
-        x_profile_id: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def remove_all(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    x_profile_id: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Removes every participant from the conference room a live call is in, the call
         itself included. Every leg ends and is reported through call.completed like any
@@ -605,8 +578,8 @@ class AsyncParticipantsResource(AsyncAPIResource):
         ended answers 409, as does a call that is not in a conference.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -617,20 +590,21 @@ class AsyncParticipantsResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
-        extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "x-profile-id": x_profile_id
+        }), **(extra_headers or {}) }
         return await self._delete(
             path_template("/v3/voice/calls/{id}/participants", id=id),
-            body=await async_maybe_transform(
-                {"sandbox": sandbox}, participant_remove_all_params.ParticipantRemoveAllParams
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "sandbox": sandbox
+            }, participant_remove_all_params.ParticipantRemoveAllParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class ParticipantsResourceWithRawResponse:
     def __init__(self, participants: ParticipantsResource) -> None:
@@ -652,7 +626,6 @@ class ParticipantsResourceWithRawResponse:
             participants.remove_all,
         )
 
-
 class AsyncParticipantsResourceWithRawResponse:
     def __init__(self, participants: AsyncParticipantsResource) -> None:
         self._participants = participants
@@ -673,7 +646,6 @@ class AsyncParticipantsResourceWithRawResponse:
             participants.remove_all,
         )
 
-
 class ParticipantsResourceWithStreamingResponse:
     def __init__(self, participants: ParticipantsResource) -> None:
         self._participants = participants
@@ -693,7 +665,6 @@ class ParticipantsResourceWithStreamingResponse:
         self.remove_all = to_streamed_response_wrapper(
             participants.remove_all,
         )
-
 
 class AsyncParticipantsResourceWithStreamingResponse:
     def __init__(self, participants: AsyncParticipantsResource) -> None:

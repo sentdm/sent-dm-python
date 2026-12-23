@@ -1,16 +1,26 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import Union, Optional, List
 
-from .._models import BaseModel
-from .mms_market import MmsMarket
 from .channels.rcs_agent import RcsAgent
-from .channels.voice_number import VoiceNumber
-from .channels.channel_market import ChannelMarket
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from .channels.whatsapp_channel import WhatsappChannel
 
-__all__ = ["ChannelsState"]
+from .._models import BaseModel
 
+from .mms_market import MmsMarket
+
+from .channels.channel_market import ChannelMarket
+
+from .channels.voice_number import VoiceNumber
+
+__all__ = ["ChannelsState", "Rcs", "Whatsapp"]
+
+Rcs: TypeAlias = Union[RcsAgent, Optional[object], None]
+
+Whatsapp: TypeAlias = Union[WhatsappChannel, Optional[object], None]
 
 class ChannelsState(BaseModel):
     """The channels a profile sends on.
@@ -18,7 +28,6 @@ class ChannelsState(BaseModel):
     SMS is a list because a profile can send in several markets; WhatsApp
     and RCS are single, because a profile has one business account and one agent.
     """
-
     customer_id: Optional[str] = None
     """
     Which customer these channels belong to — the key's own, or the profile named in
@@ -31,9 +40,7 @@ class ChannelsState(BaseModel):
     """
 
     mms: Optional[List[MmsMarket]] = None
-    """
-    The markets this profile can send MMS in, one entry per country, or empty when
-    none.
+    """One entry per MMS sender. Several senders can share a country. Empty when none.
 
     Appears alongside sms rather than replacing an entry in it: the two are separate
     senders on the same number and a caller needs to see both — a market can be live
@@ -41,7 +48,7 @@ class ChannelsState(BaseModel):
     because the market's sender-type SKU does not carry it.
     """
 
-    rcs: Optional[RcsAgent] = None
+    rcs: Optional[Rcs] = None
     """
     An RCS agent as its owner sees it: the order form back, plus where the
     submission stands.
@@ -68,5 +75,9 @@ class ChannelsState(BaseModel):
     app-originated calls fall back to.
     """
 
-    whatsapp: Optional[WhatsappChannel] = None
-    """The profile's WhatsApp account. Its status is Meta's verification state."""
+    whatsapp: Optional[Whatsapp] = None
+    """Local WhatsApp status.
+
+    An active row is ACTIVE. Otherwise, a missing account or phone number ID means
+    ACTION_NEEDED, and having both means PROVISIONING.
+    """

@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 from typing import Optional
-from typing_extensions import Required, Annotated, TypedDict
+
+from typing_extensions import TypedDict, Required, Annotated
 
 from .._utils import PropertyInfo
 
 __all__ = ["BrandContactInfoParam"]
 
-
 class BrandContactInfoParam(TypedDict, total=False):
     """Contact information for brand KYC"""
-
     name: Required[str]
     """Primary contact name (required)"""
 

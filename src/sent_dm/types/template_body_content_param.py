@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
-from typing_extensions import Required, TypedDict
+from typing import Optional, Iterable
 
 from .template_variable_param import TemplateVariableParam
 
+from typing_extensions import TypedDict
+
 __all__ = ["TemplateBodyContentParam"]
 
-
 class TemplateBodyContentParam(TypedDict, total=False):
-    template: Required[str]
+    template: str
     """The body copy, with variables written as {{index:variable}}.
 
-    Length cap depends on which channel this body belongs to:
-    TemplateContentLimits.MaxBodyLength (1024) for multiChannel, sms and whatsapp —
-    Meta's BODY limit, which a multiChannel body may be delivered under — and
-    TemplateContentLimits.MaxRcsBodyLength (3072) for an rcs body, which never
-    reaches Meta. The maxLength advertised on this schema is the 1024 one, because
-    all four channel bodies share this single schema — an rcs body between the two
-    is accepted.
+    Up to 1,024 characters for multiChannel, sms and whatsapp, 1,600 for mms and
+    3,072 for rcs. MMS may omit text when it supplies an attachment.
 
     Meta requires every variable to carry surrounding context, so a body is refused
     unless it also satisfies all of the following (enforced by

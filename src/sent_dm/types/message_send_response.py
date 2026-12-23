@@ -1,35 +1,30 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import Union, Optional
 
-from .._models import BaseModel
-from .api_meta import APIMeta
-from .error_detail import ErrorDetail
 from .message_send_result import MessageSendResult
 
-__all__ = ["MessageSendResponse"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .error_detail import ErrorDetail
+
+from .._models import BaseModel
+
+from .api_meta import APIMeta
+
+__all__ = ["MessageSendResponse", "Data", "Error"]
+
+Data: TypeAlias = Union[MessageSendResult, Optional[object], None]
+
+Error: TypeAlias = Union[ErrorDetail, Optional[object], None]
 
 class MessageSendResponse(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
+    data: Optional[Data] = None
+    """The response data (null if error)"""
 
-    data: Optional[MessageSendResult] = None
-    """The result of a multi-recipient send.
-
-    Declared here rather than in the service layer. POST /v3/messages used to
-    publish MessageSendResult — a type in Common.Services.Messaging.Contracts — so
-    the public contract was whatever the send service happened to return, and
-    changing that service for an internal reason changed the API. The service keeps
-    its result; this is what a caller sees, and the mapping between them is a
-    decision the endpoint makes.
-
-    The shape of an immediate send: it never has a scheduled_at key. A send that
-    carried scheduled_at is a ScheduledSendMessageResponse, and the endpoint decides
-    which of the two to answer with. From always returns this type.
-    """
-
-    error: Optional[ErrorDetail] = None
-    """Error information"""
+    error: Optional[Error] = None
+    """Error details. Omitted on success."""
 
     meta: Optional[APIMeta] = None
     """Request and response metadata"""

@@ -1,19 +1,37 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import Union, Optional, List
 
 from .._models import BaseModel
+
+from typing_extensions import TypeAliasType, TypeAlias
+
 from .inbound_media import InboundMedia
 
-__all__ = ["InboundMessageEventPayload"]
+__all__ = ["InboundMessageEventPayload", "FlowResponse", "FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload"]
 
+class FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(BaseModel):
+    """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
+    answers: Optional[object] = None
+    """The answers as WhatsApp returns them, keyed by the Flow's own field names."""
+
+    flow_id: Optional[str] = None
+
+    in_reply_to: Optional[str] = None
+    """
+    The Sent message whose Flow was submitted; null when the reply names none this
+    account sent.
+    """
+
+    template_id: Optional[str] = None
+
+FlowResponse: TypeAlias = Union[FlowResponseSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, Optional[object], None]
 
 class InboundMessageEventPayload(BaseModel):
     """Body of a message.received event.
 
     Delivered when a contact messages one of your numbers.
     """
-
     inbound_number: str
     """The contact's number in E.164 format, meaning the number the message came from."""
 
@@ -29,10 +47,18 @@ class InboundMessageEventPayload(BaseModel):
     currency: Optional[str] = None
     """The currency of price: always USD. Sent with price and omitted without it."""
 
+    flow_response: Optional[FlowResponse] = None
+    """WhatsApp only: what the contact submitted in a Flow.
+
+    Omitted on every other message, so their payloads keep the shape they have
+    always had.
+    """
+
     media: Optional[List[InboundMedia]] = None
     """
     Attachments the contact sent, present only on channels that carry them (mms
-    today) and omitted entirely otherwise.
+    today) and omitted otherwise. Some inbound MMS routes forward text only: their
+    attachments are unavailable both here and on the stored message.
 
     Each url points at the carrier's own copy of the file — sent.dm records where
     the attachment is, not the attachment itself. The link is unauthenticated and
@@ -52,7 +78,7 @@ class InboundMessageEventPayload(BaseModel):
     price: Optional[float] = None
     """What receiving this message was charged, in USD. Omitted when it cost nothing."""
 
-    referral: Optional[object] = None
+    referral: Union[object, Optional[object], None] = None
     """
     The ad the contact tapped to start the conversation, present only on whatsapp
     messages sent from a Click to WhatsApp ad and omitted entirely otherwise.

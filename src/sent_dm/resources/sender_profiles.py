@@ -2,35 +2,43 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import httpx
 
-from ..types import (
-    sender_profile_list_params,
-    sender_profile_create_params,
-    sender_profile_update_params,
-)
-from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
-from .._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
-from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
-from .._response import (
-    to_raw_response_wrapper,
-    to_streamed_response_wrapper,
-    async_to_raw_response_wrapper,
-    async_to_streamed_response_wrapper,
-)
-from ..pagination import SyncSenderProfilesPage, AsyncSenderProfilesPage
-from .._base_client import AsyncPaginator, make_request_options
-from ..types.sender_profile import SenderProfile
-from ..types.sender_profile_channels_param import SenderProfileChannelsParam
+
+from .._compat import cached_property
+
 from ..types.api_response_of_sender_profile import APIResponseOfSenderProfile
+
+from .._utils import strip_not_given, is_given, maybe_transform, path_template, async_maybe_transform
+
+from .._base_client import make_request_options, AsyncPaginator
+
+from typing import Optional
+
+from .._types import Omit, omit, NotGiven
+
 from ..types.channels.market_compliance_param import MarketComplianceParam
-from ..types.sender_profile_billing_request_param import SenderProfileBillingRequestParam
+
+from typing_extensions import Literal
+
+from ..types.sender_profile import SenderProfile
+
+from ..pagination import SyncSenderProfilesPage, AsyncSenderProfilesPage
+
+from .._response import to_raw_response_wrapper, async_to_raw_response_wrapper, to_streamed_response_wrapper, async_to_streamed_response_wrapper
+
+from ..types import sender_profile_create_params, sender_profile_update_params
+
+from typing_extensions import Literal, overload
+from .._types import Timeout, Headers, NotGiven, not_given, Omit, omit, NoneType, Query, Body
+from ..types import sender_profile_create_params
+from ..types import sender_profile_update_params
+from ..types import sender_profile_list_params
+from ..types import sender_profile_delete_params
+from ..types.channels import MarketCompliance
 
 __all__ = ["SenderProfilesResource", "AsyncSenderProfilesResource"]
-
 
 class SenderProfilesResource(SyncAPIResource):
     """Your customers, each sending as itself.
@@ -43,7 +51,6 @@ class SenderProfilesResource(SyncAPIResource):
 
     To act for a profile on any other resource, send `x-profile-id` with your organization key rather than looking for a parallel set of endpoints.
     """
-
     @cached_property
     def with_raw_response(self) -> SenderProfilesResourceWithRawResponse:
         """
@@ -63,26 +70,24 @@ class SenderProfilesResource(SyncAPIResource):
         """
         return SenderProfilesResourceWithStreamingResponse(self)
 
-    def create(
-        self,
-        *,
-        agent_template_id: Optional[str] | Omit = omit,
-        billing: Optional[SenderProfileBillingRequestParam] | Omit = omit,
-        channels: Optional[SenderProfileChannelsParam] | Omit = omit,
-        compliance: MarketComplianceParam | Omit = omit,
-        description: Optional[str] | Omit = omit,
-        name: str | Omit = omit,
-        notifications: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        short_name: str | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    def create(self,
+    *,
+    agent_template_id: Optional[str] | Omit = omit,
+    billing: Optional[sender_profile_create_params.Billing] | Omit = omit,
+    channels: Optional[sender_profile_create_params.Channels] | Omit = omit,
+    compliance: MarketComplianceParam | Omit = omit,
+    description: Optional[str] | Omit = omit,
+    name: str | Omit = omit,
+    notifications: Optional[Literal["ORGANIZATION", "SENDER_PROFILE", "ORGANIZATION_AND_SENDER_PROFILE"]] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    short_name: str | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """Creates a sender profile under your organization.
 
         A profile is a customer of
@@ -310,22 +315,11 @@ class SenderProfilesResource(SyncAPIResource):
               x-profile-id. Agents must be enabled for the organization. A sender profile's
               own template cannot be used: it is that profile's alone.
 
-          billing: Who pays for what a sender profile sends.
-
-              Ownership reads the same way as BrandRequest and CampaignRequest: inherit: true
-              is the organization paying; inherit: false (or an empty block) is the profile
-              paying for itself.
-
-              An absent block is the one place billing differs from brand and campaign: a
-              profile still has to be paid for, so omitting billing stores
-              ProfileAndOrganizationBilling — the profile pays first and its organization
-              covers what the profile's balance cannot (see ResolveStored). { "name": "..." }
-              stays a complete request.
-
-              Billing carries no fields of its own yet, so a profile paying for itself is {
-              "inherit": false } — or an empty block, which means the same. That is thinner
-              than brand and campaign, where supplying data is the act of owning; it becomes
-              ordinary the moment billing gains a contact or a payment method to carry.
+          billing: Who pays for what this profile sends. { "inherit": true } bills the
+              organization; { "inherit": false } (or an empty block) bills the profile only.
+              Omitting the block bills the profile first, with the organization covering what
+              the profile's balance cannot. Reads report that default as { "inherit": false };
+              GET /v3/me reports it in settings.billing_model.
 
           channels: The channels the profile sends on. Each is independently the profile's own or
               absent — none can be inherited, so none carries a mode and presence is the whole
@@ -338,8 +332,8 @@ class SenderProfilesResource(SyncAPIResource):
               in the type, and there is no later widening to break the contract.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           name: Display name for the profile. Required.
 
@@ -347,8 +341,8 @@ class SenderProfilesResource(SyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the
               Organization default.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
               letters, numbers and spaces, with at least one letter.
@@ -361,40 +355,35 @@ class SenderProfilesResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"Idempotency-Key": idempotency_key}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key
+        }), **(extra_headers or {}) }
         return self._post(
             "/v3/sender-profiles",
-            body=maybe_transform(
-                {
-                    "agent_template_id": agent_template_id,
-                    "billing": billing,
-                    "channels": channels,
-                    "compliance": compliance,
-                    "description": description,
-                    "name": name,
-                    "notifications": notifications,
-                    "sandbox": sandbox,
-                    "short_name": short_name,
-                },
-                sender_profile_create_params.SenderProfileCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "agent_template_id": agent_template_id,
+                "billing": billing,
+                "channels": channels,
+                "compliance": compliance,
+                "description": description,
+                "name": name,
+                "notifications": notifications,
+                "sandbox": sandbox,
+                "short_name": short_name,
+            }, sender_profile_create_params.SenderProfileCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    def retrieve(
-        self,
-        id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    def retrieve(self,
+    id: str,
+    *,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """
         Reads one of your sender profiles.
 
@@ -418,10 +407,9 @@ class SenderProfilesResource(SyncAPIResource):
         a vet that has none yet. A profile on your organization's brand reads your
         organization's vetting.
 
-        **There is no `campaigns` array.** Brand, campaign, and compliance documents are
-        reported at the profile root in `compliance`. A profile running on your
-        organization's campaign is asked for none of the campaign fields, so
-        `compliance.campaign` carries `{ "inherit": true }` with no campaign data.
+        Read the brand, documents and `campaigns` array under the profile's `compliance`
+        object. Inherited campaigns can include a description, message flow and use
+        cases from the organization.
 
         `api_key` is **never** returned here. It is shown once, by create.
 
@@ -438,32 +426,26 @@ class SenderProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         return self._get(
             path_template("/v3/sender-profiles/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    def update(
-        self,
-        id: str,
-        *,
-        description: Optional[str] | Omit = omit,
-        name: str | Omit = omit,
-        notifications: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        short_name: Optional[str] | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    def update(self,
+    id: str,
+    *,
+    body: sender_profile_update_params.Body,
+    idempotency_key: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """
         Changes a profile's own attributes: `name`, `short_name`, `description` and
         `notifications` (who is emailed about the profile's events — `ORGANIZATION`,
@@ -475,25 +457,26 @@ class SenderProfilesResource(SyncAPIResource):
         provisions a sender. Folding them in here would give those fields two writers
         and no way to say which one wins.
 
-        Omitting a field leaves it alone; sending `null` clears it. Those are different
-        requests, so `{}` changes nothing and is refused rather than silently accepted —
-        a caller who misspelt every field would otherwise get a `200` and an unchanged
-        profile.
-
-        `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so
-        a supplied value must be 3–11 characters of letters, numbers and spaces with at
-        least one letter.
+        Supply at least one change. Omitted fields keep their values. Only `description`
+        can be cleared with `null`. A supplied `name` must be nonblank and at most 200
+        characters. `notifications` cannot be cleared. `short_name` is the SMS sender
+        ID, so a supplied value must be 3–11 characters of letters, numbers and spaces
+        with at least one letter.
 
         Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of
         the change needs no second call to see.
 
         Args:
-          notifications: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
-              ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be
-              one of those.
+          body: Changes a sender profile's own attributes.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+              Only the profile's own attributes. Its identity, its markets and its compliance
+              each get a sub-resource of their own; accepting them here as well would give
+              every one of those fields two writers with different validation, and no way to
+              say which won.
+
+              Supply at least one change. Omitted fields keep their values. Only description
+              can be cleared with null. Name, short_name and notifications must have a value
+              when supplied.
 
           extra_headers: Send extra headers
 
@@ -504,38 +487,29 @@ class SenderProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"Idempotency-Key": idempotency_key}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key
+        }), **(extra_headers or {}) }
         return self._patch(
             path_template("/v3/sender-profiles/{id}", id=id),
-            body=maybe_transform(
-                {
-                    "description": description,
-                    "name": name,
-                    "notifications": notifications,
-                    "sandbox": sandbox,
-                    "short_name": short_name,
-                },
-                sender_profile_update_params.SenderProfileUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform(body, sender_profile_update_params.SenderProfileUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    def list(
-        self,
-        *,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> SyncSenderProfilesPage[SenderProfile]:
+    def list(self,
+    *,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> SyncSenderProfilesPage[SenderProfile]:
         """
         Lists the sender profiles under your organization, newest first, paginated with
         `page` and `page_size`.
@@ -568,34 +542,24 @@ class SenderProfilesResource(SyncAPIResource):
         """
         return self._get_api_list(
             "/v3/sender-profiles",
-            page=SyncSenderProfilesPage[SenderProfile],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "page": page,
-                        "page_size": page_size,
-                    },
-                    sender_profile_list_params.SenderProfileListParams,
-                ),
-            ),
+            page = SyncSenderProfilesPage[SenderProfile],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "page": page,
+                "page_size": page_size,
+            }, sender_profile_list_params.SenderProfileListParams)),
             model=SenderProfile,
         )
 
-    def delete(
-        self,
-        id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    def delete(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Deletes one of your sender profiles and returns `204`.
 
@@ -605,12 +569,11 @@ class SenderProfilesResource(SyncAPIResource):
 
         ## What it releases
 
-        Anything the profile still held goes with it. A **phone number** returns to our
-        inventory and can be given to whoever asks next — it does not stay reserved for
-        you, and getting the same number back afterwards is not something we can
-        promise. A **WhatsApp account of its own** is deregistered from Meta. Its
-        routing rules stop being used, so nothing sends through the profile after this
-        call.
+        Resource cleanup is best effort. Released numbers can be reassigned. A number
+        can stay assigned if cleanup fails. WhatsApp deregistration at Meta is attempted
+        only for the last live account using the number and can fail independently. With
+        `sandbox: true`, the API checks profile ownership and skips deletion and
+        cleanup.
 
         A profile that only inherits from its organization holds nothing of its own and
         releases nothing.
@@ -626,6 +589,9 @@ class SenderProfilesResource(SyncAPIResource):
         either way.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -635,16 +601,18 @@ class SenderProfilesResource(SyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
         return self._delete(
             path_template("/v3/sender-profiles/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=maybe_transform({
+                "sandbox": sandbox
+            }, sender_profile_delete_params.SenderProfileDeleteParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class AsyncSenderProfilesResource(AsyncAPIResource):
     """Your customers, each sending as itself.
@@ -657,7 +625,6 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
     To act for a profile on any other resource, send `x-profile-id` with your organization key rather than looking for a parallel set of endpoints.
     """
-
     @cached_property
     def with_raw_response(self) -> AsyncSenderProfilesResourceWithRawResponse:
         """
@@ -677,26 +644,24 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         """
         return AsyncSenderProfilesResourceWithStreamingResponse(self)
 
-    async def create(
-        self,
-        *,
-        agent_template_id: Optional[str] | Omit = omit,
-        billing: Optional[SenderProfileBillingRequestParam] | Omit = omit,
-        channels: Optional[SenderProfileChannelsParam] | Omit = omit,
-        compliance: MarketComplianceParam | Omit = omit,
-        description: Optional[str] | Omit = omit,
-        name: str | Omit = omit,
-        notifications: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        short_name: str | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    async def create(self,
+    *,
+    agent_template_id: Optional[str] | Omit = omit,
+    billing: Optional[sender_profile_create_params.Billing] | Omit = omit,
+    channels: Optional[sender_profile_create_params.Channels] | Omit = omit,
+    compliance: MarketComplianceParam | Omit = omit,
+    description: Optional[str] | Omit = omit,
+    name: str | Omit = omit,
+    notifications: Optional[Literal["ORGANIZATION", "SENDER_PROFILE", "ORGANIZATION_AND_SENDER_PROFILE"]] | Omit = omit,
+    sandbox: bool | Omit = omit,
+    short_name: str | Omit = omit,
+    idempotency_key: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """Creates a sender profile under your organization.
 
         A profile is a customer of
@@ -924,22 +889,11 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               x-profile-id. Agents must be enabled for the organization. A sender profile's
               own template cannot be used: it is that profile's alone.
 
-          billing: Who pays for what a sender profile sends.
-
-              Ownership reads the same way as BrandRequest and CampaignRequest: inherit: true
-              is the organization paying; inherit: false (or an empty block) is the profile
-              paying for itself.
-
-              An absent block is the one place billing differs from brand and campaign: a
-              profile still has to be paid for, so omitting billing stores
-              ProfileAndOrganizationBilling — the profile pays first and its organization
-              covers what the profile's balance cannot (see ResolveStored). { "name": "..." }
-              stays a complete request.
-
-              Billing carries no fields of its own yet, so a profile paying for itself is {
-              "inherit": false } — or an empty block, which means the same. That is thinner
-              than brand and campaign, where supplying data is the act of owning; it becomes
-              ordinary the moment billing gains a contact or a payment method to carry.
+          billing: Who pays for what this profile sends. { "inherit": true } bills the
+              organization; { "inherit": false } (or an empty block) bills the profile only.
+              Omitting the block bills the profile first, with the organization covering what
+              the profile's balance cannot. Reads report that default as { "inherit": false };
+              GET /v3/me reports it in settings.billing_model.
 
           channels: The channels the profile sends on. Each is independently the profile's own or
               absent — none can be inherited, so none carries a mode and presence is the whole
@@ -952,8 +906,8 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               in the type, and there is no later widening to break the contract.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           name: Display name for the profile. Required.
 
@@ -961,8 +915,8 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the
               Organization default.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
               letters, numbers and spaces, with at least one letter.
@@ -975,40 +929,35 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {**strip_not_given({"Idempotency-Key": idempotency_key}), **(extra_headers or {})}
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key
+        }), **(extra_headers or {}) }
         return await self._post(
             "/v3/sender-profiles",
-            body=await async_maybe_transform(
-                {
-                    "agent_template_id": agent_template_id,
-                    "billing": billing,
-                    "channels": channels,
-                    "compliance": compliance,
-                    "description": description,
-                    "name": name,
-                    "notifications": notifications,
-                    "sandbox": sandbox,
-                    "short_name": short_name,
-                },
-                sender_profile_create_params.SenderProfileCreateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "agent_template_id": agent_template_id,
+                "billing": billing,
+                "channels": channels,
+                "compliance": compliance,
+                "description": description,
+                "name": name,
+                "notifications": notifications,
+                "sandbox": sandbox,
+                "short_name": short_name,
+            }, sender_profile_create_params.SenderProfileCreateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    async def retrieve(
-        self,
-        id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    async def retrieve(self,
+    id: str,
+    *,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """
         Reads one of your sender profiles.
 
@@ -1032,10 +981,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         a vet that has none yet. A profile on your organization's brand reads your
         organization's vetting.
 
-        **There is no `campaigns` array.** Brand, campaign, and compliance documents are
-        reported at the profile root in `compliance`. A profile running on your
-        organization's campaign is asked for none of the campaign fields, so
-        `compliance.campaign` carries `{ "inherit": true }` with no campaign data.
+        Read the brand, documents and `campaigns` array under the profile's `compliance`
+        object. Inherited campaigns can include a description, message flow and use
+        cases from the organization.
 
         `api_key` is **never** returned here. It is shown once, by create.
 
@@ -1052,32 +1000,26 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         return await self._get(
             path_template("/v3/sender-profiles/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    async def update(
-        self,
-        id: str,
-        *,
-        description: Optional[str] | Omit = omit,
-        name: str | Omit = omit,
-        notifications: Optional[str] | Omit = omit,
-        sandbox: bool | Omit = omit,
-        short_name: Optional[str] | Omit = omit,
-        idempotency_key: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> APIResponseOfSenderProfile:
+    async def update(self,
+    id: str,
+    *,
+    body: sender_profile_update_params.Body,
+    idempotency_key: str | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> APIResponseOfSenderProfile:
         """
         Changes a profile's own attributes: `name`, `short_name`, `description` and
         `notifications` (who is emailed about the profile's events — `ORGANIZATION`,
@@ -1089,25 +1031,26 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         provisions a sender. Folding them in here would give those fields two writers
         and no way to say which one wins.
 
-        Omitting a field leaves it alone; sending `null` clears it. Those are different
-        requests, so `{}` changes nothing and is refused rather than silently accepted —
-        a caller who misspelt every field would otherwise get a `200` and an unchanged
-        profile.
-
-        `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so
-        a supplied value must be 3–11 characters of letters, numbers and spaces with at
-        least one letter.
+        Supply at least one change. Omitted fields keep their values. Only `description`
+        can be cleared with `null`. A supplied `name` must be nonblank and at most 200
+        characters. `notifications` cannot be cleared. `short_name` is the SMS sender
+        ID, so a supplied value must be 3–11 characters of letters, numbers and spaces
+        with at least one letter.
 
         Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of
         the change needs no second call to see.
 
         Args:
-          notifications: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
-              ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be
-              one of those.
+          body: Changes a sender profile's own attributes.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+              Only the profile's own attributes. Its identity, its markets and its compliance
+              each get a sub-resource of their own; accepting them here as well would give
+              every one of those fields two writers with different validation, and no way to
+              say which won.
+
+              Supply at least one change. Omitted fields keep their values. Only description
+              can be cleared with null. Name, short_name and notifications must have a value
+              when supplied.
 
           extra_headers: Send extra headers
 
@@ -1118,38 +1061,29 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
-        extra_headers = {**strip_not_given({"Idempotency-Key": idempotency_key}), **(extra_headers or {})}
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
+        extra_headers = { **strip_not_given({
+            "Idempotency-Key": idempotency_key
+        }), **(extra_headers or {}) }
         return await self._patch(
             path_template("/v3/sender-profiles/{id}", id=id),
-            body=await async_maybe_transform(
-                {
-                    "description": description,
-                    "name": name,
-                    "notifications": notifications,
-                    "sandbox": sandbox,
-                    "short_name": short_name,
-                },
-                sender_profile_update_params.SenderProfileUpdateParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform(body, sender_profile_update_params.SenderProfileUpdateParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=APIResponseOfSenderProfile,
         )
 
-    def list(
-        self,
-        *,
-        page: int | Omit = omit,
-        page_size: int | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AsyncPaginator[SenderProfile, AsyncSenderProfilesPage[SenderProfile]]:
+    def list(self,
+    *,
+    page: int | Omit = omit,
+    page_size: int | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> AsyncPaginator[SenderProfile, AsyncSenderProfilesPage[SenderProfile]]:
         """
         Lists the sender profiles under your organization, newest first, paginated with
         `page` and `page_size`.
@@ -1182,34 +1116,24 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         """
         return self._get_api_list(
             "/v3/sender-profiles",
-            page=AsyncSenderProfilesPage[SenderProfile],
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "page": page,
-                        "page_size": page_size,
-                    },
-                    sender_profile_list_params.SenderProfileListParams,
-                ),
-            ),
+            page = AsyncSenderProfilesPage[SenderProfile],
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout, query=maybe_transform({
+                "page": page,
+                "page_size": page_size,
+            }, sender_profile_list_params.SenderProfileListParams)),
             model=SenderProfile,
         )
 
-    async def delete(
-        self,
-        id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> None:
+    async def delete(self,
+    id: str,
+    *,
+    sandbox: bool | Omit = omit,
+    # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+    # The extra values given here take precedence over values defined on the client or passed to this method.
+    extra_headers: Headers | None = None,
+    extra_query: Query | None = None,
+    extra_body: Body | None = None,
+    timeout: float | httpx.Timeout | None | NotGiven = not_given,) -> None:
         """
         Deletes one of your sender profiles and returns `204`.
 
@@ -1219,12 +1143,11 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
         ## What it releases
 
-        Anything the profile still held goes with it. A **phone number** returns to our
-        inventory and can be given to whoever asks next — it does not stay reserved for
-        you, and getting the same number back afterwards is not something we can
-        promise. A **WhatsApp account of its own** is deregistered from Meta. Its
-        routing rules stop being used, so nothing sends through the profile after this
-        call.
+        Resource cleanup is best effort. Released numbers can be reassigned. A number
+        can stay assigned if cleanup fails. WhatsApp deregistration at Meta is attempted
+        only for the last live account using the number and can fail independently. With
+        `sandbox: true`, the API checks profile ownership and skips deletion and
+        cleanup.
 
         A profile that only inherits from its organization holds nothing of its own and
         releases nothing.
@@ -1240,6 +1163,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         either way.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -1249,16 +1175,18 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
           timeout: Override the client-level default timeout for this request, in seconds
         """
         if not id:
-            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+          raise ValueError(
+            f'Expected a non-empty value for `id` but received {id!r}'
+          )
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/sender-profiles/{id}", id=id),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
+            body=await async_maybe_transform({
+                "sandbox": sandbox
+            }, sender_profile_delete_params.SenderProfileDeleteParams),
+            options=make_request_options(extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout),
             cast_to=NoneType,
         )
-
 
 class SenderProfilesResourceWithRawResponse:
     def __init__(self, sender_profiles: SenderProfilesResource) -> None:
@@ -1280,7 +1208,6 @@ class SenderProfilesResourceWithRawResponse:
             sender_profiles.delete,
         )
 
-
 class AsyncSenderProfilesResourceWithRawResponse:
     def __init__(self, sender_profiles: AsyncSenderProfilesResource) -> None:
         self._sender_profiles = sender_profiles
@@ -1301,7 +1228,6 @@ class AsyncSenderProfilesResourceWithRawResponse:
             sender_profiles.delete,
         )
 
-
 class SenderProfilesResourceWithStreamingResponse:
     def __init__(self, sender_profiles: SenderProfilesResource) -> None:
         self._sender_profiles = sender_profiles
@@ -1321,7 +1247,6 @@ class SenderProfilesResourceWithStreamingResponse:
         self.delete = to_streamed_response_wrapper(
             sender_profiles.delete,
         )
-
 
 class AsyncSenderProfilesResourceWithStreamingResponse:
     def __init__(self, sender_profiles: AsyncSenderProfilesResource) -> None:

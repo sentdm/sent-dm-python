@@ -2,21 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import TypedDict
+from typing_extensions import TypedDict, Required
 
 __all__ = ["RcsAddressParam"]
 
-
 class RcsAddressParam(TypedDict, total=False):
     """The registered address of the company behind the agent."""
+    city: Required[str]
 
-    city: Optional[str]
+    country: Required[str]
 
-    country: Optional[str]
+    postal_code: Required[str]
 
-    postal_code: Optional[str]
+    state: Required[str]
 
-    state: Optional[str]
-
-    street: Optional[str]
+    street: Required[str]

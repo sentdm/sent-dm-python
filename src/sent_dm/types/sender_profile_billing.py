@@ -1,11 +1,10 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-
 from .._models import BaseModel
 
-__all__ = ["SenderProfileBilling"]
+from typing import Optional
 
+__all__ = ["SenderProfileBilling"]
 
 class SenderProfileBilling(BaseModel):
     """
@@ -15,6 +14,5 @@ class SenderProfileBilling(BaseModel):
     BillingRequest. Same reason as the brand: a response is not
     a request, whatever it carries.
     """
-
     inherit: Optional[bool] = None
     """Whether the organization pays, rather than the profile."""

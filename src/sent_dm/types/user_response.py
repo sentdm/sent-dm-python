@@ -1,16 +1,15 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
-from datetime import datetime
-
 from .._models import BaseModel
+
+from typing import Optional
+
+from datetime import datetime
 
 __all__ = ["UserResponse"]
 
-
 class UserResponse(BaseModel):
     """User response for v3 API"""
-
     id: Optional[str] = None
     """User unique identifier"""
 
@@ -36,7 +35,10 @@ class UserResponse(BaseModel):
     """User full name"""
 
     role: Optional[str] = None
-    """User role in the organization: admin, billing, developer"""
+    """Account role: admin, billing, developer or owner.
+
+    Only the user list includes the owner.
+    """
 
     status: Optional[str] = None
     """User status: active, invited, suspended, rejected"""

@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Annotated
 
-from ...._utils import PropertyInfo
+from typing import Optional
+
 from .call_participant_target_param import CallParticipantTargetParam
 
-__all__ = ["ParticipantAddParams"]
+from ...._utils import PropertyInfo
 
+__all__ = ["ParticipantAddParams"]
 
 class ParticipantAddParams(TypedDict, total=False):
     caller_id: Optional[str]
@@ -19,9 +20,9 @@ class ParticipantAddParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     to: CallParticipantTargetParam

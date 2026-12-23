@@ -1,15 +1,22 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
-from datetime import datetime
+from typing import Union, Optional, List
 
-from .._models import BaseModel
-from .account_profile import AccountProfile
-from .account_channels import AccountChannels
 from .profile_settings import ProfileSettings
 
-__all__ = ["Account"]
+from typing_extensions import TypeAliasType, TypeAlias
 
+from .._models import BaseModel
+
+from .account_channels import AccountChannels
+
+from datetime import datetime
+
+from .account_profile import AccountProfile
+
+__all__ = ["Account", "Settings"]
+
+Settings: TypeAlias = Union[ProfileSettings, Optional[object], None]
 
 class Account(BaseModel):
     """
@@ -17,7 +24,6 @@ class Account(BaseModel):
     Returns organization (with profiles), user (standalone), or profile (child of an organization)
     data depending on the API key type. Always includes messaging channel configuration.
     """
-
     id: Optional[str] = None
     """Customer ID (organization, account, or profile)"""
 
@@ -70,15 +76,12 @@ class Account(BaseModel):
     """
 
     sending_phone_number: Optional[str] = None
-    """The SMS sender this account sends from in the United States, in E.164 form.
+    """Configured US SMS sender: a phone number, short code or alphanumeric sender ID.
 
     Null when the account has no US SMS sender.
 
-    The same value as channels.sms.phone_number, published under both names on
-    purpose: sending_phone_number is what this value is already called on GET
-    /v3/profiles, so the same key answers the same question whichever of the two
-    endpoints you ask. Neither name is preferred over the other and neither is
-    deprecated.
+    The same value as channels.sms.phone_number. Neither name is preferred over the
+    other and neither is deprecated.
 
     The same value, not the same presence: this key is always written, including as
     null, whereas channels.sms.phone_number is left out entirely when there is no
@@ -93,8 +96,8 @@ class Account(BaseModel):
     inventory — an alphanumeric sender ID or a short code.
     """
 
-    settings: Optional[ProfileSettings] = None
-    """Profile configuration settings"""
+    settings: Optional[Settings] = None
+    """Profile settings (only for profile type)"""
 
     short_name: Optional[str] = None
     """Short name / abbreviation (only for profile type)"""

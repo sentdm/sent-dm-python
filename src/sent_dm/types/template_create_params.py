@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Annotated
 
-from .._utils import PropertyInfo
+from typing import Optional
+
 from .template_definition_param import TemplateDefinitionParam
 
-__all__ = ["TemplateCreateParams"]
+from .._utils import PropertyInfo
 
+__all__ = ["TemplateCreateParams"]
 
 class TemplateCreateParams(TypedDict, total=False):
     auto_create_for_sp: bool
@@ -19,14 +20,17 @@ class TemplateCreateParams(TypedDict, total=False):
     been enabled for it, and only at creation — it cannot be changed afterwards.
     """
 
-    category: Optional[str]
+    category: Optional[Literal["MARKETING", "UTILITY", "AUTHENTICATION"]]
     """
     Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
     if not provided)
     """
 
     creation_source: Optional[str]
-    """Source of template creation (default: from-api)"""
+    """
+    Reserved after trimming, ignoring case: from-org-template,
+    from-inherited-template, from-agent and from-mcp.
+    """
 
     definition: TemplateDefinitionParam
     """
@@ -45,9 +49,9 @@ class TemplateCreateParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     submit_for_review: bool

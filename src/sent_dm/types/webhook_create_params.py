@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Dict, Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
+
+from typing import Optional, Dict, List, Union
 
 from .._types import SequenceNotStr
+
 from .._utils import PropertyInfo
+
 from .webhook_sender_profile_config_param import WebhookSenderProfileConfigParam
 
-__all__ = ["WebhookCreateParams"]
-
+__all__ = ["WebhookCreateParams", "SenderProfile"]
 
 class WebhookCreateParams(TypedDict, total=False):
     agent_id: Optional[str]
@@ -26,8 +28,9 @@ class WebhookCreateParams(TypedDict, total=False):
     endpoint_url: str
 
     event_filters: Optional[Dict[str, SequenceNotStr[str]]]
+    """Keys must be recognized customer event parents. Values are subtype lists."""
 
-    event_types: SequenceNotStr[str]
+    event_types: List[Literal["agent", "call", "channel", "contact", "link", "message", "templates"]]
 
     is_inheritable: bool
     """
@@ -41,15 +44,16 @@ class WebhookCreateParams(TypedDict, total=False):
     """Accepted and ignored: a webhook is retried on a fixed schedule."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    sender_profile: Optional[WebhookSenderProfileConfigParam]
-    """
-    Request-only, accepted and ignored: the selection sender profile copies of a
-    webhook once received.
+    sender_profile: Optional[SenderProfile]
+    """Legacy selection.
+
+    Event types and filters are validated. Use is_inheritable to include sender
+    profiles.
     """
 
     timeout_seconds: int
@@ -61,3 +65,5 @@ class WebhookCreateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
+
+SenderProfile: TypeAlias = Union[WebhookSenderProfileConfigParam, Optional[object]]

@@ -2,25 +2,31 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict, Literal, Annotated, TypeAliasType, TypeAlias
+
+from typing import Optional, Iterable, Union
 
 from ..._types import SequenceNotStr
-from ..._utils import PropertyInfo
-from .voice_agent_audio_spec_param import VoiceAgentAudioSpecParam
+
 from .voice_agent_party_spec_param import VoiceAgentPartySpecParam
+
+from ..._utils import PropertyInfo
+
+from .voice_agent_audio_spec_param import VoiceAgentAudioSpecParam
+
 from .voice_agent_limits_spec_param import VoiceAgentLimitsSpecParam
+
 from .voice_agent_speech_spec_param import VoiceAgentSpeechSpecParam
+
 from .voice_agent_transcripts_spec_param import VoiceAgentTranscriptsSpecParam
 
-__all__ = ["AgentCreateParams"]
-
+__all__ = ["AgentCreateParams", "Audio", "Fallback", "Limits", "Speech", "Transcripts"]
 
 class AgentCreateParams(TypedDict, total=False):
-    audio: Optional[VoiceAgentAudioSpecParam]
+    audio: Optional[Audio]
     """Audio sessions only: the sound format."""
 
-    fallback: Optional[VoiceAgentPartySpecParam]
+    fallback: Optional[Fallback]
     """Who takes the call when the agent cannot: a phone number (kind: number).
 
     Omit it and such a call hangs up.
@@ -33,34 +39,35 @@ class AgentCreateParams(TypedDict, total=False):
     speaks first.
     """
 
-    limits: Optional[VoiceAgentLimitsSpecParam]
+    limits: Optional[Limits]
 
-    name: Optional[str]
+    name: str
     """A name for your own reference, 1 to 100 characters."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
-    session_type: Optional[str]
+    session_type: Literal["text", "audio"]
     """
     text: Sent turns the caller's speech into text and the agent's text into speech,
     so the agent exchanges text frames. audio: the agent receives and sends the
     sound itself.
     """
 
-    speech: Optional[VoiceAgentSpeechSpecParam]
+    speech: Optional[Speech]
     """Text sessions only: how the caller is spoken to and listened to."""
 
     tools: Optional[SequenceNotStr[str]]
     """What the agent may do to the call: any of transfer, hangup, send_dtmf and hold.
 
-    Default ["hangup"]. transfer needs at least one transfer_targets entry.
+    Defaults to hangup and send_dtmf, plus transfer when transfer_targets has
+    entries.
     """
 
-    transcripts: Optional[VoiceAgentTranscriptsSpecParam]
+    transcripts: Optional[Transcripts]
 
     transfer_targets: Optional[Iterable[VoiceAgentPartySpecParam]]
     """
@@ -73,7 +80,8 @@ class AgentCreateParams(TypedDict, total=False):
     websocket_url: Optional[str]
     """
     Where the gateway connects to the agent for each call: an absolute wss:// URL on
-    a public host, at most 2,048 characters. The handshake is signed with the
+    a public host, at most 2,048 characters. The host is looked up when the agent is
+    saved and must resolve to a public address. The handshake is signed with the
     agent's signing_secret. Leave it out and the agent dials in instead, connecting
     to the gateway with your API key.
     """
@@ -81,3 +89,13 @@ class AgentCreateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
+
+Audio: TypeAlias = Union[VoiceAgentAudioSpecParam, Optional[object]]
+
+Fallback: TypeAlias = Union[VoiceAgentPartySpecParam, Optional[object]]
+
+Limits: TypeAlias = Union[VoiceAgentLimitsSpecParam, Optional[object]]
+
+Speech: TypeAlias = Union[VoiceAgentSpeechSpecParam, Optional[object]]
+
+Transcripts: TypeAlias = Union[VoiceAgentTranscriptsSpecParam, Optional[object]]
