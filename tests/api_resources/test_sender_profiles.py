@@ -35,18 +35,18 @@ class TestSenderProfiles:
             billing={"inherit": True},
             channels={
                 "rcs": {
-                    "description": "description",
+                    "description": "P",
                     "agent_use_case": "agent_use_case",
                     "banner_url": "banner_url",
                     "billing_category": "billing_category",
-                    "brand_color": "brand_color",
-                    "brand_email": "brand_email",
+                    "brand_color": "#e1cb97",
+                    "brand_email": "P",
                     "brand_name": "brand_name",
                     "brand_phone_number": "brand_phone_number",
                     "brief_company_description": "brief_company_description",
                     "company_ein": "company_ein",
                     "contact_name_and_title": "contact_name_and_title",
-                    "customer_support_email": "customer_support_email",
+                    "customer_support_email": "P",
                     "customer_support_phone_number": "customer_support_phone_number",
                     "display_name": "display_name",
                     "entity_type": "entity_type",
@@ -76,14 +76,14 @@ class TestSenderProfiles:
                     "numbers": [
                         {
                             "area_code": "area_code",
-                            "quantity": 0,
+                            "quantity": 1,
                         }
                     ],
                     "sender_value": "sender_value",
                 },
                 "whatsapp": {
-                    "phone_number_id": "phone_number_id",
-                    "waba_id": "waba_id",
+                    "phone_number_id": "x",
+                    "waba_id": "P",
                 },
             },
             compliance={
@@ -214,7 +214,7 @@ class TestSenderProfiles:
             id="770e8400-e29b-41d4-a716-446655440002",
             description=None,
             name="Example Retail Renamed",
-            notifications=None,
+            notifications="ORGANIZATION",
             sandbox=False,
             short_name="EXMPL",
             idempotency_key="req_abc123_retry1",
@@ -265,8 +265,8 @@ class TestSenderProfiles:
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         sender_profile = client.sender_profiles.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
         )
         assert_matches_type(SyncSenderProfilesPage[SenderProfile], sender_profile, path=["response"])
 
@@ -296,7 +296,16 @@ class TestSenderProfiles:
     @parametrize
     def test_method_delete(self, client: Sent) -> None:
         sender_profile = client.sender_profiles.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert sender_profile is None
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_delete_with_all_params(self, client: Sent) -> None:
+        sender_profile = client.sender_profiles.delete(
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            sandbox=False,
         )
         assert sender_profile is None
 
@@ -304,7 +313,7 @@ class TestSenderProfiles:
     @parametrize
     def test_raw_response_delete(self, client: Sent) -> None:
         response = client.sender_profiles.with_raw_response.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -316,7 +325,7 @@ class TestSenderProfiles:
     @parametrize
     def test_streaming_response_delete(self, client: Sent) -> None:
         with client.sender_profiles.with_streaming_response.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -331,7 +340,7 @@ class TestSenderProfiles:
     def test_path_params_delete(self, client: Sent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
             client.sender_profiles.with_raw_response.delete(
-                "",
+                id="",
             )
 
 
@@ -354,18 +363,18 @@ class TestAsyncSenderProfiles:
             billing={"inherit": True},
             channels={
                 "rcs": {
-                    "description": "description",
+                    "description": "P",
                     "agent_use_case": "agent_use_case",
                     "banner_url": "banner_url",
                     "billing_category": "billing_category",
-                    "brand_color": "brand_color",
-                    "brand_email": "brand_email",
+                    "brand_color": "#e1cb97",
+                    "brand_email": "P",
                     "brand_name": "brand_name",
                     "brand_phone_number": "brand_phone_number",
                     "brief_company_description": "brief_company_description",
                     "company_ein": "company_ein",
                     "contact_name_and_title": "contact_name_and_title",
-                    "customer_support_email": "customer_support_email",
+                    "customer_support_email": "P",
                     "customer_support_phone_number": "customer_support_phone_number",
                     "display_name": "display_name",
                     "entity_type": "entity_type",
@@ -395,14 +404,14 @@ class TestAsyncSenderProfiles:
                     "numbers": [
                         {
                             "area_code": "area_code",
-                            "quantity": 0,
+                            "quantity": 1,
                         }
                     ],
                     "sender_value": "sender_value",
                 },
                 "whatsapp": {
-                    "phone_number_id": "phone_number_id",
-                    "waba_id": "waba_id",
+                    "phone_number_id": "x",
+                    "waba_id": "P",
                 },
             },
             compliance={
@@ -533,7 +542,7 @@ class TestAsyncSenderProfiles:
             id="770e8400-e29b-41d4-a716-446655440002",
             description=None,
             name="Example Retail Renamed",
-            notifications=None,
+            notifications="ORGANIZATION",
             sandbox=False,
             short_name="EXMPL",
             idempotency_key="req_abc123_retry1",
@@ -584,8 +593,8 @@ class TestAsyncSenderProfiles:
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         sender_profile = await async_client.sender_profiles.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
         )
         assert_matches_type(AsyncSenderProfilesPage[SenderProfile], sender_profile, path=["response"])
 
@@ -615,7 +624,16 @@ class TestAsyncSenderProfiles:
     @parametrize
     async def test_method_delete(self, async_client: AsyncSent) -> None:
         sender_profile = await async_client.sender_profiles.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert sender_profile is None
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_delete_with_all_params(self, async_client: AsyncSent) -> None:
+        sender_profile = await async_client.sender_profiles.delete(
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            sandbox=False,
         )
         assert sender_profile is None
 
@@ -623,7 +641,7 @@ class TestAsyncSenderProfiles:
     @parametrize
     async def test_raw_response_delete(self, async_client: AsyncSent) -> None:
         response = await async_client.sender_profiles.with_raw_response.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -635,7 +653,7 @@ class TestAsyncSenderProfiles:
     @parametrize
     async def test_streaming_response_delete(self, async_client: AsyncSent) -> None:
         async with async_client.sender_profiles.with_streaming_response.delete(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -650,5 +668,5 @@ class TestAsyncSenderProfiles:
     async def test_path_params_delete(self, async_client: AsyncSent) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id` but received ''"):
             await async_client.sender_profiles.with_raw_response.delete(
-                "",
+                id="",
             )

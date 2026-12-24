@@ -1,6 +1,8 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import List, Optional
+from datetime import datetime
+from typing_extensions import Literal
 
 from .._models import BaseModel
 from .message_recipient import MessageRecipient
@@ -23,9 +25,9 @@ class MessageSendResult(BaseModel):
     answer with. From always returns this type.
     """
 
-    recipients: Optional[List[MessageRecipient]] = None
+    recipients: List[MessageRecipient]
 
-    status: Optional[str] = None
+    status: Literal["QUEUED"]
     """QUEUED: the batch is accepted.
 
     A request that carried scheduled_at is QUEUED here too; each message moves to
@@ -33,6 +35,9 @@ class MessageSendResult(BaseModel):
     webhook report.
     """
 
-    template_id: Optional[str] = None
+    template_id: str
 
-    template_name: Optional[str] = None
+    template_name: str
+
+    scheduled_at: Optional[datetime] = None
+    """UTC release time when the message was scheduled. Omitted for immediate sends."""
