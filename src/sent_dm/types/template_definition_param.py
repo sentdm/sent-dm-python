@@ -17,7 +17,8 @@ __all__ = ["TemplateDefinitionParam"]
 
 class TemplateDefinitionParam(TypedDict, total=False):
     """
-    Complete definition of a message template including header, body, footer, and buttons
+    Complete definition of a message template including header, body, footer, and buttons (the legacy definition).
+    Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
     """
 
     body: Required[TemplateBodyParam]

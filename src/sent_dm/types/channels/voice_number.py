@@ -40,12 +40,16 @@ class VoiceNumber(BaseModel):
     """The number, in E.164."""
 
     routes_to: Optional[str] = None
+    """Configured destination, retained even while inactive.
+
+    Check status first: only ACTIVE numbers route calls. agent routes to the voice
+    agent in agent_id; agent_pending, that agent once the number has finished moving
+    to it, with calls possibly unanswered until then; callback, your callback_url;
+    or none, in which case calls to it are declined.
     """
-    Who answers calls to this number: agent, the voice agent in agent_id;
-    agent_pending, that agent once the number has finished moving to it, with calls
-    possibly unanswered until then; callback, your callback_url; or none, in which
-    case calls to it are declined.
-    """
+
+    sender_id: Optional[str] = None
+    """The voice sender's UUID, usable in agent channels.sender_ids."""
 
     status: Optional[str] = None
     """ACTIVE while the number carries calls, INACTIVE once it was turned off.

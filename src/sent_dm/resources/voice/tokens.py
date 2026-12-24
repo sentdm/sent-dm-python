@@ -75,7 +75,8 @@ class TokensResource(SyncAPIResource):
         register. The identity is bound to the given number, or to your default app-call
         number when omitted, and calls placed by that identity are routed through the
         bound number. Minting again re-binds the identity, so an identity can move
-        between numbers.
+        between numbers. Live tokens are never stored for replay. A retry can mint a new
+        token. Sandbox responses can be replayed.
 
         Args:
           identity: Your identifier for the app user, such as an agent or account id. Letters,
@@ -85,8 +86,8 @@ class TokensResource(SyncAPIResource):
               identity are routed through that number. Omit to use your default app-call
               number.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           ttl: Token lifetime in seconds. Defaults to 600 and cannot exceed 3600.
 
@@ -177,7 +178,8 @@ class AsyncTokensResource(AsyncAPIResource):
         register. The identity is bound to the given number, or to your default app-call
         number when omitted, and calls placed by that identity are routed through the
         bound number. Minting again re-binds the identity, so an identity can move
-        between numbers.
+        between numbers. Live tokens are never stored for replay. A retry can mint a new
+        token. Sandbox responses can be replayed.
 
         Args:
           identity: Your identifier for the app user, such as an agent or account id. Letters,
@@ -187,8 +189,8 @@ class AsyncTokensResource(AsyncAPIResource):
               identity are routed through that number. Omit to use your default app-call
               number.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           ttl: Token lifetime in seconds. Defaults to 600 and cannot exceed 3600.
 
