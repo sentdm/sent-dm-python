@@ -1,6 +1,7 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import Optional
+from typing_extensions import Literal
 
 from .._models import BaseModel
 from .api_meta import APIMeta
@@ -13,7 +14,7 @@ __all__ = ["MessageSendResponse"]
 class MessageSendResponse(BaseModel):
     """Standard API response envelope for all v3 endpoints"""
 
-    data: Optional[MessageSendResult] = None
+    data: MessageSendResult
     """The result of a multi-recipient send.
 
     Declared here rather than in the service layer. POST /v3/messages used to
@@ -28,11 +29,11 @@ class MessageSendResponse(BaseModel):
     which of the two to answer with. From always returns this type.
     """
 
-    error: Optional[ErrorDetail] = None
-    """Error information"""
-
-    meta: Optional[APIMeta] = None
+    meta: APIMeta
     """Request and response metadata"""
 
-    success: Optional[bool] = None
+    success: Literal[True]
     """Indicates whether the request was successful"""
+
+    error: Optional[ErrorDetail] = None
+    """Error information"""

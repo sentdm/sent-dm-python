@@ -161,7 +161,7 @@ class TestUsers:
     def test_method_remove_with_all_params(self, client: Sent) -> None:
         user = client.users.remove(
             user_id="aa0e8400-e29b-41d4-a716-446655440005",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert user is None
@@ -401,7 +401,7 @@ class TestAsyncUsers:
     async def test_method_remove_with_all_params(self, async_client: AsyncSent) -> None:
         user = await async_client.users.remove(
             user_id="aa0e8400-e29b-41d4-a716-446655440005",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert user is None

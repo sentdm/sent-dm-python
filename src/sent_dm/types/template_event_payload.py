@@ -8,14 +8,13 @@ __all__ = ["TemplateEventPayload"]
 
 
 class TemplateEventPayload(BaseModel):
-    """Body of a template status event.
-
-    Delivered when a template's review outcome changes, so you can
-    react without polling.
-    """
+    """Template review, category change, quality change or deletion."""
 
     status: str
-    """The review status the template just reached, for example APPROVED or REJECTED."""
+    """
+    Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED,
+    QUALITY_UPDATED or DELETED.
+    """
 
     whatsapp_template_id: str
     """
@@ -62,9 +61,9 @@ class TemplateEventPayload(BaseModel):
     """The template's language code, for example en_US."""
 
     reason: Optional[str] = None
-    """Why the template reached Status, when a reason was given.
-
-    Populated on a rejection.
+    """
+    Explanation when available, including rejection reasons and category or quality
+    changes.
     """
 
     template_id: Optional[str] = None

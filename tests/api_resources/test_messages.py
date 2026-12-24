@@ -35,7 +35,7 @@ class TestMessages:
     def test_method_cancel_with_all_params(self, client: Sent) -> None:
         message = client.messages.cancel(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -88,7 +88,7 @@ class TestMessages:
     def test_method_resend_with_all_params(self, client: Sent) -> None:
         message = client.messages.resend(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -233,39 +233,43 @@ class TestMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_send(self, client: Sent) -> None:
-        message = client.messages.send()
+        message = client.messages.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        )
         assert_matches_type(MessageSendResponse, message, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_send_with_all_params(self, client: Sent) -> None:
         message = client.messages.send(
-            agent_id=None,
-            channel=["sms", "whatsapp"],
-            channels={
-                "foo": [
-                    {
-                        "country": "country",
-                        "from": ["string"],
-                        "strategy": "strategy",
-                    }
-                ]
-            },
-            media_urls=["string"],
-            sandbox=False,
-            scheduled_at=None,
-            subject=None,
-            template={
-                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
-                "parameters": {
-                    "name": "John Doe",
-                    "order_id": "12345",
+            body={
+                "sandbox": True,
+                "template": {
+                    "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+                    "name": "name",
+                    "parameters": {
+                        "name": "John Doe",
+                        "order_id": "12345",
+                    },
+                    "slug": "slug",
                 },
-                "slug": "slug",
+                "agent_id": None,
+                "channel": ["sms", "whatsapp"],
+                "channels": {
+                    "foo": [
+                        {
+                            "country": "country",
+                            "from": ['S?oC"5"7pRt9'],
+                            "strategy": "strategy",
+                        }
+                    ]
+                },
+                "media_urls": ["string"],
+                "scheduled_at": None,
+                "subject": None,
+                "text": None,
+                "to": ["+14155551234", "+14155555678"],
             },
-            text=None,
-            to=["+14155551234", "+14155555678"],
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -274,7 +278,9 @@ class TestMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_send(self, client: Sent) -> None:
-        response = client.messages.with_raw_response.send()
+        response = client.messages.with_raw_response.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        )
 
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -284,7 +290,9 @@ class TestMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_send(self, client: Sent) -> None:
-        with client.messages.with_streaming_response.send() as response:
+        with client.messages.with_streaming_response.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
@@ -312,7 +320,7 @@ class TestAsyncMessages:
     async def test_method_cancel_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.cancel(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -365,7 +373,7 @@ class TestAsyncMessages:
     async def test_method_resend_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.resend(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -510,39 +518,43 @@ class TestAsyncMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_send(self, async_client: AsyncSent) -> None:
-        message = await async_client.messages.send()
+        message = await async_client.messages.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        )
         assert_matches_type(MessageSendResponse, message, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_send_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.send(
-            agent_id=None,
-            channel=["sms", "whatsapp"],
-            channels={
-                "foo": [
-                    {
-                        "country": "country",
-                        "from": ["string"],
-                        "strategy": "strategy",
-                    }
-                ]
-            },
-            media_urls=["string"],
-            sandbox=False,
-            scheduled_at=None,
-            subject=None,
-            template={
-                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
-                "parameters": {
-                    "name": "John Doe",
-                    "order_id": "12345",
+            body={
+                "sandbox": True,
+                "template": {
+                    "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+                    "name": "name",
+                    "parameters": {
+                        "name": "John Doe",
+                        "order_id": "12345",
+                    },
+                    "slug": "slug",
                 },
-                "slug": "slug",
+                "agent_id": None,
+                "channel": ["sms", "whatsapp"],
+                "channels": {
+                    "foo": [
+                        {
+                            "country": "country",
+                            "from": ['S?oC"5"7pRt9'],
+                            "strategy": "strategy",
+                        }
+                    ]
+                },
+                "media_urls": ["string"],
+                "scheduled_at": None,
+                "subject": None,
+                "text": None,
+                "to": ["+14155551234", "+14155555678"],
             },
-            text=None,
-            to=["+14155551234", "+14155555678"],
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -551,7 +563,9 @@ class TestAsyncMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_send(self, async_client: AsyncSent) -> None:
-        response = await async_client.messages.with_raw_response.send()
+        response = await async_client.messages.with_raw_response.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        )
 
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -561,7 +575,9 @@ class TestAsyncMessages:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_send(self, async_client: AsyncSent) -> None:
-        async with async_client.messages.with_streaming_response.send() as response:
+        async with async_client.messages.with_streaming_response.send(
+            body={"template": {"id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8"}},
+        ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 

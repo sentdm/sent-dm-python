@@ -247,8 +247,8 @@ class MarketsResource(SyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -337,7 +337,7 @@ class MarketsResource(SyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         idempotency_key: str,
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -388,14 +388,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -500,7 +500,7 @@ class MarketsResource(SyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
         idempotency_key: str | Omit = omit,
@@ -548,14 +548,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -814,8 +814,8 @@ class AsyncMarketsResource(AsyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -904,7 +904,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         idempotency_key: str,
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -955,14 +955,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -1069,7 +1069,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
         idempotency_key: str | Omit = omit,
@@ -1117,14 +1117,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

@@ -27,9 +27,10 @@ class WebhookResponse(BaseModel):
     created_at: Optional[datetime] = None
 
     customer_id: Optional[str] = None
-    """Which customer owns this — the key's own, or the profile named in x-profile-id.
+    """Customer that owns the webhook.
 
-    Says whose resource this is, which the resource's own id does not.
+    An inherited webhook belongs to the organization, even when a sender profile
+    reads it.
     """
 
     display_name: Optional[str] = None

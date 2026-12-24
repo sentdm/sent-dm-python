@@ -61,7 +61,8 @@ class UsersResource(SyncAPIResource):
     ) -> APIResponseOfUser:
         """
         Retrieves detailed information about a specific user in an organization or
-        profile. Requires developer role or higher.
+        profile. Any account role can read a member. The owner entry in the list uses
+        the account ID and has no membership record here.
 
         Args:
           extra_headers: Send extra headers
@@ -94,10 +95,11 @@ class UsersResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfUsersList:
-        """
-        Retrieves all users who have access to the organization or profile identified by
-        the API key, including their roles and status. Shows invited users (pending
-        acceptance) and active users. Requires developer role or higher.
+        """Lists users of the selected account, including pending invitations.
+
+        Any account
+        role can read the list. The first entry represents the owner and uses the
+        account ID. It cannot be managed through the individual user routes.
 
         Args:
           extra_headers: Send extra headers
@@ -135,22 +137,23 @@ class UsersResource(SyncAPIResource):
     ) -> APIResponseOfUser:
         """
         Sends an invitation to a user to join the organization or profile with a
-        specific role. Requires admin role: a signed-in admin, or an API key issued with
-        the admin role. The user will receive an invitation email with a token to
-        accept. Invitation tokens expire after 7 days. Inviting someone whose invitation
-        is still pending sends it again with the role given; an email that is already an
+        specific role. Requires an owner, an admin or an admin API key. A successful
+        response records the invitation; email delivery is asynchronous. Tokens expire
+        after 7 days. Reinviting a pending member replaces the token and updates the
+        role, keeping the original ID and creation time. An email that is already an
         active member is refused with 409, and their role is changed with PATCH
         /v3/users/{userId}.
 
         Args:
-          email: User email address (required)
+          email: One email address, up to 254 characters after trimming. No display name,
+              internal whitespace, controls, commas or semicolons.
 
           name: User full name (required)
 
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -206,8 +209,8 @@ class UsersResource(SyncAPIResource):
         yourself or remove the last admin.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -252,10 +255,10 @@ class UsersResource(SyncAPIResource):
         your own role or demote the last admin.
 
         Args:
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -331,7 +334,8 @@ class AsyncUsersResource(AsyncAPIResource):
     ) -> APIResponseOfUser:
         """
         Retrieves detailed information about a specific user in an organization or
-        profile. Requires developer role or higher.
+        profile. Any account role can read a member. The owner entry in the list uses
+        the account ID and has no membership record here.
 
         Args:
           extra_headers: Send extra headers
@@ -364,10 +368,11 @@ class AsyncUsersResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfUsersList:
-        """
-        Retrieves all users who have access to the organization or profile identified by
-        the API key, including their roles and status. Shows invited users (pending
-        acceptance) and active users. Requires developer role or higher.
+        """Lists users of the selected account, including pending invitations.
+
+        Any account
+        role can read the list. The first entry represents the owner and uses the
+        account ID. It cannot be managed through the individual user routes.
 
         Args:
           extra_headers: Send extra headers
@@ -405,22 +410,23 @@ class AsyncUsersResource(AsyncAPIResource):
     ) -> APIResponseOfUser:
         """
         Sends an invitation to a user to join the organization or profile with a
-        specific role. Requires admin role: a signed-in admin, or an API key issued with
-        the admin role. The user will receive an invitation email with a token to
-        accept. Invitation tokens expire after 7 days. Inviting someone whose invitation
-        is still pending sends it again with the role given; an email that is already an
+        specific role. Requires an owner, an admin or an admin API key. A successful
+        response records the invitation; email delivery is asynchronous. Tokens expire
+        after 7 days. Reinviting a pending member replaces the token and updates the
+        role, keeping the original ID and creation time. An email that is already an
         active member is refused with 409, and their role is changed with PATCH
         /v3/users/{userId}.
 
         Args:
-          email: User email address (required)
+          email: One email address, up to 254 characters after trimming. No display name,
+              internal whitespace, controls, commas or semicolons.
 
           name: User full name (required)
 
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -476,8 +482,8 @@ class AsyncUsersResource(AsyncAPIResource):
         yourself or remove the last admin.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -522,10 +528,10 @@ class AsyncUsersResource(AsyncAPIResource):
         your own role or demote the last admin.
 
         Args:
-          role: User role: admin, billing, or developer (required)
+          role: Required: admin, billing or developer. Matched ignoring case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

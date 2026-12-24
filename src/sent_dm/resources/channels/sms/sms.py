@@ -89,6 +89,7 @@ class SMSResource(SyncAPIResource):
         number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
         area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
         compliance: MarketComplianceParam | Omit = omit,
+        country: str | Omit = omit,
         numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
         sandbox: bool | Omit = omit,
         sender_value: Optional[str] | Omit = omit,
@@ -190,13 +191,12 @@ class SMSResource(SyncAPIResource):
         sender type in a country you already send in is fine** — `US TOLL_FREE`
         alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
 
-        One exception: while a market's sender type is still unassigned, adding any type
-        to that country is `409`, because the market you have may be about to become the
-        one you asked for. A US market added without a type (from the dashboard) is not:
-        asked for US `TEN_DLC`, this call opens the market in its place as for a
-        customer with no US market. Only when the brand is already submitted for review
-        and no campaign is held or inherited is the market recorded as `TEN_DLC` and
-        answered `409` instead, naming the routes that complete it —
+        An unassigned market normally blocks a second request in that country with
+        `409`. US `TEN_DLC` can take over an unassigned US market. Supplying an
+        inherited identity can return `400`. Otherwise this call opens the market in its
+        place as for a customer with no US market. Only when the brand is already
+        submitted for review and no campaign is held or inherited is the market recorded
+        as `TEN_DLC` and answered `409` instead, naming the routes that complete it —
         `PATCH /v3/channels/sms/US/TEN_DLC` for the brand and
         `POST /v3/channels/sms/US/TEN_DLC/campaigns` for the campaign; a campaign in the
         request is not read then.
@@ -264,8 +264,12 @@ class SMSResource(SyncAPIResource):
               can delay or prevent the fill.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
+
+          country: ISO 3166-1 alpha-2 country the sender operates in. Required on
+              `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the
+              market is the path, and the path's country is used over this one.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
@@ -274,13 +278,13 @@ class SMSResource(SyncAPIResource):
 
               Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
               validated against country the same way area_codes is and may appear once, and at
-              most one entry may leave area_code out. On a LOCAL market you already hold, this
-              adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-              approved, not at request time. Not available when the profile inherits the
-              organization's campaign.
+              most one entry may leave area_code out. For an existing LOCAL market this call
+              returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+              assigned when the campaign is approved. Not available when the profile inherits
+              the organization's campaign. The sum of all quantities must not exceed 49.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
               ALPHANUMERIC; optional for carrier-assigned types, which are procured
@@ -310,6 +314,7 @@ class SMSResource(SyncAPIResource):
                     "number_type": number_type,
                     "area_codes": area_codes,
                     "compliance": compliance,
+                    "country": country,
                     "numbers": numbers,
                     "sandbox": sandbox,
                     "sender_value": sender_value,
@@ -378,6 +383,7 @@ class AsyncSMSResource(AsyncAPIResource):
         number_type: Literal["LOCAL", "TOLL_FREE", "SHORT_CODE", "ALPHANUMERIC", "TEN_DLC", "MOBILE", "10DLC"],
         area_codes: Optional[SequenceNotStr[str]] | Omit = omit,
         compliance: MarketComplianceParam | Omit = omit,
+        country: str | Omit = omit,
         numbers: Optional[Iterable[SMSNumberRequestParam]] | Omit = omit,
         sandbox: bool | Omit = omit,
         sender_value: Optional[str] | Omit = omit,
@@ -479,13 +485,12 @@ class AsyncSMSResource(AsyncAPIResource):
         sender type in a country you already send in is fine** — `US TOLL_FREE`
         alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
 
-        One exception: while a market's sender type is still unassigned, adding any type
-        to that country is `409`, because the market you have may be about to become the
-        one you asked for. A US market added without a type (from the dashboard) is not:
-        asked for US `TEN_DLC`, this call opens the market in its place as for a
-        customer with no US market. Only when the brand is already submitted for review
-        and no campaign is held or inherited is the market recorded as `TEN_DLC` and
-        answered `409` instead, naming the routes that complete it —
+        An unassigned market normally blocks a second request in that country with
+        `409`. US `TEN_DLC` can take over an unassigned US market. Supplying an
+        inherited identity can return `400`. Otherwise this call opens the market in its
+        place as for a customer with no US market. Only when the brand is already
+        submitted for review and no campaign is held or inherited is the market recorded
+        as `TEN_DLC` and answered `409` instead, naming the routes that complete it —
         `PATCH /v3/channels/sms/US/TEN_DLC` for the brand and
         `POST /v3/channels/sms/US/TEN_DLC/campaigns` for the campaign; a campaign in the
         request is not read then.
@@ -553,8 +558,12 @@ class AsyncSMSResource(AsyncAPIResource):
               can delay or prevent the fill.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
+
+          country: ISO 3166-1 alpha-2 country the sender operates in. Required on
+              `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the
+              market is the path, and the path's country is used over this one.
 
           numbers: The numbers to assign, one entry per area code, e.g. [{"area_code": "212",
               "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212, one
@@ -563,13 +572,13 @@ class AsyncSMSResource(AsyncAPIResource):
 
               Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
               validated against country the same way area_codes is and may appear once, and at
-              most one entry may leave area_code out. On a LOCAL market you already hold, this
-              adds the numbers to it. US TEN_DLC numbers are assigned when the campaign is
-              approved, not at request time. Not available when the profile inherits the
-              organization's campaign.
+              most one entry may leave area_code out. For an existing LOCAL market this call
+              returns 409; add numbers at the market's /numbers route. US TEN_DLC numbers are
+              assigned when the campaign is approved. Not available when the profile inherits
+              the organization's campaign. The sum of all quantities must not exceed 49.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
               ALPHANUMERIC; optional for carrier-assigned types, which are procured
@@ -599,6 +608,7 @@ class AsyncSMSResource(AsyncAPIResource):
                     "number_type": number_type,
                     "area_codes": area_codes,
                     "compliance": compliance,
+                    "country": country,
                     "numbers": numbers,
                     "sandbox": sandbox,
                     "sender_value": sender_value,

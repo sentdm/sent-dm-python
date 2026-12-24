@@ -33,7 +33,7 @@ class WebhookDelivery(BaseModel):
     error_message: Optional[str] = None
 
     event_data: Optional[EventData] = None
-    """The exact event body that was delivered, or attempted, for this record.
+    """The original event body, or null when the delivery provider no longer has it.
 
     One of the eight webhook envelopes:
 

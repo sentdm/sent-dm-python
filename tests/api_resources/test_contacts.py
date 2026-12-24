@@ -186,8 +186,8 @@ class TestContacts:
     def test_method_list_with_all_params(self, client: Sent) -> None:
         contact = client.contacts.list(
             channel="channel",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             phone="phone",
             search="search",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -232,7 +232,7 @@ class TestContacts:
         with pytest.warns(DeprecationWarning):
             contact = client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 
@@ -494,8 +494,8 @@ class TestAsyncContacts:
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         contact = await async_client.contacts.list(
             channel="channel",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             phone="phone",
             search="search",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -540,7 +540,7 @@ class TestAsyncContacts:
         with pytest.warns(DeprecationWarning):
             contact = await async_client.contacts.delete(
                 id="6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 

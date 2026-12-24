@@ -10,6 +10,7 @@ from ..types import (
     webhook_list_params,
     webhook_test_params,
     webhook_create_params,
+    webhook_delete_params,
     webhook_update_params,
     webhook_list_events_params,
     webhook_rotate_secret_params,
@@ -102,6 +103,10 @@ class WebhooksResource(SyncAPIResource):
               is_inheritable set with it is refused. Only the account the agent runs on can
               set it, and only on a version 2 webhook.
 
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
+          event_filters: Keys must be recognized customer event parents. Values are subtype lists.
+
           is_inheritable: Also delivers every sender profile's events to this webhook, at the same URL and
               with the same signing secret, and lets each profile see the webhook and read the
               events about itself. Off by default: the organization's own events only. Only an
@@ -109,8 +114,8 @@ class WebhooksResource(SyncAPIResource):
 
           retry_count: Accepted and ignored: a webhook is retried on a fixed schedule.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
@@ -225,12 +230,16 @@ class WebhooksResource(SyncAPIResource):
         schedule.
 
         Args:
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
+          event_filters: Keys must be recognized customer event parents. Values are subtype lists.
+
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
               create), or stops it being inheritable. Omit or pass null to keep it as it is.
               Only a version 2 webhook can be inheritable, and never an agent's.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
@@ -333,6 +342,7 @@ class WebhooksResource(SyncAPIResource):
         self,
         id: str,
         *,
+        sandbox: bool | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -341,10 +351,19 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """
-        Deletes a webhook for the authenticated customer.
+        """Deletes a webhook you own.
+
+        Omit the body for a live deletion. Set
+        `sandbox: true` in an application/json body or use `?sandbox=true` to simulate.
+        True in either place prevents deletion and returns 204 with `X-Sandbox: true`.
+        Malformed JSON, unsupported body types and invalid or repeated sandbox query
+        values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning
+        organization's credentials.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -359,6 +378,7 @@ class WebhooksResource(SyncAPIResource):
         extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return self._delete(
             path_template("/v3/webhooks/{id}", id=id),
+            body=maybe_transform({"sandbox": sandbox}, webhook_delete_params.WebhookDeleteParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -412,12 +432,12 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncWebhookEventsPage[WebhookDelivery]:
-        """
-        Retrieves a paginated list of delivery events for the specified webhook, newest
-        first. If the webhook is inheritable by your sender profiles (is_inheritable),
-        the list includes their events; read payload.account_id to tell whose event it
-        is. A sender profile may read its organization's inheritable webhook too, and
-        gets the events about itself.
+        """Pages through a window of up to 1,000 delivery events.
+
+        Totals and `has_more`
+        refer to that window. `event_data` can be null if the payload is no longer
+        available. For an inheritable webhook, the organization can distinguish profiles
+        by `payload.account_id`. Each profile sees only its own events.
 
         Args:
           extra_headers: Send extra headers
@@ -465,16 +485,15 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfWebhookSecret:
-        """Generates a new signing secret for the specified webhook.
+        """Generates a new signing secret for a webhook you own.
 
-        Deliveries are signed
-        with the new secret at once, and with the old one as well for the next 24 hours,
-        so a receiver can switch over without rejecting any; after that the old secret
-        no longer verifies.
+        Update your receiver
+        promptly and allow both secrets during the transition. Inherited webhooks return
+        409 CONFLICT_016. Use the owning organization's credentials.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -527,8 +546,8 @@ class WebhooksResource(SyncAPIResource):
         the answer says it was queued.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -579,12 +598,14 @@ class WebhooksResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseWebhook:
-        """
-        Activates or deactivates a webhook for the authenticated customer.
+        """Activates or deactivates a webhook you own.
+
+        Inherited webhooks return 409
+        CONFLICT_016. Use the owning organization's credentials.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -685,6 +706,10 @@ class AsyncWebhooksResource(AsyncAPIResource):
               is_inheritable set with it is refused. Only the account the agent runs on can
               set it, and only on a version 2 webhook.
 
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
+          event_filters: Keys must be recognized customer event parents. Values are subtype lists.
+
           is_inheritable: Also delivers every sender profile's events to this webhook, at the same URL and
               with the same signing secret, and lets each profile see the webhook and read the
               events about itself. Off by default: the organization's own events only. Only an
@@ -692,8 +717,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
           retry_count: Accepted and ignored: a webhook is retried on a fixed schedule.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
@@ -808,12 +833,16 @@ class AsyncWebhooksResource(AsyncAPIResource):
         schedule.
 
         Args:
+          endpoint_url: Supply an absolute HTTP or HTTPS URL.
+
+          event_filters: Keys must be recognized customer event parents. Values are subtype lists.
+
           is_inheritable: Makes this webhook inheritable by the organization's sender profiles (see
               create), or stops it being inheritable. Omit or pass null to keep it as it is.
               Only a version 2 webhook can be inheritable, and never an agent's.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           sender_profile: Request-only, accepted and ignored: the selection sender profile copies of a
               webhook once received.
@@ -916,6 +945,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
         self,
         id: str,
         *,
+        sandbox: bool | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -924,10 +954,19 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """
-        Deletes a webhook for the authenticated customer.
+        """Deletes a webhook you own.
+
+        Omit the body for a live deletion. Set
+        `sandbox: true` in an application/json body or use `?sandbox=true` to simulate.
+        True in either place prevents deletion and returns 204 with `X-Sandbox: true`.
+        Malformed JSON, unsupported body types and invalid or repeated sandbox query
+        values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning
+        organization's credentials.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -942,6 +981,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_headers = {**strip_not_given({"x-profile-id": x_profile_id}), **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/webhooks/{id}", id=id),
+            body=await async_maybe_transform({"sandbox": sandbox}, webhook_delete_params.WebhookDeleteParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -995,12 +1035,12 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[WebhookDelivery, AsyncWebhookEventsPage[WebhookDelivery]]:
-        """
-        Retrieves a paginated list of delivery events for the specified webhook, newest
-        first. If the webhook is inheritable by your sender profiles (is_inheritable),
-        the list includes their events; read payload.account_id to tell whose event it
-        is. A sender profile may read its organization's inheritable webhook too, and
-        gets the events about itself.
+        """Pages through a window of up to 1,000 delivery events.
+
+        Totals and `has_more`
+        refer to that window. `event_data` can be null if the payload is no longer
+        available. For an inheritable webhook, the organization can distinguish profiles
+        by `payload.account_id`. Each profile sees only its own events.
 
         Args:
           extra_headers: Send extra headers
@@ -1048,16 +1088,15 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfWebhookSecret:
-        """Generates a new signing secret for the specified webhook.
+        """Generates a new signing secret for a webhook you own.
 
-        Deliveries are signed
-        with the new secret at once, and with the old one as well for the next 24 hours,
-        so a receiver can switch over without rejecting any; after that the old secret
-        no longer verifies.
+        Update your receiver
+        promptly and allow both secrets during the transition. Inherited webhooks return
+        409 CONFLICT_016. Use the owning organization's credentials.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -1112,8 +1151,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
         the answer says it was queued.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -1164,12 +1203,14 @@ class AsyncWebhooksResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseWebhook:
-        """
-        Activates or deactivates a webhook for the authenticated customer.
+        """Activates or deactivates a webhook you own.
+
+        Inherited webhooks return 409
+        CONFLICT_016. Use the owning organization's credentials.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

@@ -74,7 +74,8 @@ class WhatsappResource(SyncAPIResource):
         """
         Connects a WhatsApp Business Account shared with us through a Multi-Partner
         Solution to the calling sender profile. Send `x-profile-id` for the profile the
-        account belongs to.
+        account belongs to. Sandbox checks the profile and simulates the connection
+        without contacting Meta.
 
         **Two fields, because everything else is derived.** `waba_id` says which of your
         organization's shared accounts this is — you hold one per client, and nothing
@@ -110,8 +111,8 @@ class WhatsappResource(SyncAPIResource):
               Optional: omit it to connect the account and settle the number later. Nothing
               picks one on your behalf.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           waba_id: WhatsApp Business Account id — one of the accounts shared into your
               organization. Required: the organization holds one per client, and nothing but
@@ -202,7 +203,8 @@ class AsyncWhatsappResource(AsyncAPIResource):
         """
         Connects a WhatsApp Business Account shared with us through a Multi-Partner
         Solution to the calling sender profile. Send `x-profile-id` for the profile the
-        account belongs to.
+        account belongs to. Sandbox checks the profile and simulates the connection
+        without contacting Meta.
 
         **Two fields, because everything else is derived.** `waba_id` says which of your
         organization's shared accounts this is — you hold one per client, and nothing
@@ -238,8 +240,8 @@ class AsyncWhatsappResource(AsyncAPIResource):
               Optional: omit it to connect the account and settle the number later. Nothing
               picks one on your behalf.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           waba_id: WhatsApp Business Account id — one of the accounts shared into your
               organization. Required: the organization holds one per client, and nothing but
