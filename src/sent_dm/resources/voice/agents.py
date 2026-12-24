@@ -115,21 +115,23 @@ class AgentsResource(SyncAPIResource):
 
           greeting: Text sessions only: what the caller hears as soon as the call is answered,
               before the agent's first turn. 1 to 4,096 characters. Omit it and the agent
-              speaks first.
+              speaks first. Up to 4096 characters after trimming.
 
-          name: A name for your own reference, 1 to 100 characters.
+          name: A name for your own reference, 1 to 100 characters. Up to 100 characters after
+              trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           session_type: text: Sent turns the caller's speech into text and the agent's text into speech,
               so the agent exchanges text frames. audio: the agent receives and sends the
-              sound itself.
+              sound itself. Use text or audio. Trimmed and matched ignoring case.
 
           speech: Text sessions only: how the caller is spoken to and listened to.
 
           tools: What the agent may do to the call: any of transfer, hangup, send_dtmf and hold.
-              Default ["hangup"]. transfer needs at least one transfer_targets entry.
+              Defaults to hangup and send_dtmf, plus transfer when transfer_targets has
+              entries.
 
           transfer_targets:
               Where the agent may transfer a call to, up to 20 parties: a phone number (kind:
@@ -138,9 +140,10 @@ class AgentsResource(SyncAPIResource):
               here.
 
           websocket_url: Where the gateway connects to the agent for each call: an absolute wss:// URL on
-              a public host, at most 2,048 characters. The handshake is signed with the
+              a public host, at most 2,048 characters. The host is looked up when the agent is
+              saved and must resolve to a public address. The handshake is signed with the
               agent's signing_secret. Leave it out and the agent dials in instead, connecting
-              to the gateway with your API key.
+              to the gateway with your API key. Up to 2048 characters after trimming.
 
           extra_headers: Send extra headers
 
@@ -266,17 +269,18 @@ class AgentsResource(SyncAPIResource):
 
           fallback: A new fallback party, or null for none.
 
-          greeting: A new greeting, or null for none.
+          greeting: A new greeting, or null for none. Up to 4096 characters after trimming.
 
           limits: The whole limits object; null restores the defaults.
 
-          name: A new name, 1 to 100 characters.
+          name: A new name, 1 to 100 characters. Up to 100 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           session_type: text or audio. Changing it drops the settings the other type cannot have
-              (speech, audio, greeting) unless the body sends them.
+              (speech, audio, greeting) unless the body sends them. Use text or audio. Trimmed
+              and matched ignoring case.
 
           speech: Text sessions: { setting, voice, language }, replaced whole; null restores the
               defaults.
@@ -287,7 +291,8 @@ class AgentsResource(SyncAPIResource):
 
           transfer_targets: The whole list of parties; null clears it.
 
-          websocket_url: A new wss:// URL, or null for an agent that dials in.
+          websocket_url: A new wss:// URL, or null for an agent that dials in. Up to 2048 characters
+              after trimming.
 
           extra_headers: Send extra headers
 
@@ -409,8 +414,8 @@ class AgentsResource(SyncAPIResource):
         is the one a real delete would give.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -457,8 +462,8 @@ class AgentsResource(SyncAPIResource):
         is written.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -567,21 +572,23 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           greeting: Text sessions only: what the caller hears as soon as the call is answered,
               before the agent's first turn. 1 to 4,096 characters. Omit it and the agent
-              speaks first.
+              speaks first. Up to 4096 characters after trimming.
 
-          name: A name for your own reference, 1 to 100 characters.
+          name: A name for your own reference, 1 to 100 characters. Up to 100 characters after
+              trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           session_type: text: Sent turns the caller's speech into text and the agent's text into speech,
               so the agent exchanges text frames. audio: the agent receives and sends the
-              sound itself.
+              sound itself. Use text or audio. Trimmed and matched ignoring case.
 
           speech: Text sessions only: how the caller is spoken to and listened to.
 
           tools: What the agent may do to the call: any of transfer, hangup, send_dtmf and hold.
-              Default ["hangup"]. transfer needs at least one transfer_targets entry.
+              Defaults to hangup and send_dtmf, plus transfer when transfer_targets has
+              entries.
 
           transfer_targets:
               Where the agent may transfer a call to, up to 20 parties: a phone number (kind:
@@ -590,9 +597,10 @@ class AsyncAgentsResource(AsyncAPIResource):
               here.
 
           websocket_url: Where the gateway connects to the agent for each call: an absolute wss:// URL on
-              a public host, at most 2,048 characters. The handshake is signed with the
+              a public host, at most 2,048 characters. The host is looked up when the agent is
+              saved and must resolve to a public address. The handshake is signed with the
               agent's signing_secret. Leave it out and the agent dials in instead, connecting
-              to the gateway with your API key.
+              to the gateway with your API key. Up to 2048 characters after trimming.
 
           extra_headers: Send extra headers
 
@@ -718,17 +726,18 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           fallback: A new fallback party, or null for none.
 
-          greeting: A new greeting, or null for none.
+          greeting: A new greeting, or null for none. Up to 4096 characters after trimming.
 
           limits: The whole limits object; null restores the defaults.
 
-          name: A new name, 1 to 100 characters.
+          name: A new name, 1 to 100 characters. Up to 100 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           session_type: text or audio. Changing it drops the settings the other type cannot have
-              (speech, audio, greeting) unless the body sends them.
+              (speech, audio, greeting) unless the body sends them. Use text or audio. Trimmed
+              and matched ignoring case.
 
           speech: Text sessions: { setting, voice, language }, replaced whole; null restores the
               defaults.
@@ -739,7 +748,8 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           transfer_targets: The whole list of parties; null clears it.
 
-          websocket_url: A new wss:// URL, or null for an agent that dials in.
+          websocket_url: A new wss:// URL, or null for an agent that dials in. Up to 2048 characters
+              after trimming.
 
           extra_headers: Send extra headers
 
@@ -861,8 +871,8 @@ class AsyncAgentsResource(AsyncAPIResource):
         is the one a real delete would give.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -909,8 +919,8 @@ class AsyncAgentsResource(AsyncAPIResource):
         is written.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

@@ -10,7 +10,12 @@ __all__ = ["TemplateVariableProps"]
 
 
 class TemplateVariableProps(BaseModel):
+    """
+    For variable, supply variableType and a sample (optional for authentication templates). For link, supply url. For media, supply mediaType.
+    """
+
     media_type: str = FieldInfo(alias="mediaType")
+    """Media format. A header media slot can supply a sample without a static URL."""
 
     sample: str
     """
@@ -24,6 +29,7 @@ class TemplateVariableProps(BaseModel):
     url: str
 
     variable_type: str = FieldInfo(alias="variableType")
+    """Variable type: text, link, image or file."""
 
     alt: Optional[str] = None
 

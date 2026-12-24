@@ -12,10 +12,10 @@ class TemplateFooter(BaseModel):
     """Footer section of a message template"""
 
     template: str
-    """The footer template text with optional variable placeholders"""
+    """Nonblank literal footer text. Placeholders are rejected."""
 
     type: Optional[str] = None
     """The type of footer (typically "text")"""
 
     variables: Optional[List[TemplateVariable]] = None
-    """List of variables used in the footer template"""
+    """Footer text cannot contain variables. Omit this list or leave it empty."""

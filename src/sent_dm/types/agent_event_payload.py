@@ -54,9 +54,9 @@ class AgentEventPayload(BaseModel):
     """
 
     data: Optional[object] = None
-    """
-    The event's own fields (outcome, reason, ...), exactly as the agent service
-    recorded them.
+    """Event fields.
+
+    For a pending plan decision with an ID, Sent can add the decision's reasoning.
     """
 
     instance_id: Optional[str] = None

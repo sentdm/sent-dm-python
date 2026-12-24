@@ -33,6 +33,7 @@ class TestTemplates:
         template = client.templates.create(
             auto_create_for_sp=False,
             category="MARKETING",
+            channel_definitions={"foo": {}},
             creation_source=None,
             definition={
                 "body": {
@@ -200,7 +201,7 @@ class TestTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -292,6 +293,7 @@ class TestTemplates:
     def test_method_retrieve_with_all_params(self, client: Sent) -> None:
         template = client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            version=0,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseTemplate, template, path=["response"])
@@ -344,6 +346,7 @@ class TestTemplates:
         template = client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
+            channel_definitions={"foo": {}},
             definition={
                 "body": {
                     "mms": {
@@ -496,7 +499,7 @@ class TestTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -599,8 +602,8 @@ class TestTemplates:
         template = client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -700,6 +703,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.create(
             auto_create_for_sp=False,
             category="MARKETING",
+            channel_definitions={"foo": {}},
             creation_source=None,
             definition={
                 "body": {
@@ -867,7 +871,7 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -959,6 +963,7 @@ class TestAsyncTemplates:
     async def test_method_retrieve_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            version=0,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseTemplate, template, path=["response"])
@@ -1011,6 +1016,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
+            channel_definitions={"foo": {}},
             definition={
                 "body": {
                     "mms": {
@@ -1163,7 +1169,7 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -1266,8 +1272,8 @@ class TestAsyncTemplates:
         template = await async_client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",

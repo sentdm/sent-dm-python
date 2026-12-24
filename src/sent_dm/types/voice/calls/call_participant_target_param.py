@@ -14,4 +14,7 @@ class CallParticipantTargetParam(TypedDict, total=False):
     """user for one of your app users, number for a phone number"""
 
     value: str
-    """The app user's identity, or the phone number in E.164 format"""
+    """For user, an identity matching ^[A-Za-z0-9_-]{1,200}$.
+
+    For number, an E.164 phone number.
+    """

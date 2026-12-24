@@ -9,7 +9,10 @@ __all__ = ["RcsAddressParam"]
 
 
 class RcsAddressParam(TypedDict, total=False):
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     city: Optional[str]
 
