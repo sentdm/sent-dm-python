@@ -15,6 +15,12 @@ class MarketNumber(BaseModel):
     campaign_id: Optional[str] = None
     """The campaign the number belongs to (US TEN_DLC); null otherwise."""
 
+    sender_id: Optional[str] = None
+    """
+    The sender row's UUID, usable in agent channels.sender_ids; null while still
+    owed.
+    """
+
     sender_value: Optional[str] = None
     """The number, or the sender id; null until it is assigned."""
 
