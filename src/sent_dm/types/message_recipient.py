@@ -19,8 +19,8 @@ class MessageRecipient(BaseModel):
     channel: Optional[str] = None
     """Channel this message will be sent on — sms, whatsapp — or null to auto-detect."""
 
-    message_id: Optional[str] = None
+    message_id: str
     """Identifier for tracking this recipient's message."""
 
-    to: Optional[str] = None
+    to: str
     """Phone number in E.164 format."""

@@ -153,7 +153,7 @@ class TestMarkets:
                     "volume": "volume",
                 },
             },
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -672,7 +672,7 @@ class TestAsyncMarkets:
                     "volume": "volume",
                 },
             },
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )

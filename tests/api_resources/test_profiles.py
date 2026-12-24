@@ -371,7 +371,7 @@ class TestProfiles:
         with pytest.warns(DeprecationWarning):
             profile = client.profiles.delete(
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 
@@ -833,7 +833,7 @@ class TestAsyncProfiles:
         with pytest.warns(DeprecationWarning):
             profile = await async_client.profiles.delete(
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 

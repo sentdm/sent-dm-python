@@ -33,16 +33,16 @@ client = Sent(
 )
 
 message_send_response = client.messages.send(
-    channel=["sms", "whatsapp"],
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
+    body={
+        "template": {
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
+            },
+        }
     },
-    to=["+14155551234", "+14155555678"],
 )
 print(message_send_response.data)
 ```
@@ -68,16 +68,16 @@ client = AsyncSent(
 
 async def main() -> None:
     message_send_response = await client.messages.send(
-        channel=["sms", "whatsapp"],
-        template={
-            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-            "name": "order_confirmation",
-            "parameters": {
-                "name": "John Doe",
-                "order_id": "12345",
-            },
+        body={
+            "template": {
+                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+                "name": "order_confirmation",
+                "parameters": {
+                    "name": "John Doe",
+                    "order_id": "12345",
+                },
+            }
         },
-        to=["+14155551234", "+14155555678"],
     )
     print(message_send_response.data)
 
@@ -113,16 +113,16 @@ async def main() -> None:
         http_client=DefaultAioHttpClient(),
     ) as client:
         message_send_response = await client.messages.send(
-            channel=["sms", "whatsapp"],
-            template={
-                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
-                "parameters": {
-                    "name": "John Doe",
-                    "order_id": "12345",
-                },
+            body={
+                "template": {
+                    "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+                    "name": "order_confirmation",
+                    "parameters": {
+                        "name": "John Doe",
+                        "order_id": "12345",
+                    },
+                }
             },
-            to=["+14155551234", "+14155555678"],
         )
         print(message_send_response.data)
 
@@ -209,17 +209,10 @@ from sent_dm import Sent
 
 client = Sent()
 
-message_send_response = client.messages.send(
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
-    },
+api_response_webhook = client.webhooks.create(
+    sender_profile={},
 )
-print(message_send_response.template)
+print(api_response_webhook.sender_profile)
 ```
 
 ## Handling errors
@@ -239,16 +232,16 @@ client = Sent()
 
 try:
     client.messages.send(
-        channel=["sms"],
-        template={
-            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-            "name": "order_confirmation",
-            "parameters": {
-                "name": "John Doe",
-                "order_id": "12345",
-            },
+        body={
+            "template": {
+                "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+                "name": "order_confirmation",
+                "parameters": {
+                    "name": "John Doe",
+                    "order_id": "12345",
+                },
+            }
         },
-        to=["+14155551234"],
     )
 except sent_dm.APIConnectionError as e:
     print("The server could not be reached")
@@ -293,16 +286,16 @@ client = Sent(
 
 # Or, configure per-request:
 client.with_options(max_retries=5).messages.send(
-    channel=["sms"],
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
+    body={
+        "template": {
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
+            },
+        }
     },
-    to=["+14155551234"],
 )
 ```
 
@@ -327,16 +320,16 @@ client = Sent(
 
 # Override per-request:
 client.with_options(timeout=5.0).messages.send(
-    channel=["sms"],
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
+    body={
+        "template": {
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
+            },
+        }
     },
-    to=["+14155551234"],
 )
 ```
 
@@ -379,16 +372,16 @@ from sent_dm import Sent
 
 client = Sent()
 response = client.messages.with_raw_response.send(
-    channel=["sms"],
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
+    body={
+        "template": {
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
+            },
+        }
     },
-    to=["+14155551234"],
 )
 print(response.headers.get('X-My-Header'))
 
@@ -408,16 +401,16 @@ To stream the response body, use `.with_streaming_response` instead, which requi
 
 ```python
 with client.messages.with_streaming_response.send(
-    channel=["sms"],
-    template={
-        "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
-        "parameters": {
-            "name": "John Doe",
-            "order_id": "12345",
-        },
+    body={
+        "template": {
+            "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "name": "order_confirmation",
+            "parameters": {
+                "name": "John Doe",
+                "order_id": "12345",
+            },
+        }
     },
-    to=["+14155551234"],
 ) as response:
     print(response.headers.get("X-My-Header"))
 

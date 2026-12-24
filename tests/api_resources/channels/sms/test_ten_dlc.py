@@ -67,7 +67,7 @@ class TestTenDlc:
             ],
             volume="volume",
             idempotency_key="req_abc123_retry1",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -190,7 +190,7 @@ class TestTenDlc:
             opt_out_keywords="opt_out_keywords",
             opt_out_message="xxxxxxxxxxxxxxxxxxxx",
             privacy_policy_link="privacy_policy_link",
-            sandbox=False,
+            sandbox=True,
             terms_and_conditions_link="terms_and_conditions_link",
             use_cases=[
                 {
@@ -291,7 +291,7 @@ class TestAsyncTenDlc:
             ],
             volume="volume",
             idempotency_key="req_abc123_retry1",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -414,7 +414,7 @@ class TestAsyncTenDlc:
             opt_out_keywords="opt_out_keywords",
             opt_out_message="xxxxxxxxxxxxxxxxxxxx",
             privacy_policy_link="privacy_policy_link",
-            sandbox=False,
+            sandbox=True,
             terms_and_conditions_link="terms_and_conditions_link",
             use_cases=[
                 {
