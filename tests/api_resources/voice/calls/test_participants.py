@@ -209,7 +209,7 @@ class TestParticipants:
         participant = client.voice.calls.participants.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert participant is None
@@ -270,7 +270,7 @@ class TestParticipants:
     def test_method_remove_all_with_all_params(self, client: Sent) -> None:
         participant = client.voice.calls.participants.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert participant is None
@@ -504,7 +504,7 @@ class TestAsyncParticipants:
         participant = await async_client.voice.calls.participants.remove(
             participant_id="call_9f2ab000-0000-4000-8000-000000000002",
             id="call_9f2ab000-0000-4000-8000-000000000001",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert participant is None
@@ -565,7 +565,7 @@ class TestAsyncParticipants:
     async def test_method_remove_all_with_all_params(self, async_client: AsyncSent) -> None:
         participant = await async_client.voice.calls.participants.remove_all(
             id="call_9f2ab000-0000-4000-8000-000000000001",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert participant is None

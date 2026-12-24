@@ -115,8 +115,10 @@ from .template_button_props import TemplateButtonProps as TemplateButtonProps
 from .template_footer_param import TemplateFooterParam as TemplateFooterParam
 from .template_header_param import TemplateHeaderParam as TemplateHeaderParam
 from .webhook_create_params import WebhookCreateParams as WebhookCreateParams
+from .webhook_delete_params import WebhookDeleteParams as WebhookDeleteParams
 from .webhook_update_params import WebhookUpdateParams as WebhookUpdateParams
 from .compliance_requirement import ComplianceRequirement as ComplianceRequirement
+from .mutation_request_param import MutationRequestParam as MutationRequestParam
 from .sender_profile_billing import SenderProfileBilling as SenderProfileBilling
 from .tcr_brand_relationship import TcrBrandRelationship as TcrBrandRelationship
 from .template_create_params import TemplateCreateParams as TemplateCreateParams
@@ -159,6 +161,7 @@ from .template_body_content_param import TemplateBodyContentParam as TemplateBod
 from .template_button_props_param import TemplateButtonPropsParam as TemplateButtonPropsParam
 from .api_response_of_webhook_test import APIResponseOfWebhookTest as APIResponseOfWebhookTest
 from .sender_profile_create_params import SenderProfileCreateParams as SenderProfileCreateParams
+from .sender_profile_delete_params import SenderProfileDeleteParams as SenderProfileDeleteParams
 from .sender_profile_update_params import SenderProfileUpdateParams as SenderProfileUpdateParams
 from .webhook_rotate_secret_params import WebhookRotateSecretParams as WebhookRotateSecretParams
 from .webhook_toggle_status_params import WebhookToggleStatusParams as WebhookToggleStatusParams

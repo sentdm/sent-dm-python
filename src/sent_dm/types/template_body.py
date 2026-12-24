@@ -27,14 +27,7 @@ class TemplateBody(BaseModel):
     """
 
     mms: Optional[TemplateMmsBodyContent] = None
-    """MMS-specific content — subject, text and attachments.
-
-    Like Rcs, an override that cannot stand on its own: a template still needs a
-    MultiChannel body or the Sms + Whatsapp pair to be deliverable at all. Without
-    this slot MMS renders the shared or SMS body, so it is only needed for
-    MMS-specific copy, a subject or attachments. When present it replaces that body
-    on MMS rather than adding to it.
-    """
+    """Supply nonblank template text, one media item, or both."""
 
     multi_channel: Optional[TemplateBodyContent] = FieldInfo(alias="multiChannel", default=None)
     """The shared body, used for every channel.
