@@ -50,10 +50,10 @@ class RcCreateParams(TypedDict, total=False):
     """
 
     brand_phone_number: str
-    """The brand's own number.
+    """Brand number with surrounding whitespace trimmed.
 
-    Also becomes the agent's canonical sending number for routing, which is why it
-    is normalised to E.164 rather than stored as sent.
+    The routing phone_number also gets a leading plus when missing. Embedded spaces
+    and punctuation are preserved.
     """
 
     brief_company_description: str
@@ -84,7 +84,10 @@ class RcCreateParams(TypedDict, total=False):
     """
 
     official_address: RcsAddressParam
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     opt_in_process_description: str
     """How recipients opt in, in prose. The carriers read this one."""
@@ -99,9 +102,9 @@ class RcCreateParams(TypedDict, total=False):
     """Examples of what the agent will send, for the review."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     start_message: str

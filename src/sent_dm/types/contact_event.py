@@ -52,7 +52,11 @@ class ContactEvent(BaseModel):
     """
 
     request_id: Optional[str] = None
-    """The event-specific body."""
+    """
+    Groups every delivery that came from one action, so a subscriber can batch
+    without the feed having to send an aggregate event that averages several states.
+    Omitted on families that do not set it.
+    """
 
     timestamp: Optional[str] = None
     """When Sent emitted the event, in UTC (yyyy-MM-ddTHH:mm:ssZ).

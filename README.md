@@ -212,7 +212,6 @@ client = Sent()
 message_send_response = client.messages.send(
     template={
         "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-        "name": "order_confirmation",
         "parameters": {
             "name": "John Doe",
             "order_id": "12345",
