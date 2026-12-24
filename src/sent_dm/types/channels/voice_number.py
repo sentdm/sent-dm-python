@@ -47,6 +47,9 @@ class VoiceNumber(BaseModel):
     case calls to it are declined.
     """
 
+    sender_id: Optional[str] = None
+    """The voice sender's UUID, usable in agent channels.sender_ids."""
+
     status: Optional[str] = None
     """ACTIVE while the number carries calls, INACTIVE once it was turned off.
 
