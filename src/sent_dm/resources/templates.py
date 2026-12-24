@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional
 
 import httpx
 
@@ -11,6 +11,7 @@ from ..types import (
     template_create_params,
     template_delete_params,
     template_update_params,
+    template_retrieve_params,
 )
 from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
 from .._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
@@ -26,7 +27,6 @@ from ..pagination import SyncTemplatesPage, AsyncTemplatesPage
 from .._base_client import AsyncPaginator, make_request_options
 from ..types.template import Template
 from ..types.api_response_template import APIResponseTemplate
-from ..types.template_definition_param import TemplateDefinitionParam
 
 __all__ = ["TemplatesResource", "AsyncTemplatesResource"]
 
@@ -61,8 +61,9 @@ class TemplatesResource(SyncAPIResource):
         *,
         auto_create_for_sp: bool | Omit = omit,
         category: Optional[str] | Omit = omit,
+        channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
         creation_source: Optional[str] | Omit = omit,
-        definition: TemplateDefinitionParam | Omit = omit,
+        definition: template_create_params.Definition | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -82,7 +83,20 @@ class TemplatesResource(SyncAPIResource):
         template can be submitted for review immediately or saved as draft for later
         submission. `name` is optional: when omitted or blank, a name is generated from
         the template's content. It can be changed afterwards with
-        `PUT /v3/templates/{id}`.
+        `PUT /v3/templates/{id}`. `definition` is either a legacy definition or an STL
+        document (an object with `stlVersion`, see stl.schema.json). An STL template
+        needs `name` and `language`; its optional `channel_definitions` gives channels
+        STL documents of their own (for example `sms`), and `submit_for_review` submits
+        it. It answers `content_format: content` with the STL under `pending` until a
+        version is approved. An STL document that is not valid answers 400
+        VALIDATION_001 with `details` keyed by the path inside it (for example
+        `definition.buttons.0.url`, or `channel_definitions.sms.body` for a channel's
+        own).
+
+        Legacy definitions are deprecated and stop being accepted on 1 March 2027; write
+        templates as STL (an object with `stlVersion`). A request whose `definition` is
+        a legacy one is answered with the headers `Deprecation: true` and
+        `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
 
         Args:
           auto_create_for_sp: Create this template automatically on every sender profile of the organization,
@@ -90,21 +104,27 @@ class TemplatesResource(SyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
-          creation_source: Source of template creation (default: from-api)
+          channel_definitions: STL documents of channels that send content of their own instead of definition,
+              by channel name (for example sms). Only with an STL definition; a null value
+              gives that channel nothing of its own.
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
+
+          definition: A legacy definition, or an STL document (an object with `stlVersion`, see
+              stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
+              March 2027; write templates as STL (an object with `stlVersion`).
 
           language: Template language code (e.g., en_US) (optional, auto-detected if not provided)
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -131,6 +151,7 @@ class TemplatesResource(SyncAPIResource):
                 {
                     "auto_create_for_sp": auto_create_for_sp,
                     "category": category,
+                    "channel_definitions": channel_definitions,
                     "creation_source": creation_source,
                     "definition": definition,
                     "language": language,
@@ -150,6 +171,7 @@ class TemplatesResource(SyncAPIResource):
         self,
         id: str,
         *,
+        version: Optional[int] | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -161,9 +183,23 @@ class TemplatesResource(SyncAPIResource):
         """Retrieves a specific template by its ID.
 
         Returns template details including
-        name, category, language, status, and definition.
+        name, category, language, status, and definition. For a template written as
+        content (STL, `content_format: content`), `definition` is the STL document the
+        template sends (null until a version is approved), `channel_definitions` holds
+        the documents of channels with content of their own, and an edit not sent yet is
+        under `pending`, with its own `definition` and `channel_definitions`. The
+        `version` query parameter returns that version's `definition` and
+        `channel_definitions` (404 when the template has no such version, 400 for a
+        legacy template or a number below 1); `status`, `channels` and `pending` still
+        describe what the template sends, and `version` in the response is the number
+        `definition` shows. Example:
+        `"definition": { "stlVersion": "1.0", "body": "Your order shipped" }`.
 
         Args:
+          version: For a template written as content (STL): the version whose definition and
+              channel_definitions to return, a number from 1. Without it, what the template
+              sends now. A legacy template refuses it.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -178,7 +214,11 @@ class TemplatesResource(SyncAPIResource):
         return self._get(
             path_template("/v3/templates/{id}", id=id),
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform({"version": version}, template_retrieve_params.TemplateRetrieveParams),
             ),
             cast_to=APIResponseTemplate,
         )
@@ -188,7 +228,8 @@ class TemplatesResource(SyncAPIResource):
         id: str,
         *,
         category: Optional[str] | Omit = omit,
-        definition: Optional[TemplateDefinitionParam] | Omit = omit,
+        channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
+        definition: Optional[template_update_params.Definition] | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -204,44 +245,73 @@ class TemplatesResource(SyncAPIResource):
     ) -> APIResponseTemplate:
         """
         Updates an existing template's name, category, language, definition, or submits
-        it for review. While the template is in review (status PENDING, or any channel
-        awaiting a verdict) its definition, category and language are frozen and a
-        resubmission is refused — those requests answer 409 CONFLICT_006. The display
+        it for review. While a legacy template is in review (status PENDING, or any
+        channel awaiting a verdict) its definition, category and language are frozen and
+        a resubmission is refused — those requests answer 409 CONFLICT_006. The display
         name stays editable throughout.
 
-        `definition`, `category` and `language` are editable only from status DRAFT,
-        REJECTED or APPROVED. An edit to any of them on a template in another state
-        (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail
-        "Template (except display name) cannot be updated unless it is in draft or
-        rejected status"; `name` stays editable in every state. `submit_for_review` on a
-        PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
-        review and does not move the status — only the reviewer can reinstate it.
+        A legacy template's `definition`, `category` and `language` are editable only
+        from status DRAFT, REJECTED or APPROVED. An edit to any of them on a legacy
+        template in another state (PAUSED, DISABLED or REVOKED) is refused with 400
+        VALIDATION_001 and the detail "Template (except display name) cannot be updated
+        unless it is in draft or rejected status"; `name` stays editable in every state.
+        `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and
+        answers 200, but opens no review and does not move the status — only the
+        reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        Protected onboarding templates can return 400 BUSINESS*030. Legacy display names
+        reserve the `sent*` prefix.
+
+        None of those status rules applies to an STL template: its draft is editable in
+        any state, also while a version is in review, and what it sends changes only
+        once a submitted version is approved.
+
+        An STL template (`content_format: content`) takes `definition` as an STL
+        document (an object with `stlVersion`, see stl.schema.json), and
+        `channel_definitions` for channels with a document of their own (for example
+        `rcs`; a null value takes it away). Either replaces the draft;
+        `submit_for_review` then submits it as the next version, or answers the version
+        already submitted when nothing changed. An STL document that is not valid
+        answers 400 VALIDATION_001 with `details` keyed by the path inside it (for
+        example `definition.buttons.0.url`, or `channel_definitions.rcs.body`). A
+        document that fails that schema check writes nothing; a submit refused for
+        readiness keeps the draft just saved (and `name` and `category`; a new
+        `language` is put back and nothing is submitted in it). An STL `definition` or
+        `channel_definitions` on a legacy template answers 400 VALIDATION_001, and a
+        legacy `definition` on an STL template answers 409 CONFLICT_026.
+
+        Legacy definitions are deprecated and stop being accepted on 1 March 2027; write
+        templates as STL (an object with `stlVersion`). A request whose `definition` is
+        a legacy one is answered with the headers `Deprecation: true` and
+        `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          channel_definitions: STL documents of channels that send content of their own instead of definition,
+              by channel name (for example sms). STL templates only; a null value takes that
+              channel's own document away.
+
+          definition: A legacy definition (header, body, footer, buttons), or an STL document (an
+              object with `stlVersion`, see stl.schema.json). An STL document is accepted on
+              an STL template only. Legacy definitions are deprecated and stop being accepted
+              on 1 March 2027; write templates as STL (an object with `stlVersion`).
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -269,6 +339,7 @@ class TemplatesResource(SyncAPIResource):
             body=maybe_transform(
                 {
                     "category": category,
+                    "channel_definitions": channel_definitions,
                     "definition": definition,
                     "language": language,
                     "name": name,
@@ -367,17 +438,23 @@ class TemplatesResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """Deletes a template by ID.
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. An STL template's Meta
+        templates (one for each version registered with Meta) are deleted only with
+        `delete_from_meta: true`; one another template still sends with (an account
+        sharing the WhatsApp Business Account), or one Meta fails to delete, is left at
+        Meta. A 204 confirms local deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -437,8 +514,9 @@ class AsyncTemplatesResource(AsyncAPIResource):
         *,
         auto_create_for_sp: bool | Omit = omit,
         category: Optional[str] | Omit = omit,
+        channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
         creation_source: Optional[str] | Omit = omit,
-        definition: TemplateDefinitionParam | Omit = omit,
+        definition: template_create_params.Definition | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -458,7 +536,20 @@ class AsyncTemplatesResource(AsyncAPIResource):
         template can be submitted for review immediately or saved as draft for later
         submission. `name` is optional: when omitted or blank, a name is generated from
         the template's content. It can be changed afterwards with
-        `PUT /v3/templates/{id}`.
+        `PUT /v3/templates/{id}`. `definition` is either a legacy definition or an STL
+        document (an object with `stlVersion`, see stl.schema.json). An STL template
+        needs `name` and `language`; its optional `channel_definitions` gives channels
+        STL documents of their own (for example `sms`), and `submit_for_review` submits
+        it. It answers `content_format: content` with the STL under `pending` until a
+        version is approved. An STL document that is not valid answers 400
+        VALIDATION_001 with `details` keyed by the path inside it (for example
+        `definition.buttons.0.url`, or `channel_definitions.sms.body` for a channel's
+        own).
+
+        Legacy definitions are deprecated and stop being accepted on 1 March 2027; write
+        templates as STL (an object with `stlVersion`). A request whose `definition` is
+        a legacy one is answered with the headers `Deprecation: true` and
+        `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
 
         Args:
           auto_create_for_sp: Create this template automatically on every sender profile of the organization,
@@ -466,21 +557,27 @@ class AsyncTemplatesResource(AsyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
-          creation_source: Source of template creation (default: from-api)
+          channel_definitions: STL documents of channels that send content of their own instead of definition,
+              by channel name (for example sms). Only with an STL definition; a null value
+              gives that channel nothing of its own.
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
+
+          definition: A legacy definition, or an STL document (an object with `stlVersion`, see
+              stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
+              March 2027; write templates as STL (an object with `stlVersion`).
 
           language: Template language code (e.g., en_US) (optional, auto-detected if not provided)
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -507,6 +604,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
                 {
                     "auto_create_for_sp": auto_create_for_sp,
                     "category": category,
+                    "channel_definitions": channel_definitions,
                     "creation_source": creation_source,
                     "definition": definition,
                     "language": language,
@@ -526,6 +624,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
         self,
         id: str,
         *,
+        version: Optional[int] | Omit = omit,
         x_profile_id: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -537,9 +636,23 @@ class AsyncTemplatesResource(AsyncAPIResource):
         """Retrieves a specific template by its ID.
 
         Returns template details including
-        name, category, language, status, and definition.
+        name, category, language, status, and definition. For a template written as
+        content (STL, `content_format: content`), `definition` is the STL document the
+        template sends (null until a version is approved), `channel_definitions` holds
+        the documents of channels with content of their own, and an edit not sent yet is
+        under `pending`, with its own `definition` and `channel_definitions`. The
+        `version` query parameter returns that version's `definition` and
+        `channel_definitions` (404 when the template has no such version, 400 for a
+        legacy template or a number below 1); `status`, `channels` and `pending` still
+        describe what the template sends, and `version` in the response is the number
+        `definition` shows. Example:
+        `"definition": { "stlVersion": "1.0", "body": "Your order shipped" }`.
 
         Args:
+          version: For a template written as content (STL): the version whose definition and
+              channel_definitions to return, a number from 1. Without it, what the template
+              sends now. A legacy template refuses it.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -554,7 +667,13 @@ class AsyncTemplatesResource(AsyncAPIResource):
         return await self._get(
             path_template("/v3/templates/{id}", id=id),
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {"version": version}, template_retrieve_params.TemplateRetrieveParams
+                ),
             ),
             cast_to=APIResponseTemplate,
         )
@@ -564,7 +683,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
         id: str,
         *,
         category: Optional[str] | Omit = omit,
-        definition: Optional[TemplateDefinitionParam] | Omit = omit,
+        channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
+        definition: Optional[template_update_params.Definition] | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -580,44 +700,73 @@ class AsyncTemplatesResource(AsyncAPIResource):
     ) -> APIResponseTemplate:
         """
         Updates an existing template's name, category, language, definition, or submits
-        it for review. While the template is in review (status PENDING, or any channel
-        awaiting a verdict) its definition, category and language are frozen and a
-        resubmission is refused — those requests answer 409 CONFLICT_006. The display
+        it for review. While a legacy template is in review (status PENDING, or any
+        channel awaiting a verdict) its definition, category and language are frozen and
+        a resubmission is refused — those requests answer 409 CONFLICT_006. The display
         name stays editable throughout.
 
-        `definition`, `category` and `language` are editable only from status DRAFT,
-        REJECTED or APPROVED. An edit to any of them on a template in another state
-        (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail
-        "Template (except display name) cannot be updated unless it is in draft or
-        rejected status"; `name` stays editable in every state. `submit_for_review` on a
-        PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
-        review and does not move the status — only the reviewer can reinstate it.
+        A legacy template's `definition`, `category` and `language` are editable only
+        from status DRAFT, REJECTED or APPROVED. An edit to any of them on a legacy
+        template in another state (PAUSED, DISABLED or REVOKED) is refused with 400
+        VALIDATION_001 and the detail "Template (except display name) cannot be updated
+        unless it is in draft or rejected status"; `name` stays editable in every state.
+        `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and
+        answers 200, but opens no review and does not move the status — only the
+        reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        Protected onboarding templates can return 400 BUSINESS*030. Legacy display names
+        reserve the `sent*` prefix.
+
+        None of those status rules applies to an STL template: its draft is editable in
+        any state, also while a version is in review, and what it sends changes only
+        once a submitted version is approved.
+
+        An STL template (`content_format: content`) takes `definition` as an STL
+        document (an object with `stlVersion`, see stl.schema.json), and
+        `channel_definitions` for channels with a document of their own (for example
+        `rcs`; a null value takes it away). Either replaces the draft;
+        `submit_for_review` then submits it as the next version, or answers the version
+        already submitted when nothing changed. An STL document that is not valid
+        answers 400 VALIDATION_001 with `details` keyed by the path inside it (for
+        example `definition.buttons.0.url`, or `channel_definitions.rcs.body`). A
+        document that fails that schema check writes nothing; a submit refused for
+        readiness keeps the draft just saved (and `name` and `category`; a new
+        `language` is put back and nothing is submitted in it). An STL `definition` or
+        `channel_definitions` on a legacy template answers 400 VALIDATION_001, and a
+        legacy `definition` on an STL template answers 409 CONFLICT_026.
+
+        Legacy definitions are deprecated and stop being accepted on 1 March 2027; write
+        templates as STL (an object with `stlVersion`). A request whose `definition` is
+        a legacy one is answered with the headers `Deprecation: true` and
+        `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
-          definition: Complete definition of a message template including header, body, footer, and
-              buttons
+          channel_definitions: STL documents of channels that send content of their own instead of definition,
+              by channel name (for example sms). STL templates only; a null value takes that
+              channel's own document away.
+
+          definition: A legacy definition (header, body, footer, buttons), or an STL document (an
+              object with `stlVersion`, see stl.schema.json). An STL document is accepted on
+              an STL template only. Legacy definitions are deprecated and stop being accepted
+              on 1 March 2027; write templates as STL (an object with `stlVersion`).
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -645,6 +794,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
             body=await async_maybe_transform(
                 {
                     "category": category,
+                    "channel_definitions": channel_definitions,
                     "definition": definition,
                     "language": language,
                     "name": name,
@@ -743,17 +893,23 @@ class AsyncTemplatesResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """Deletes a template by ID.
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. An STL template's Meta
+        templates (one for each version registered with Meta) are deleted only with
+        `delete_from_meta: true`; one another template still sends with (an account
+        sharing the WhatsApp Business Account), or one Meta fails to delete, is left at
+        Meta. A 204 confirms local deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

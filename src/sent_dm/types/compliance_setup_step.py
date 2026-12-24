@@ -9,13 +9,7 @@ __all__ = ["ComplianceSetupStep"]
 
 
 class ComplianceSetupStep(BaseModel):
-    """
-    One call to make, with a body that can be sent as it stands.
-
-    The steps are ordered and the order is load-bearing: a channel that registers with a regime is filed
-    against a brand, so the brand call comes first and the channel call refuses until it has been made. Doing them
-    in order is the whole of setting a market up.
-    """
+    """A channel setup request with blanks for the caller's answers."""
 
     attachments: Optional[List[ComplianceAttachmentTemplate]] = None
     """Files to attach as multipart, when this call takes any.
@@ -40,7 +34,10 @@ class ComplianceSetupStep(BaseModel):
     """
 
     resource: Optional[str] = None
-    """What this call sets up: brand or channel."""
+    """Always channel.
+
+    Supply any required brand in compliance.brand on the same request.
+    """
 
     step: Optional[int] = None
     """Position in the sequence, from 1. Steps must be performed in this order."""

@@ -28,10 +28,7 @@ class AccountProfile(BaseModel):
     """Profile name"""
 
     role: Optional[str] = None
-    """
-    User's role in this profile: admin, billing, developer (inherited from
-    organization if not explicitly set)
-    """
+    """Reserved. The account summary leaves the role null."""
 
     settings: Optional[ProfileSettings] = None
     """Profile configuration settings"""
@@ -40,4 +37,4 @@ class AccountProfile(BaseModel):
     """Profile short name (abbreviation)"""
 
     status: Optional[str] = None
-    """Profile setup status: incomplete, pending_review, approved, rejected"""
+    """Profile setup status: incomplete, processing, pending_review or approved."""

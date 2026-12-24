@@ -18,8 +18,8 @@ class MarketUpdateParams(TypedDict, total=False):
     compliance: MarketComplianceParam
     """The compliance values a market registers with.
 
-    `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with
-    the document keys their own requirements name.
+    `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their
+    own requirements for answers. Upload files separately.
     """
 
     sandbox: bool

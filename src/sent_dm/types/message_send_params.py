@@ -15,6 +15,19 @@ __all__ = ["MessageSendParams"]
 
 
 class MessageSendParams(TypedDict, total=False):
+    agent_id: Optional[str]
+    """Optional Sent Agent ID to hand this conversation off to.
+
+    The agent must belong to your account and must not be stopped or archived. Each
+    recipient is enrolled with the agent asynchronously once their message is
+    accepted by the provider (SENT), including when a scheduled message is released,
+    and the agent's configured mode governs routing and wakes. Cancelled, blocked,
+    or failed sends (including carrier failures received before enrollment runs) are
+    not enrolled, and a carrier failure arriving after enrollment ends the newly
+    created instance if no turn has started yet. Transactional sends with agent_id
+    do not count against the agent's spend cap or billing.
+    """
+
     channel: Optional[SequenceNotStr[str]]
     """Channels to broadcast on, e.g.
 
@@ -70,9 +83,9 @@ class MessageSendParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     scheduled_at: Annotated[Union[str, datetime, None], PropertyInfo(format="iso8601")]
@@ -81,12 +94,12 @@ class MessageSendParams(TypedDict, total=False):
     e.g. 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an
     offset is rejected (400) rather than read in the server's zone. The offset only
     fixes the instant: it is stored and echoed in UTC as scheduled_at. Omit to send
-    now. Must be at least one minute ahead and at most 30 days ahead. Accepted
-    messages report SCHEDULED and are released for delivery at this time. Quiet
-    hours, balance and template approval are evaluated at release, not at
-    acceptance: a message whose time falls inside a recipient's protected
-    quiet-hours window is moved to the next allowed time and a second
-    message.scheduled webhook reports the new scheduled_at.
+    now. Must be at least one minute ahead and at most 30 days ahead. The initial
+    response is QUEUED. A held message becomes SCHEDULED and eligible for
+    asynchronous release at that time. Quiet hours, balance and template approval
+    are evaluated at release, not at acceptance: a message whose time falls inside a
+    recipient's protected quiet-hours window is moved to the next allowed time and a
+    second message.scheduled webhook reports the new scheduled_at.
     """
 
     subject: Optional[str]
@@ -106,7 +119,11 @@ class MessageSendParams(TypedDict, total=False):
     """Plain-text (free-form) message body. Provide either Template or this."""
 
     to: SequenceNotStr[str]
-    """List of recipient phone numbers in E.164 format (multi-recipient fan-out)"""
+    """Recipient numbers that can be normalized to E.164.
+
+    Responses can echo the input without a leading plus. The deployment's recipient
+    limit applies (default 1,000 per request).
+    """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
