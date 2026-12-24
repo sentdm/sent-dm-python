@@ -89,10 +89,10 @@ class TestProfiles:
                 inherit_templates=None,
                 name="Sales Team",
                 payment_details={
-                    "card_number": "4111111111111111",
-                    "cvc": "123",
-                    "expiry": "09/27",
-                    "zip_code": "10001",
+                    "card_number": "3216699102256101",
+                    "cvc": "3216",
+                    "expiry": "11/66",
+                    "zip_code": "x",
                 },
                 sandbox=False,
                 short_name="SALES",
@@ -371,7 +371,7 @@ class TestProfiles:
         with pytest.warns(DeprecationWarning):
             profile = client.profiles.delete(
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 
@@ -551,10 +551,10 @@ class TestAsyncProfiles:
                 inherit_templates=None,
                 name="Sales Team",
                 payment_details={
-                    "card_number": "4111111111111111",
-                    "cvc": "123",
-                    "expiry": "09/27",
-                    "zip_code": "10001",
+                    "card_number": "3216699102256101",
+                    "cvc": "3216",
+                    "expiry": "11/66",
+                    "zip_code": "x",
                 },
                 sandbox=False,
                 short_name="SALES",
@@ -833,7 +833,7 @@ class TestAsyncProfiles:
         with pytest.warns(DeprecationWarning):
             profile = await async_client.profiles.delete(
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 

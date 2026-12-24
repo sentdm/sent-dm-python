@@ -40,8 +40,8 @@ class TestAgents:
             greeting="Thanks for calling Example. How can I help?",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
             name="Receptionist",
             sandbox=False,
@@ -53,7 +53,7 @@ class TestAgents:
             },
             tools=["hangup", "transfer"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
             transfer_targets=[
@@ -162,10 +162,10 @@ class TestAgents:
             greeting="greeting",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
-            name="name",
+            name="P",
             sandbox=False,
             session_type="session_type",
             speech={
@@ -175,7 +175,7 @@ class TestAgents:
             },
             tools=["string"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
             transfer_targets=[
@@ -234,8 +234,8 @@ class TestAgents:
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         agent = client.voice.agents.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(SyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])
@@ -391,8 +391,8 @@ class TestAsyncAgents:
             greeting="Thanks for calling Example. How can I help?",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
             name="Receptionist",
             sandbox=False,
@@ -404,7 +404,7 @@ class TestAsyncAgents:
             },
             tools=["hangup", "transfer"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
             transfer_targets=[
@@ -513,10 +513,10 @@ class TestAsyncAgents:
             greeting="greeting",
             limits={
                 "allowed_countries": ["string"],
-                "max_call_seconds": 0,
-                "max_concurrent_calls": 0,
+                "max_call_seconds": 60,
+                "max_concurrent_calls": 1,
             },
-            name="name",
+            name="P",
             sandbox=False,
             session_type="session_type",
             speech={
@@ -526,7 +526,7 @@ class TestAsyncAgents:
             },
             tools=["string"],
             transcripts={
-                "retention_days": 0,
+                "retention_days": 1,
                 "store": True,
             },
             transfer_targets=[
@@ -585,8 +585,8 @@ class TestAsyncAgents:
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         agent = await async_client.voice.agents.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AsyncVoiceAgentsPage[VoiceAgent], agent, path=["response"])

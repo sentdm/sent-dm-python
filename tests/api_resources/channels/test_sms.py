@@ -71,10 +71,11 @@ class TestSMS:
                     "volume": "volume",
                 },
             },
+            country="US",
             numbers=[
                 {
                     "area_code": "area_code",
-                    "quantity": 0,
+                    "quantity": 1,
                 }
             ],
             sandbox=False,
@@ -170,10 +171,11 @@ class TestAsyncSMS:
                     "volume": "volume",
                 },
             },
+            country="US",
             numbers=[
                 {
                     "area_code": "area_code",
-                    "quantity": 0,
+                    "quantity": 1,
                 }
             ],
             sandbox=False,

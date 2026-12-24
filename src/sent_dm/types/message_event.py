@@ -29,14 +29,17 @@ class MessageEvent(BaseModel):
     """
 
     payload: Optional[MessageEventPayload] = None
-    """Body of an outbound message lifecycle event.
+    """Outbound lifecycle event or message charge.
 
-    Delivered once per status change, so a single message produces several of these
-    as it moves toward a terminal status.
+    A positive inbound charge also generates message.charged with status RECEIVED.
     """
 
     request_id: Optional[str] = None
-    """The event-specific body."""
+    """
+    Groups every delivery that came from one action, so a subscriber can batch
+    without the feed having to send an aggregate event that averages several states.
+    Omitted on families that do not set it.
+    """
 
     timestamp: Optional[str] = None
     """When Sent emitted the event, in UTC (yyyy-MM-ddTHH:mm:ssZ).

@@ -36,7 +36,10 @@ class UserResponse(BaseModel):
     """User full name"""
 
     role: Optional[str] = None
-    """User role in the organization: admin, billing, developer"""
+    """Account role: admin, billing, developer or owner.
+
+    Only the user list includes the owner.
+    """
 
     status: Optional[str] = None
     """User status: active, invited, suspended, rejected"""
