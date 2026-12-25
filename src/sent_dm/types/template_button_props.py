@@ -11,6 +11,11 @@ __all__ = ["TemplateButtonProps"]
 
 
 class TemplateButtonProps(BaseModel):
+    """Except for OTP, include text.
+
+    QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL needs urlType and url. A dynamic URL needs one trailing variable.
+    """
+
     active_for: int = FieldInfo(alias="activeFor")
 
     country_code: str = FieldInfo(alias="countryCode")
@@ -20,6 +25,7 @@ class TemplateButtonProps(BaseModel):
     phone_number: str = FieldInfo(alias="phoneNumber")
 
     quick_reply_type: str = FieldInfo(alias="quickReplyType")
+    """For QUICK_REPLY, use custom or pre-configured."""
 
     text: str
     """The button's label.
@@ -38,8 +44,14 @@ class TemplateButtonProps(BaseModel):
     """
 
     url: str
+    """An HTTP or HTTPS address.
+
+    Static URLs have no variables. A dynamic URL ends in its single variable
+    placeholder.
+    """
 
     url_type: str = FieldInfo(alias="urlType")
+    """For URL, use static or dynamic."""
 
     variables: List[TemplateVariable]
     """

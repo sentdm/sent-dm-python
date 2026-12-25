@@ -16,7 +16,7 @@ class MarketReplaceNumbersParams(TypedDict, total=False):
 
     country: Required[str]
 
-    numbers: Required[Iterable[Optional[SMSNumberRequestParam]]]
+    numbers: Required[Iterable[SMSNumberRequestParam]]
     """The numbers, one entry per area code, e.g.
 
     [{"area_code": "415", "quantity": 2}, {"quantity": 1}]. quantity defaults to 1,
@@ -24,7 +24,7 @@ class MarketReplaceNumbersParams(TypedDict, total=False):
 
     POST adds them to what the market or campaign already asks for; PATCH replaces
     that list with them, and has to cover every number already held, since none is
-    ever released.
+    ever released. The sum of all quantities must not exceed 49.
     """
 
     campaign_id: Optional[str]
@@ -35,9 +35,9 @@ class MarketReplaceNumbersParams(TypedDict, total=False):
     """
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
