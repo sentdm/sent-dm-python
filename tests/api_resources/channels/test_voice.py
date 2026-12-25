@@ -26,23 +26,19 @@ class TestVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_create(self, client: Sent) -> None:
-        voice = client.channels.voice.create(
-            body={"callback_url": "https://example.com/voice"},
-        )
+        voice = client.channels.voice.create()
         assert_matches_type(APIResponseOfVoiceNumberCreated, voice, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_create_with_all_params(self, client: Sent) -> None:
         voice = client.channels.voice.create(
-            body={
-                "sandbox": True,
-                "callback_url": "https://example.com/voice",
-                "agent_id": None,
-                "area_code": None,
-                "default_for_app_calls": False,
-                "number": "+12125550100",
-            },
+            agent_id=None,
+            area_code=None,
+            callback_url="https://example.com/voice",
+            default_for_app_calls=False,
+            number="+12125550100",
+            sandbox=False,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -51,9 +47,7 @@ class TestVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_raw_response_create(self, client: Sent) -> None:
-        response = client.channels.voice.with_raw_response.create(
-            body={"callback_url": "https://example.com/voice"},
-        )
+        response = client.channels.voice.with_raw_response.create()
 
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -63,9 +57,7 @@ class TestVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_streaming_response_create(self, client: Sent) -> None:
-        with client.channels.voice.with_streaming_response.create(
-            body={"callback_url": "https://example.com/voice"},
-        ) as response:
+        with client.channels.voice.with_streaming_response.create() as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
@@ -333,23 +325,19 @@ class TestAsyncVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_create(self, async_client: AsyncSent) -> None:
-        voice = await async_client.channels.voice.create(
-            body={"callback_url": "https://example.com/voice"},
-        )
+        voice = await async_client.channels.voice.create()
         assert_matches_type(APIResponseOfVoiceNumberCreated, voice, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_create_with_all_params(self, async_client: AsyncSent) -> None:
         voice = await async_client.channels.voice.create(
-            body={
-                "sandbox": True,
-                "callback_url": "https://example.com/voice",
-                "agent_id": None,
-                "area_code": None,
-                "default_for_app_calls": False,
-                "number": "+12125550100",
-            },
+            agent_id=None,
+            area_code=None,
+            callback_url="https://example.com/voice",
+            default_for_app_calls=False,
+            number="+12125550100",
+            sandbox=False,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -358,9 +346,7 @@ class TestAsyncVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_raw_response_create(self, async_client: AsyncSent) -> None:
-        response = await async_client.channels.voice.with_raw_response.create(
-            body={"callback_url": "https://example.com/voice"},
-        )
+        response = await async_client.channels.voice.with_raw_response.create()
 
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -370,9 +356,7 @@ class TestAsyncVoice:
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_streaming_response_create(self, async_client: AsyncSent) -> None:
-        async with async_client.channels.voice.with_streaming_response.create(
-            body={"callback_url": "https://example.com/voice"},
-        ) as response:
+        async with async_client.channels.voice.with_streaming_response.create() as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 

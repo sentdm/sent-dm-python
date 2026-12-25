@@ -2,7 +2,6 @@
 
 from typing import List, Optional
 from datetime import datetime
-from typing_extensions import Literal
 
 from .._models import BaseModel
 from .message_recipient import MessageRecipient
@@ -25,9 +24,12 @@ class MessageSendResult(BaseModel):
     answer with. From always returns this type.
     """
 
-    recipients: List[MessageRecipient]
+    recipients: Optional[List[MessageRecipient]] = None
 
-    status: Literal["QUEUED"]
+    scheduled_at: Optional[datetime] = None
+    """UTC release time when the message was scheduled. Omitted for immediate sends."""
+
+    status: Optional[str] = None
     """QUEUED: the batch is accepted.
 
     A request that carried scheduled_at is QUEUED here too; each message moves to
@@ -35,9 +37,6 @@ class MessageSendResult(BaseModel):
     webhook report.
     """
 
-    template_id: str
+    template_id: Optional[str] = None
 
-    template_name: str
-
-    scheduled_at: Optional[datetime] = None
-    """UTC release time when the message was scheduled. Omitted for immediate sends."""
+    template_name: Optional[str] = None

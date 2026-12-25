@@ -23,8 +23,8 @@ class MessageRecipient(BaseModel):
     Automatic routing returns sent on live requests and can be null in sandbox.
     """
 
-    message_id: str
+    message_id: Optional[str] = None
     """Identifier for tracking this recipient's message."""
 
-    to: str
+    to: Optional[str] = None
     """Recipient as supplied, which can omit the leading plus."""
