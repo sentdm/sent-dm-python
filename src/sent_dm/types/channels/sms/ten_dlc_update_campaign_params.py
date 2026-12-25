@@ -78,13 +78,13 @@ class TenDlcUpdateCampaignParams(TypedDict, total=False):
     """
 
     volume: str
-    """Expected monthly volume.
+    """Expected daily volume.
 
-    Required when submitting a campaign. Omit on a partial update to keep the stored
-    value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign
-    registers and which fee tier applies: below the low-volume threshold it
-    registers as LOW_VOLUME with sub-use-cases, above it as a single use case or
-    MIXED.
+    Required for a new campaign. Send the expected messages per day as a positive
+    whole number in a string, e.g. "1000". Omit on a partial update to keep the
+    stored value. Below 2000 messages per day the campaign registers as LOW_VOLUME.
+    At or above that threshold the standard tier applies: a single use case or
+    MIXED. Submission to TCR locks the volume tier.
     """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]

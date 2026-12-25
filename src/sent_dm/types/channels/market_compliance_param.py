@@ -11,7 +11,7 @@ __all__ = ["MarketComplianceParam", "Brand", "Campaign", "CampaignUseCase"]
 class Brand(TypedDict, total=False):
     """Business identity.
 
-    The identity the registration is filed against. Omit to have none; { "inherit": true } to register under your organization's.
+    A US 10DLC registration requires a brand. Supply the business identity or use { "inherit": true } on a profile to inherit the organization's brand.
     """
 
     business_name: str
@@ -71,10 +71,8 @@ class Brand(TypedDict, total=False):
     inherit: bool
     """Run on the organization's brand.
 
-    True to register under the parent organization's identity rather than one of
-    this profile's own; every field below is then neither asked for nor accepted.
-    Omitted, the brand is the organization's unless this block supplies identity
-    fields, which says plainly enough that it wants one of its own.
+    Set to true to use the parent organization's brand. Omit the other brand fields
+    when inheriting.
     """
 
     legal_name: str
@@ -161,7 +159,7 @@ class CampaignUseCase(TypedDict, total=False):
 class Campaign(TypedDict, total=False):
     """Messaging campaign.
 
-    What the programme sends and how recipients consented. Omit to run on your organization's; supplying it takes one of your own. { "inherit": true } says so outright. Required when `compliance.campaign.inherit != true`.
+    Describe what the campaign sends and how recipients consented. To inherit the organization's campaign and brand on a profile, send { "inherit": true } in both objects. Required when `compliance.campaign.inherit != true`.
     """
 
     description: str
@@ -190,11 +188,8 @@ class Campaign(TypedDict, total=False):
     inherit: bool
     """Run on the organization's campaign.
 
-    True to register under the parent organization's programme rather than one of
-    this profile's own; every field below is then neither asked for nor accepted.
-    Owning the identity and inheriting the campaign is refused — a campaign is filed
-    against an identity registration, and chk_tcr_inheritance forbids that pairing
-    outright.
+    Set to true to use the parent organization's campaign. Inherit the brand as well
+    and omit the other campaign fields.
     """
 
     message_flow: str
@@ -257,14 +252,14 @@ class Campaign(TypedDict, total=False):
     """
 
     volume: str
-    """Expected monthly volume.
+    """Expected daily volume.
 
-    Required when submitting a campaign. Omit on a partial update to keep the stored
-    value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign
-    registers and which fee tier applies: below the low-volume threshold it
-    registers as LOW_VOLUME with sub-use-cases, above it as a single use case or
-    MIXED. Required when `compliance.campaign.inherit != true`, whenever its block
-    is written.
+    Required for a new campaign. Send the expected messages per day as a positive
+    whole number in a string, e.g. "1000". Omit on a partial update to keep the
+    stored value. Below 2000 messages per day the campaign registers as LOW_VOLUME.
+    At or above that threshold the standard tier applies: a single use case or
+    MIXED. Submission to TCR locks the volume tier. Required when
+    `compliance.campaign.inherit != true`, whenever its block is written.
     """
 
 
@@ -277,14 +272,14 @@ class MarketComplianceParam(TypedDict, total=False):
     brand: Brand
     """Business identity.
 
-    The identity the registration is filed against. Omit to have none; { "inherit":
-    true } to register under your organization's.
+    A US 10DLC registration requires a brand. Supply the business identity or use {
+    "inherit": true } on a profile to inherit the organization's brand.
     """
 
     campaign: Campaign
     """Messaging campaign.
 
-    What the programme sends and how recipients consented. Omit to run on your
-    organization's; supplying it takes one of your own. { "inherit": true } says so
-    outright. Required when `compliance.campaign.inherit != true`.
+    Describe what the campaign sends and how recipients consented. To inherit the
+    organization's campaign and brand on a profile, send { "inherit": true } in both
+    objects. Required when `compliance.campaign.inherit != true`.
     """
