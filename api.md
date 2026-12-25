@@ -51,7 +51,7 @@ Methods:
 - <code title="get /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">retrieve</a>(id) -> <a href="./src/sent_dm/types/api_response_webhook.py">APIResponseWebhook</a></code>
 - <code title="put /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">update</a>(id, \*\*<a href="src/sent_dm/types/webhook_update_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_webhook.py">APIResponseWebhook</a></code>
 - <code title="get /v3/webhooks">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list</a>(\*\*<a href="src/sent_dm/types/webhook_list_params.py">params</a>) -> <a href="./src/sent_dm/types/webhook_response.py">SyncWebhooksPage[WebhookResponse]</a></code>
-- <code title="delete /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">delete</a>(id) -> None</code>
+- <code title="delete /v3/webhooks/{id}">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">delete</a>(id, \*\*<a href="src/sent_dm/types/webhook_delete_params.py">params</a>) -> None</code>
 - <code title="get /v3/webhooks/event-types">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list_event_types</a>() -> <a href="./src/sent_dm/types/api_response_of_webhook_event_types_list.py">APIResponseOfWebhookEventTypesList</a></code>
 - <code title="get /v3/webhooks/{id}/events">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">list_events</a>(id, \*\*<a href="src/sent_dm/types/webhook_list_events_params.py">params</a>) -> <a href="./src/sent_dm/types/webhook_delivery.py">SyncWebhookEventsPage[WebhookDelivery]</a></code>
 - <code title="post /v3/webhooks/{id}/rotate-secret">client.webhooks.<a href="./src/sent_dm/resources/webhooks.py">rotate_secret</a>(id, \*\*<a href="src/sent_dm/types/webhook_rotate_secret_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_of_webhook_secret.py">APIResponseOfWebhookSecret</a></code>
@@ -201,7 +201,7 @@ Methods:
 - <code title="get /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">retrieve</a>(id) -> <a href="./src/sent_dm/types/api_response_of_sender_profile.py">APIResponseOfSenderProfile</a></code>
 - <code title="patch /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">update</a>(id, \*\*<a href="src/sent_dm/types/sender_profile_update_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_of_sender_profile.py">APIResponseOfSenderProfile</a></code>
 - <code title="get /v3/sender-profiles">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">list</a>(\*\*<a href="src/sent_dm/types/sender_profile_list_params.py">params</a>) -> <a href="./src/sent_dm/types/sender_profile.py">SyncSenderProfilesPage[SenderProfile]</a></code>
-- <code title="delete /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">delete</a>(id) -> None</code>
+- <code title="delete /v3/sender-profiles/{id}">client.sender_profiles.<a href="./src/sent_dm/resources/sender_profiles.py">delete</a>(id, \*\*<a href="src/sent_dm/types/sender_profile_delete_params.py">params</a>) -> None</code>
 
 # Numbers
 

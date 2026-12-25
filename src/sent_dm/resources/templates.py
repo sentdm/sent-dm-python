@@ -90,9 +90,10 @@ class TemplatesResource(SyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
-          creation_source: Source of template creation (default: from-api)
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
@@ -101,10 +102,10 @@ class TemplatesResource(SyncAPIResource):
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -217,31 +218,31 @@ class TemplatesResource(SyncAPIResource):
         PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
         review and does not move the status — only the reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        On content-format templates, `definition` or `submit_for_review` can return 409
+        CONFLICT*026. Protected onboarding templates can return 400 BUSINESS_030. Legacy
+        display names reserve the `sent*` prefix.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -367,17 +368,20 @@ class TemplatesResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """Deletes a template by ID.
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. A 204 confirms local
+        deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -466,9 +470,10 @@ class AsyncTemplatesResource(AsyncAPIResource):
               been enabled for it, and only at creation — it cannot be changed afterwards.
 
           category: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected
-              if not provided)
+              if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
 
-          creation_source: Source of template creation (default: from-api)
+          creation_source: Reserved after trimming, ignoring case: from-org-template,
+              from-inherited-template, from-agent and from-mcp.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
@@ -477,10 +482,10 @@ class AsyncTemplatesResource(AsyncAPIResource):
 
           name: Template display name (optional). When omitted or blank, a name is generated
               from the template's content. It can be changed afterwards with PUT
-              /v3/templates/{id}.
+              /v3/templates/{id}. Up to 255 characters after trimming.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after creation (default: false)
 
@@ -593,31 +598,31 @@ class AsyncTemplatesResource(AsyncAPIResource):
         PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no
         review and does not move the status — only the reviewer can reinstate it.
 
-        Editing an APPROVED template is a live edit: the new content is stored
-        immediately, and sending `submit_for_review: true` re-opens review, which
-        returns the affected channels to PENDING so they stop sending until they are
-        approved again. The previously approved content is never sent during re-review.
-        Watch the per-channel `templates` webhook events rather than assuming the
-        template-level status.
+        For legacy templates, save edits first and request review separately.
+        `submit_for_review: true` submits the stored version and can return 200 without
+        applying other edits. Changes to approved content take effect immediately.
+        Channels in re-review stop sending until approved again. A requested
+        AUTHENTICATION category becomes UTILITY when the new or retained definition has
+        a header.
 
-        Templates provisioned by Sent (light-onboarding templates, whose names carry the
-        reserved `sent_` prefix) are read-only: every field is refused with 400
-        VALIDATION*001 and the detail "This template is read-only. Only 'submit for
-        review' is allowed.", and only `submit_for_review` is accepted. A `name`
-        starting with `sent*` is refused for the same reason — the prefix is reserved.
+        On content-format templates, `definition` or `submit_for_review` can return 409
+        CONFLICT*026. Protected onboarding templates can return 400 BUSINESS_030. Legacy
+        display names reserve the `sent*` prefix.
 
         Args:
-          category: Template category: MARKETING, UTILITY, AUTHENTICATION
+          category: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use
+              MARKETING, UTILITY or AUTHENTICATION.
 
           definition: Complete definition of a message template including header, body, footer, and
               buttons
 
           language: Template language code (e.g., en_US)
 
-          name: Template display name
+          name: Display name. Legacy templates reserve the sent\\__ prefix, ignoring leading
+              whitespace and case.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           submit_for_review: Whether to submit the template for review after updating (default: false)
 
@@ -743,17 +748,20 @@ class AsyncTemplatesResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> None:
-        """Deletes a template by ID.
+        """Soft-deletes a template and can remove its automatic profile copies.
 
-        Optionally, you can also delete the template from
-        WhatsApp/Meta by setting delete_from_meta=true.
+        Protected
+        onboarding and required auto-reply templates return 400 BUSINESS_030.
+        `delete_from_meta: true` requests best-effort Meta cleanup, skipped for
+        non-imported drafts and previously deleted templates. A 204 confirms local
+        deletion only.
 
         Args:
           delete_from_meta: Whether to also delete the template from WhatsApp/Meta (optional, defaults to
               false)
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

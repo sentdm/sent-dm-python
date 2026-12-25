@@ -80,6 +80,9 @@ class Message(BaseModel):
 
     region_code: Optional[str] = None
 
+    scheduled_at: Optional[datetime] = None
+    """UTC release time when the message was scheduled. Omitted for immediate sends."""
+
     status: Optional[str] = None
 
     template_category: Optional[str] = None

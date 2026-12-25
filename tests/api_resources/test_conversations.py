@@ -28,8 +28,8 @@ class TestConversations:
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         conversation = client.conversations.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
@@ -69,8 +69,8 @@ class TestConversations:
     def test_method_list_messages_with_all_params(self, client: Sent) -> None:
         conversation = client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(SyncConversationsPage[Message], conversation, path=["response"])
@@ -125,8 +125,8 @@ class TestAsyncConversations:
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         conversation = await async_client.conversations.list(
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])
@@ -166,8 +166,8 @@ class TestAsyncConversations:
     async def test_method_list_messages_with_all_params(self, async_client: AsyncSent) -> None:
         conversation = await async_client.conversations.list_messages(
             id="08fab313-c9e2-502c-975e-08b0356c432e",
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AsyncConversationsPage[Message], conversation, path=["response"])

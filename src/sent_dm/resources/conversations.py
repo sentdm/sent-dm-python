@@ -62,9 +62,10 @@ class ConversationsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncConversationsPage[Message]:
-        """
-        Retrieves a paginated list of the authenticated customer's messages across all
-        conversations, ordered by created date (most recent first).
+        """Lists messages across conversations, newest first.
+
+        Recent messages can take a
+        moment to appear. Excludes WhatsApp Business app echoes and imported history.
 
         Args:
           extra_headers: Send extra headers
@@ -110,8 +111,8 @@ class ConversationsResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncConversationsPage[Message]:
         """
-        Retrieves a paginated list of the messages in a single conversation (scoped to
-        the authenticated customer), ordered by created date (most recent first).
+        Lists the authenticated customer's messages in one conversation, newest first.
+        Excludes WhatsApp Business app echoes and imported history.
 
         Args:
           extra_headers: Send extra headers
@@ -185,9 +186,10 @@ class AsyncConversationsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[Message, AsyncConversationsPage[Message]]:
-        """
-        Retrieves a paginated list of the authenticated customer's messages across all
-        conversations, ordered by created date (most recent first).
+        """Lists messages across conversations, newest first.
+
+        Recent messages can take a
+        moment to appear. Excludes WhatsApp Business app echoes and imported history.
 
         Args:
           extra_headers: Send extra headers
@@ -233,8 +235,8 @@ class AsyncConversationsResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[Message, AsyncConversationsPage[Message]]:
         """
-        Retrieves a paginated list of the messages in a single conversation (scoped to
-        the authenticated customer), ordered by created date (most recent first).
+        Lists the authenticated customer's messages in one conversation, newest first.
+        Excludes WhatsApp Business app echoes and imported history.
 
         Args:
           extra_headers: Send extra headers

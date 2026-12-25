@@ -24,25 +24,26 @@ class AgentUpdateParams(TypedDict, total=False):
     """A new fallback party, or null for none."""
 
     greeting: Optional[str]
-    """A new greeting, or null for none."""
+    """A new greeting, or null for none. Up to 4096 characters after trimming."""
 
     limits: Optional[VoiceAgentLimitsSpecParam]
     """The whole limits object; null restores the defaults."""
 
     name: str
-    """A new name, 1 to 100 characters."""
+    """A new name, 1 to 100 characters. Up to 100 characters after trimming."""
 
     sandbox: bool
-    """
-    Sandbox flag - when true, the operation is simulated without side effects Useful
-    for testing integrations without actual execution
+    """Set to true to simulate this change.
+
+    Validation can read live data. Rate limits and replay handling still apply.
     """
 
     session_type: str
     """text or audio.
 
     Changing it drops the settings the other type cannot have (speech, audio,
-    greeting) unless the body sends them.
+    greeting) unless the body sends them. Use text or audio. Trimmed and matched
+    ignoring case.
     """
 
     speech: Optional[VoiceAgentSpeechSpecParam]
@@ -61,7 +62,10 @@ class AgentUpdateParams(TypedDict, total=False):
     """The whole list of parties; null clears it."""
 
     websocket_url: Optional[str]
-    """A new wss:// URL, or null for an agent that dials in."""
+    """A new wss:// URL, or null for an agent that dials in.
+
+    Up to 2048 characters after trimming.
+    """
 
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
