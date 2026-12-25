@@ -200,7 +200,7 @@ class TestTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -496,7 +496,7 @@ class TestTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -599,8 +599,8 @@ class TestTemplates:
         template = client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -867,7 +867,7 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "1.0",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -1163,7 +1163,7 @@ class TestAsyncTemplates:
                 ],
                 "definition_version": "definitionVersion",
                 "footer": {
-                    "template": "template",
+                    "template": "P",
                     "type": "type",
                     "variables": [
                         {
@@ -1266,8 +1266,8 @@ class TestAsyncTemplates:
         template = await async_client.templates.list(
             category="category",
             is_welcome_playground=True,
-            page=0,
-            page_size=0,
+            page=1,
+            page_size=1,
             search="search",
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",

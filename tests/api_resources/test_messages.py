@@ -35,7 +35,7 @@ class TestMessages:
     def test_method_cancel_with_all_params(self, client: Sent) -> None:
         message = client.messages.cancel(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -88,7 +88,7 @@ class TestMessages:
     def test_method_resend_with_all_params(self, client: Sent) -> None:
         message = client.messages.resend(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -240,12 +240,13 @@ class TestMessages:
     @parametrize
     def test_method_send_with_all_params(self, client: Sent) -> None:
         message = client.messages.send(
+            agent_id=None,
             channel=["sms", "whatsapp"],
             channels={
                 "foo": [
                     {
                         "country": "country",
-                        "from": ["string"],
+                        "from": ['S?oC"5"7pRt9'],
                         "strategy": "strategy",
                     }
                 ]
@@ -256,7 +257,7 @@ class TestMessages:
             subject=None,
             template={
                 "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
+                "name": "name",
                 "parameters": {
                     "name": "John Doe",
                     "order_id": "12345",
@@ -311,7 +312,7 @@ class TestAsyncMessages:
     async def test_method_cancel_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.cancel(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -364,7 +365,7 @@ class TestAsyncMessages:
     async def test_method_resend_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.resend(
             id="8ba7b830-9dad-11d1-80b4-00c04fd430c8",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -516,12 +517,13 @@ class TestAsyncMessages:
     @parametrize
     async def test_method_send_with_all_params(self, async_client: AsyncSent) -> None:
         message = await async_client.messages.send(
+            agent_id=None,
             channel=["sms", "whatsapp"],
             channels={
                 "foo": [
                     {
                         "country": "country",
-                        "from": ["string"],
+                        "from": ['S?oC"5"7pRt9'],
                         "strategy": "strategy",
                     }
                 ]
@@ -532,7 +534,7 @@ class TestAsyncMessages:
             subject=None,
             template={
                 "id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
-                "name": "order_confirmation",
+                "name": "name",
                 "parameters": {
                     "name": "John Doe",
                     "order_id": "12345",

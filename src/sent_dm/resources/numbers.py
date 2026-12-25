@@ -57,10 +57,13 @@ class NumbersResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfNumberLookupResult:
-        """
-        Retrieves detailed information about a phone number including carrier, line
-        type, porting status, and VoIP detection. Uses the customer's messaging provider
-        for rich data, with fallback to the internal index.
+        """Looks up a normalized phone number.
+
+        Available fields depend on the provider: a
+        carrier name can be available without line type, porting or VoIP data. The
+        internal fallback can create an index contact and seed channel records for a new
+        number, returning 200 with number, validity, line type and country code when
+        available.
 
         Args:
           extra_headers: Send extra headers
@@ -120,10 +123,13 @@ class AsyncNumbersResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfNumberLookupResult:
-        """
-        Retrieves detailed information about a phone number including carrier, line
-        type, porting status, and VoIP detection. Uses the customer's messaging provider
-        for rich data, with fallback to the internal index.
+        """Looks up a normalized phone number.
+
+        Available fields depend on the provider: a
+        carrier name can be available without line type, porting or VoIP data. The
+        internal fallback can create an index contact and seed channel records for a new
+        number, returning 200 with number, validity, line type and country code when
+        available.
 
         Args:
           extra_headers: Send extra headers

@@ -75,8 +75,8 @@ class ContactsResource(SyncAPIResource):
         Args:
           phone_number: Phone number of the contact to create
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -168,13 +168,14 @@ class ContactsResource(SyncAPIResource):
         Updates a contact's default channel and/or opt-out status.
 
         Args:
-          default_channel: Default messaging channel: "sms" or "whatsapp"
+          default_channel: Default messaging channel, such as sms, whatsapp or rcs. The channel must be
+              available for this contact.
 
           opt_out: Whether the contact has opted out of messaging. Single source of truth — opt-out
               is per-contact, not per-channel.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -227,10 +228,11 @@ class ContactsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncContactsPage[ContactResponse]:
-        """Retrieves a paginated list of contacts for the authenticated customer.
+        """Lists contacts by search term and channel.
 
-        Supports
-        filtering by search term, channel, or phone number.
+        A nonblank `phone` selects a single
+        contact instead, bypassing those filters and paging. An unmatched phone
+        returns 404.
 
         Args:
           channel: Optional channel filter (sms, whatsapp)
@@ -293,16 +295,15 @@ class ContactsResource(SyncAPIResource):
         and expect this to be removed in a future release. It still behaves exactly as
         before, so nothing needs to change today.
 
-        Opting a contact out stops every send to them, which is what deleting one was
-        mostly used for — and it keeps the record of who they were and that they asked.
-        A delete discards the consent history along with the contact, which is the part
-        you need if anyone ever asks why you stopped, or why you started again.
+        Opting out stops sends while keeping the contact visible. Deletion removes the
+        association. Sent retains opt-out history and restores the opt-out when the
+        contact is added again.
 
         Dissociates a contact from the authenticated customer.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -337,11 +338,12 @@ class ContactsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfContactMessageSummary:
-        """
-        Returns aggregate message counts, time bounds, channels used, and per-channel
-        success/fail scores (each as a percentage 0-100 of messages on that channel) for
-        one of your contacts. Successful terminal states: SENT/DELIVERED/READ for
-        outbound, RECEIVED for inbound. Fail: FAILED.
+        """Returns counts, time bounds and channels.
+
+        Per-channel percentages exclude
+        FILTERED, BLOCKED, SCHEDULED and CANCELLED from the denominator; counts and
+        channels include them. Success: SENT, DELIVERED or READ outbound, RECEIVED
+        inbound. Failure: FAILED.
 
         Args:
           extra_headers: Send extra headers
@@ -412,8 +414,8 @@ class AsyncContactsResource(AsyncAPIResource):
         Args:
           phone_number: Phone number of the contact to create
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -505,13 +507,14 @@ class AsyncContactsResource(AsyncAPIResource):
         Updates a contact's default channel and/or opt-out status.
 
         Args:
-          default_channel: Default messaging channel: "sms" or "whatsapp"
+          default_channel: Default messaging channel, such as sms, whatsapp or rcs. The channel must be
+              available for this contact.
 
           opt_out: Whether the contact has opted out of messaging. Single source of truth — opt-out
               is per-contact, not per-channel.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -564,10 +567,11 @@ class AsyncContactsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[ContactResponse, AsyncContactsPage[ContactResponse]]:
-        """Retrieves a paginated list of contacts for the authenticated customer.
+        """Lists contacts by search term and channel.
 
-        Supports
-        filtering by search term, channel, or phone number.
+        A nonblank `phone` selects a single
+        contact instead, bypassing those filters and paging. An unmatched phone
+        returns 404.
 
         Args:
           channel: Optional channel filter (sms, whatsapp)
@@ -630,16 +634,15 @@ class AsyncContactsResource(AsyncAPIResource):
         and expect this to be removed in a future release. It still behaves exactly as
         before, so nothing needs to change today.
 
-        Opting a contact out stops every send to them, which is what deleting one was
-        mostly used for — and it keeps the record of who they were and that they asked.
-        A delete discards the consent history along with the contact, which is the part
-        you need if anyone ever asks why you stopped, or why you started again.
+        Opting out stops sends while keeping the contact visible. Deletion removes the
+        association. Sent retains opt-out history and restores the opt-out when the
+        contact is added again.
 
         Dissociates a contact from the authenticated customer.
 
         Args:
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -674,11 +677,12 @@ class AsyncContactsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> APIResponseOfContactMessageSummary:
-        """
-        Returns aggregate message counts, time bounds, channels used, and per-channel
-        success/fail scores (each as a percentage 0-100 of messages on that channel) for
-        one of your contacts. Successful terminal states: SENT/DELIVERED/READ for
-        outbound, RECEIVED for inbound. Fail: FAILED.
+        """Returns counts, time bounds and channels.
+
+        Per-channel percentages exclude
+        FILTERED, BLOCKED, SCHEDULED and CANCELLED from the denominator; counts and
+        channels include them. Success: SENT, DELIVERED or READ outbound, RECEIVED
+        inbound. Failure: FAILED.
 
         Args:
           extra_headers: Send extra headers
