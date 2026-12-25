@@ -190,12 +190,13 @@ class MarketsResource(SyncAPIResource):
         { "compliance": { "brand": { "contact_phone": "+12125550123" } } }
         ```
 
-        | Body                           | Effect                                                       |
-        | ------------------------------ | ------------------------------------------------------------ |
-        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own |
-        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own              |
-        | `"brand": null`                | the same thing, said the short way                           |
-        | key omitted                    | left exactly as it is                                        |
+        | Body                           | Effect                                                                                                                  |
+        | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own                                                            |
+        | `"brand": { "field": null }`   | clears that field of your own; a field the brand must have is `400`                                                     |
+        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
+        | `"brand": null`                | the same thing, said the short way                                                                                      |
+        | key omitted                    | left exactly as it is                                                                                                   |
 
         The brand read on this path, its `id` and `vetting` included, can be sent back
         unchanged: both are read-only and ignored.
@@ -246,8 +247,8 @@ class MarketsResource(SyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -336,7 +337,7 @@ class MarketsResource(SyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         idempotency_key: str,
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -387,14 +388,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -499,7 +500,7 @@ class MarketsResource(SyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
         idempotency_key: str | Omit = omit,
@@ -547,14 +548,14 @@ class MarketsResource(SyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -756,12 +757,13 @@ class AsyncMarketsResource(AsyncAPIResource):
         { "compliance": { "brand": { "contact_phone": "+12125550123" } } }
         ```
 
-        | Body                           | Effect                                                       |
-        | ------------------------------ | ------------------------------------------------------------ |
-        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own |
-        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own              |
-        | `"brand": null`                | the same thing, said the short way                           |
-        | key omitted                    | left exactly as it is                                        |
+        | Body                           | Effect                                                                                                                  |
+        | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+        | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own                                                            |
+        | `"brand": { "field": null }`   | clears that field of your own; a field the brand must have is `400`                                                     |
+        | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
+        | `"brand": null`                | the same thing, said the short way                                                                                      |
+        | key omitted                    | left exactly as it is                                                                                                   |
 
         The brand read on this path, its `id` and `vetting` included, can be sent back
         unchanged: both are read-only and ignored.
@@ -812,8 +814,8 @@ class AsyncMarketsResource(AsyncAPIResource):
 
         Args:
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           extra_headers: Send extra headers
 
@@ -902,7 +904,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         idempotency_key: str,
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -953,14 +955,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 
@@ -1067,7 +1069,7 @@ class AsyncMarketsResource(AsyncAPIResource):
         *,
         channel: str,
         country: str,
-        numbers: Iterable[Optional[SMSNumberRequestParam]],
+        numbers: Iterable[SMSNumberRequestParam],
         campaign_id: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
         idempotency_key: str | Omit = omit,
@@ -1115,14 +1117,14 @@ class AsyncMarketsResource(AsyncAPIResource):
 
               POST adds them to what the market or campaign already asks for; PATCH replaces
               that list with them, and has to cover every number already held, since none is
-              ever released.
+              ever released. The sum of all quantities must not exceed 49.
 
           campaign_id: The campaign to add the numbers to, as campaigns[].id reports it. Required on
               SMS US TEN_DLC, where every number belongs to a campaign; refused on a market
               without campaigns.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
           extra_headers: Send extra headers
 

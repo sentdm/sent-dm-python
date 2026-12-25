@@ -19,19 +19,13 @@ class CallListParams(TypedDict, total=False):
     """
 
     direction: Optional[str]
-    """
-    Optional direction filter: outbound for calls placed from your app, inbound for
-    calls to one of your numbers
-    """
+    """Filter by direction: outbound, inbound. Trimmed and matched ignoring case."""
 
     from_: Annotated[Union[str, datetime, None], PropertyInfo(alias="from", format="iso8601")]
     """Only calls started at or after this time (ISO 8601)"""
 
     mode: Optional[str]
-    """
-    Optional mode filter: inapp for calls routed by your number's callback URL,
-    agent for calls one of your voice agents answered
-    """
+    """Filter by mode: inapp, agent. Trimmed and matched ignoring case."""
 
     number: Optional[str]
     """
@@ -47,8 +41,8 @@ class CallListParams(TypedDict, total=False):
 
     status: Optional[str]
     """
-    Optional status filter: initiated, ringing, answered, completed, failed,
-    no_answer or rejected
+    Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER,
+    REJECTED. Trimmed and matched ignoring case.
     """
 
     to: Annotated[Union[str, datetime, None], PropertyInfo(format="iso8601")]

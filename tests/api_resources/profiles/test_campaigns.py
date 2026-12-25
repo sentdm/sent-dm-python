@@ -74,7 +74,7 @@ class TestCampaigns:
                     "optout_message": "You have been unsubscribed. Reply START to opt back in.",
                     "privacy_policy_link": "https://acmecorp.com/privacy",
                     "terms_and_conditions_link": "https://acmecorp.com/terms",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -216,7 +216,7 @@ class TestCampaigns:
                     "optout_message": "optoutMessage",
                     "privacy_policy_link": "https://example.com",
                     "terms_and_conditions_link": "https://example.com",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -403,7 +403,7 @@ class TestCampaigns:
             campaign = client.profiles.campaigns.delete(
                 campaign_id="b2c3d4e5-f6a7-8901-bcde-f12345678901",
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 
@@ -513,7 +513,7 @@ class TestAsyncCampaigns:
                     "optout_message": "You have been unsubscribed. Reply START to opt back in.",
                     "privacy_policy_link": "https://acmecorp.com/privacy",
                     "terms_and_conditions_link": "https://acmecorp.com/terms",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -655,7 +655,7 @@ class TestAsyncCampaigns:
                     "optout_message": "optoutMessage",
                     "privacy_policy_link": "https://example.com",
                     "terms_and_conditions_link": "https://example.com",
-                    "volume": "volume",
+                    "volume": "\n\t\r\r \t",
                 },
                 sandbox=False,
                 idempotency_key="req_abc123_retry1",
@@ -842,7 +842,7 @@ class TestAsyncCampaigns:
             campaign = await async_client.profiles.campaigns.delete(
                 campaign_id="b2c3d4e5-f6a7-8901-bcde-f12345678901",
                 profile_id="770e8400-e29b-41d4-a716-446655440002",
-                sandbox=False,
+                sandbox=True,
                 x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             )
 

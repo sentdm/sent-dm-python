@@ -223,7 +223,7 @@ class TestVoice:
     def test_method_rotate_secret_with_all_params(self, client: Sent) -> None:
         voice = client.channels.voice.rotate_secret(
             number="+12125550100",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -276,7 +276,7 @@ class TestVoice:
     def test_method_test_with_all_params(self, client: Sent) -> None:
         voice = client.channels.voice.test(
             number="+12025550123",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -522,7 +522,7 @@ class TestAsyncVoice:
     async def test_method_rotate_secret_with_all_params(self, async_client: AsyncSent) -> None:
         voice = await async_client.channels.voice.rotate_secret(
             number="+12125550100",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
@@ -575,7 +575,7 @@ class TestAsyncVoice:
     async def test_method_test_with_all_params(self, async_client: AsyncSent) -> None:
         voice = await async_client.channels.voice.test(
             number="+12025550123",
-            sandbox=False,
+            sandbox=True,
             idempotency_key="req_abc123_retry1",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )

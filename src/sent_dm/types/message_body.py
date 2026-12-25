@@ -37,9 +37,9 @@ class MessageBody(BaseModel):
     """The media asset that rode a message's header, recorded as sent."""
 
     media: Optional[List[MessageMedia]] = None
-    """MMS attachments, as the publicly fetchable URLs handed to the carrier.
-
-    Null on every other channel.
+    """
+    Media recorded with the message, including MMS attachments, RCS files and
+    template media, and captured inbound attachments.
 
     Persisted rather than derived because a resend and a curfew release rebuild the
     send from the stored row — MessageReplayCommandBuilder reads templateId and
