@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.59.0](https://github.com/sentdm/sent-dm-python/compare/v0.58.0...v0.59.0) (2026-12-25)
+
+
+### Features
+
+* **api:** messages return scheduled_at and take agent_id, and numbers return sender_id ([e69b92b](https://github.com/sentdm/sent-dm-python/commit/e69b92b1a52876ac4fb280256ae0a2cd6b687ff0))
+
 ## [0.58.0](https://github.com/sentdm/sent-dm-python/compare/v0.57.0...v0.58.0) (2026-12-11)
 
 
