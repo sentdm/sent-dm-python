@@ -70,7 +70,10 @@ class RcsAgent(BaseModel):
     help_message: Optional[str] = None
 
     official_address: Optional[RcsAddress] = None
-    """The registered address of the company behind the agent."""
+    """For a new application supply street, city, state, postal_code and country.
+
+    Older records may omit address fields.
+    """
 
     opt_in_process_description: Optional[str] = None
 
@@ -123,10 +126,7 @@ class RcsAgent(BaseModel):
     - `ACTIVE` - Can carry traffic now. A channel a sender profile runs on its
       organization's reads `ACTIVE` too — it sends, which is what the field is
       about.
-    - `INACTIVE` - **It had a working sender and no longer does** — the number was
-      released, or the campaign it carried lapsed. Distinct from `PROVISIONING`,
-      which means it has never sent yet: the same absence of a sender, opposite
-      news. Sends will fail until it returns to `ACTIVE`.
+    - `INACTIVE` - Legacy value retained for compatibility.
     """
 
     stop_message: Optional[str] = None

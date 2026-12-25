@@ -9,6 +9,7 @@ import httpx
 from ..types import (
     sender_profile_list_params,
     sender_profile_create_params,
+    sender_profile_delete_params,
     sender_profile_update_params,
 )
 from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, omit, not_given
@@ -205,12 +206,14 @@ class SenderProfilesResource(SyncAPIResource):
 
         A pre-registration market has no `brand` and no `campaign` — those are asked for
         only where a regime registers one — so its `compliance` carries nothing at all,
-        and the documents are the request:
+        and the documents are the request. Use synthetic files. The example simulates
+        creation. Only set sandbox to false after approving a live registration.
 
         ```bash
         curl -X POST https://api.sent.dm/v3/sender-profiles \\
           -H 'x-api-key: YOUR_SECRET_TOKEN' \\
           -F 'profile={
+                "sandbox": true,
                 "name": "Example Retail",
                 "short_name": "EXAMPLE",
                 "channels": {
@@ -338,8 +341,8 @@ class SenderProfilesResource(SyncAPIResource):
               in the type, and there is no later widening to break the contract.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           name: Display name for the profile. Required.
 
@@ -347,11 +350,11 @@ class SenderProfilesResource(SyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the
               Organization default.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
-          short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
-              letters, numbers and spaces, with at least one letter.
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -418,10 +421,9 @@ class SenderProfilesResource(SyncAPIResource):
         a vet that has none yet. A profile on your organization's brand reads your
         organization's vetting.
 
-        **There is no `campaigns` array.** Brand, campaign, and compliance documents are
-        reported at the profile root in `compliance`. A profile running on your
-        organization's campaign is asked for none of the campaign fields, so
-        `compliance.campaign` carries `{ "inherit": true }` with no campaign data.
+        Read the brand, documents and `campaigns` array under the profile's `compliance`
+        object. Inherited campaigns can include a description, message flow and use
+        cases from the organization.
 
         `api_key` is **never** returned here. It is shown once, by create.
 
@@ -475,14 +477,11 @@ class SenderProfilesResource(SyncAPIResource):
         provisions a sender. Folding them in here would give those fields two writers
         and no way to say which one wins.
 
-        Omitting a field leaves it alone; sending `null` clears it. Those are different
-        requests, so `{}` changes nothing and is refused rather than silently accepted —
-        a caller who misspelt every field would otherwise get a `200` and an unchanged
-        profile.
-
-        `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so
-        a supplied value must be 3–11 characters of letters, numbers and spaces with at
-        least one letter.
+        Supply at least one change. Omitted fields keep their values. Only `description`
+        can be cleared with `null`. A supplied `name` must be nonblank and at most 200
+        characters. `notifications` cannot be cleared. `short_name` is the SMS sender
+        ID, so a supplied value must be 3–11 characters of letters, numbers and spaces
+        with at least one letter.
 
         Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of
         the change needs no second call to see.
@@ -492,8 +491,11 @@ class SenderProfilesResource(SyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be
               one of those.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -589,6 +591,7 @@ class SenderProfilesResource(SyncAPIResource):
         self,
         id: str,
         *,
+        sandbox: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -605,12 +608,14 @@ class SenderProfilesResource(SyncAPIResource):
 
         ## What it releases
 
-        Anything the profile still held goes with it. A **phone number** returns to our
-        inventory and can be given to whoever asks next — it does not stay reserved for
-        you, and getting the same number back afterwards is not something we can
-        promise. A **WhatsApp account of its own** is deregistered from Meta. Its
-        routing rules stop being used, so nothing sends through the profile after this
-        call.
+        Resource cleanup is best effort. Released numbers can be reassigned. A number
+        can stay assigned if cleanup fails. WhatsApp deregistration at Meta is attempted
+        only for the last live account using the number and can fail independently.
+
+        To simulate deletion, send `sandbox: true` in a JSON body or use
+        `?sandbox=true`. True in either place checks profile ownership and skips
+        deletion and cleanup. A successful simulation returns `204` with
+        `X-Sandbox: true`. Omit both for a live deletion.
 
         A profile that only inherits from its organization holds nothing of its own and
         releases nothing.
@@ -626,6 +631,9 @@ class SenderProfilesResource(SyncAPIResource):
         either way.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -639,6 +647,7 @@ class SenderProfilesResource(SyncAPIResource):
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
         return self._delete(
             path_template("/v3/sender-profiles/{id}", id=id),
+            body=maybe_transform({"sandbox": sandbox}, sender_profile_delete_params.SenderProfileDeleteParams),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -819,12 +828,14 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
         A pre-registration market has no `brand` and no `campaign` — those are asked for
         only where a regime registers one — so its `compliance` carries nothing at all,
-        and the documents are the request:
+        and the documents are the request. Use synthetic files. The example simulates
+        creation. Only set sandbox to false after approving a live registration.
 
         ```bash
         curl -X POST https://api.sent.dm/v3/sender-profiles \\
           -H 'x-api-key: YOUR_SECRET_TOKEN' \\
           -F 'profile={
+                "sandbox": true,
                 "name": "Example Retail",
                 "short_name": "EXAMPLE",
                 "channels": {
@@ -952,8 +963,8 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               in the type, and there is no later widening to break the contract.
 
           compliance: The compliance values a market registers with. `brand` and `campaign` apply to
-              US `TEN_DLC`; other markets fill this map with the document keys their own
-              requirements name.
+              US `TEN_DLC`; other markets use keys from their own requirements for answers.
+              Upload files separately.
 
           name: Display name for the profile. Required.
 
@@ -961,11 +972,11 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the
               Organization default.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
 
-          short_name: Short name, which is also the SMS sender id — required. 3–11 characters of
-              letters, numbers and spaces, with at least one letter.
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -1032,10 +1043,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         a vet that has none yet. A profile on your organization's brand reads your
         organization's vetting.
 
-        **There is no `campaigns` array.** Brand, campaign, and compliance documents are
-        reported at the profile root in `compliance`. A profile running on your
-        organization's campaign is asked for none of the campaign fields, so
-        `compliance.campaign` carries `{ "inherit": true }` with no campaign data.
+        Read the brand, documents and `campaigns` array under the profile's `compliance`
+        object. Inherited campaigns can include a description, message flow and use
+        cases from the organization.
 
         `api_key` is **never** returned here. It is shown once, by create.
 
@@ -1089,14 +1099,11 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         provisions a sender. Folding them in here would give those fields two writers
         and no way to say which one wins.
 
-        Omitting a field leaves it alone; sending `null` clears it. Those are different
-        requests, so `{}` changes nothing and is refused rather than silently accepted —
-        a caller who misspelt every field would otherwise get a `200` and an unchanged
-        profile.
-
-        `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so
-        a supplied value must be 3–11 characters of letters, numbers and spaces with at
-        least one letter.
+        Supply at least one change. Omitted fields keep their values. Only `description`
+        can be cleared with `null`. A supplied `name` must be nonblank and at most 200
+        characters. `notifications` cannot be cleared. `short_name` is the SMS sender
+        ID, so a supplied value must be 3–11 characters of letters, numbers and spaces
+        with at least one letter.
 
         Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of
         the change needs no second call to see.
@@ -1106,8 +1113,11 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
               ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be
               one of those.
 
-          sandbox: Sandbox flag - when true, the operation is simulated without side effects Useful
-              for testing integrations without actual execution
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
+          short_name: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at
+              least one letter.
 
           extra_headers: Send extra headers
 
@@ -1203,6 +1213,7 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         self,
         id: str,
         *,
+        sandbox: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1219,12 +1230,14 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
 
         ## What it releases
 
-        Anything the profile still held goes with it. A **phone number** returns to our
-        inventory and can be given to whoever asks next — it does not stay reserved for
-        you, and getting the same number back afterwards is not something we can
-        promise. A **WhatsApp account of its own** is deregistered from Meta. Its
-        routing rules stop being used, so nothing sends through the profile after this
-        call.
+        Resource cleanup is best effort. Released numbers can be reassigned. A number
+        can stay assigned if cleanup fails. WhatsApp deregistration at Meta is attempted
+        only for the last live account using the number and can fail independently.
+
+        To simulate deletion, send `sandbox: true` in a JSON body or use
+        `?sandbox=true`. True in either place checks profile ownership and skips
+        deletion and cleanup. A successful simulation returns `204` with
+        `X-Sandbox: true`. Omit both for a live deletion.
 
         A profile that only inherits from its organization holds nothing of its own and
         releases nothing.
@@ -1240,6 +1253,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         either way.
 
         Args:
+          sandbox: Set to true to simulate this change. Validation can read live data. Rate limits
+              and replay handling still apply.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -1253,6 +1269,9 @@ class AsyncSenderProfilesResource(AsyncAPIResource):
         extra_headers = {"Accept": "*/*", **(extra_headers or {})}
         return await self._delete(
             path_template("/v3/sender-profiles/{id}", id=id),
+            body=await async_maybe_transform(
+                {"sandbox": sandbox}, sender_profile_delete_params.SenderProfileDeleteParams
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),

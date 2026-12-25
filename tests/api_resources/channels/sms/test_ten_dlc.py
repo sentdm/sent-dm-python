@@ -25,22 +25,22 @@ class TestTenDlc:
     def test_method_add_campaign(self, client: Sent) -> None:
         ten_dlc = client.channels.sms.ten_dlc.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -50,24 +50,24 @@ class TestTenDlc:
     def test_method_add_campaign_with_all_params(self, client: Sent) -> None:
         ten_dlc = client.channels.sms.ten_dlc.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -77,22 +77,22 @@ class TestTenDlc:
     def test_raw_response_add_campaign(self, client: Sent) -> None:
         response = client.channels.sms.ten_dlc.with_raw_response.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         )
 
@@ -106,22 +106,22 @@ class TestTenDlc:
     def test_streaming_response_add_campaign(self, client: Sent) -> None:
         with client.channels.sms.ten_dlc.with_streaming_response.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         ) as response:
             assert not response.is_closed
@@ -190,7 +190,7 @@ class TestTenDlc:
             opt_out_keywords="opt_out_keywords",
             opt_out_message="xxxxxxxxxxxxxxxxxxxx",
             privacy_policy_link="privacy_policy_link",
-            sandbox=False,
+            sandbox=True,
             terms_and_conditions_link="terms_and_conditions_link",
             use_cases=[
                 {
@@ -249,22 +249,22 @@ class TestAsyncTenDlc:
     async def test_method_add_campaign(self, async_client: AsyncSent) -> None:
         ten_dlc = await async_client.channels.sms.ten_dlc.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -274,24 +274,24 @@ class TestAsyncTenDlc:
     async def test_method_add_campaign_with_all_params(self, async_client: AsyncSent) -> None:
         ten_dlc = await async_client.channels.sms.ten_dlc.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
-            sandbox=False,
+            sandbox=True,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseOfChannelMarket, ten_dlc, path=["response"])
@@ -301,22 +301,22 @@ class TestAsyncTenDlc:
     async def test_raw_response_add_campaign(self, async_client: AsyncSent) -> None:
         response = await async_client.channels.sms.ten_dlc.with_raw_response.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         )
 
@@ -330,22 +330,22 @@ class TestAsyncTenDlc:
     async def test_streaming_response_add_campaign(self, async_client: AsyncSent) -> None:
         async with async_client.channels.sms.ten_dlc.with_streaming_response.add_campaign(
             description="Appointment reminders for patients who opted in when booking.",
-            help_keywords="help_keywords",
-            help_message="xxxxxxxxxxxxxxxxxxxx",
+            help_keywords="HELP",
+            help_message="Example Clinic: Call +12125550100 for help. Reply STOP to opt out.",
             message_flow="Patients opt in on the booking form by checking a consent box.",
-            opt_in_keywords="opt_in_keywords",
-            opt_in_message="xxxxxxxxxxxxxxxxxxxx",
-            opt_out_keywords="opt_out_keywords",
-            opt_out_message="xxxxxxxxxxxxxxxxxxxx",
-            privacy_policy_link="privacy_policy_link",
-            terms_and_conditions_link="terms_and_conditions_link",
+            opt_in_keywords="START",
+            opt_in_message="Example Clinic: You are subscribed to reminders. Reply STOP to opt out.",
+            opt_out_keywords="STOP",
+            opt_out_message="Example Clinic: You have unsubscribed from reminders.",
+            privacy_policy_link="https://example.com/privacy",
+            terms_and_conditions_link="https://example.com/terms",
             use_cases=[
                 {
                     "sample_messages": ["Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."],
                     "use_case": "ACCOUNT_NOTIFICATION",
                 }
             ],
-            volume="volume",
+            volume="1000",
             idempotency_key="req_abc123_retry1",
         ) as response:
             assert not response.is_closed
@@ -414,7 +414,7 @@ class TestAsyncTenDlc:
             opt_out_keywords="opt_out_keywords",
             opt_out_message="xxxxxxxxxxxxxxxxxxxx",
             privacy_policy_link="privacy_policy_link",
-            sandbox=False,
+            sandbox=True,
             terms_and_conditions_link="terms_and_conditions_link",
             use_cases=[
                 {
