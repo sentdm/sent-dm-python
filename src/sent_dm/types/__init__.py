@@ -141,6 +141,7 @@ from .conversation_list_params import ConversationListParams as ConversationList
 from .sender_profile_rcs_param import SenderProfileRcsParam as SenderProfileRcsParam
 from .sender_profile_sms_param import SenderProfileSMSParam as SenderProfileSMSParam
 from .template_header_location import TemplateHeaderLocation as TemplateHeaderLocation
+from .template_retrieve_params import TemplateRetrieveParams as TemplateRetrieveParams
 from .webhook_event_types_list import WebhookEventTypesList as WebhookEventTypesList
 from .brand_business_info_param import BrandBusinessInfoParam as BrandBusinessInfoParam
 from .destination_country_param import DestinationCountryParam as DestinationCountryParam
