@@ -25,6 +25,7 @@ from .entity_type import EntityType as EntityType
 from .error_detail import ErrorDetail as ErrorDetail
 from .message_body import MessageBody as MessageBody
 from .stl_document import StlDocument as StlDocument
+from .stl_template import StlTemplate as StlTemplate
 from .tcr_vertical import TcrVertical as TcrVertical
 from .webhook_test import WebhookTest as WebhookTest
 from .brand_contact import BrandContact as BrandContact
@@ -72,6 +73,7 @@ from .link_event_payload import LinkEventPayload as LinkEventPayload
 from .message_activities import MessageActivities as MessageActivities
 from .pagination_cursors import PaginationCursors as PaginationCursors
 from .stl_document_param import StlDocumentParam as StlDocumentParam
+from .stl_template_param import StlTemplateParam as StlTemplateParam
 from .template_list_item import TemplateListItem as TemplateListItem
 from .template_ref_param import TemplateRefParam as TemplateRefParam
 from .user_invite_params import UserInviteParams as UserInviteParams

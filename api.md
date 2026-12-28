@@ -85,6 +85,7 @@ from sent_dm.types import (
     AuthenticationConfig,
     StlDocument,
     StlList,
+    StlTemplate,
     Template,
     TemplateBody,
     TemplateBodyContent,
