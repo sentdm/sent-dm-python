@@ -3,8 +3,8 @@
 from typing import List, Optional
 
 from .._models import BaseModel
-from .template import Template
 from .pagination_meta import PaginationMeta
+from .template_list_item import TemplateListItem
 
 __all__ = ["TemplatesList"]
 
@@ -15,5 +15,5 @@ class TemplatesList(BaseModel):
     pagination: Optional[PaginationMeta] = None
     """Pagination metadata for list responses"""
 
-    templates: Optional[List[Template]] = None
+    templates: Optional[List[TemplateListItem]] = None
     """The templates on this page."""

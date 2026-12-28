@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional
 from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-from .template_definition_param import TemplateDefinitionParam
+from .any_template_definition_param import AnyTemplateDefinitionParam
 
 __all__ = ["TemplateCreateParams"]
 
@@ -25,16 +25,23 @@ class TemplateCreateParams(TypedDict, total=False):
     if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
     """
 
+    channel_definitions: Optional[Dict[str, Optional[object]]]
+    """
+    STL documents of channels that send content of their own instead of definition,
+    by channel name (for example sms). Only with an STL definition; a null value
+    gives that channel nothing of its own.
+    """
+
     creation_source: Optional[str]
     """
     Reserved after trimming, ignoring case: from-org-template,
     from-inherited-template, from-agent and from-mcp.
     """
 
-    definition: TemplateDefinitionParam
+    definition: AnyTemplateDefinitionParam
     """
-    Complete definition of a message template including header, body, footer, and
-    buttons
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
     """
 
     language: Optional[str]
