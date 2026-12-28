@@ -10,7 +10,7 @@ import pytest
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
 from sent_dm.types import (
-    Template,
+    TemplateListItem,
     APIResponseTemplate,
 )
 from sent_dm.pagination import SyncTemplatesPage, AsyncTemplatesPage
@@ -33,6 +33,7 @@ class TestTemplates:
         template = client.templates.create(
             auto_create_for_sp=False,
             category="MARKETING",
+            channel_definitions={"foo": {}},
             creation_source=None,
             definition={
                 "body": {
@@ -292,6 +293,7 @@ class TestTemplates:
     def test_method_retrieve_with_all_params(self, client: Sent) -> None:
         template = client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            version=0,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseTemplate, template, path=["response"])
@@ -344,6 +346,7 @@ class TestTemplates:
         template = client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
+            channel_definitions={"foo": {}},
             definition={
                 "body": {
                     "mms": {
@@ -591,7 +594,7 @@ class TestTemplates:
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         template = client.templates.list()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -605,7 +608,7 @@ class TestTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -615,7 +618,7 @@ class TestTemplates:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -625,7 +628,7 @@ class TestTemplates:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+            assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -700,6 +703,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.create(
             auto_create_for_sp=False,
             category="MARKETING",
+            channel_definitions={"foo": {}},
             creation_source=None,
             definition={
                 "body": {
@@ -959,6 +963,7 @@ class TestAsyncTemplates:
     async def test_method_retrieve_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.retrieve(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            version=0,
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(APIResponseTemplate, template, path=["response"])
@@ -1011,6 +1016,7 @@ class TestAsyncTemplates:
         template = await async_client.templates.update(
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
+            channel_definitions={"foo": {}},
             definition={
                 "body": {
                     "mms": {
@@ -1258,7 +1264,7 @@ class TestAsyncTemplates:
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.list()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -1272,7 +1278,7 @@ class TestAsyncTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -1282,7 +1288,7 @@ class TestAsyncTemplates:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -1292,7 +1298,7 @@ class TestAsyncTemplates:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+            assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

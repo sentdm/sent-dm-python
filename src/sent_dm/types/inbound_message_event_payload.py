@@ -5,7 +5,24 @@ from typing import List, Optional
 from .._models import BaseModel
 from .inbound_media import InboundMedia
 
-__all__ = ["InboundMessageEventPayload"]
+__all__ = ["InboundMessageEventPayload", "FlowResponse"]
+
+
+class FlowResponse(BaseModel):
+    """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
+
+    answers: Optional[object] = None
+    """The answers as WhatsApp returns them, keyed by the Flow's own field names."""
+
+    flow_id: Optional[str] = None
+
+    in_reply_to: Optional[str] = None
+    """
+    The Sent message whose Flow was submitted; null when the reply names none this
+    account sent.
+    """
+
+    template_id: Optional[str] = None
 
 
 class InboundMessageEventPayload(BaseModel):
@@ -28,6 +45,9 @@ class InboundMessageEventPayload(BaseModel):
 
     currency: Optional[str] = None
     """The currency of price: always USD. Sent with price and omitted without it."""
+
+    flow_response: Optional[FlowResponse] = None
+    """The answers to a WhatsApp Flow and the message whose Flow was submitted."""
 
     media: Optional[List[InboundMedia]] = None
     """

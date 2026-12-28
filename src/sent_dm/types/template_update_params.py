@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional
 from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-from .template_definition_param import TemplateDefinitionParam
+from .any_template_definition_param import AnyTemplateDefinitionParam
 
 __all__ = ["TemplateUpdateParams"]
 
@@ -18,10 +18,17 @@ class TemplateUpdateParams(TypedDict, total=False):
     MARKETING, UTILITY or AUTHENTICATION.
     """
 
-    definition: Optional[TemplateDefinitionParam]
+    channel_definitions: Optional[Dict[str, Optional[object]]]
     """
-    Complete definition of a message template including header, body, footer, and
-    buttons
+    STL documents of channels that send content of their own instead of definition,
+    by channel name (for example sms). STL templates only; a null value takes that
+    channel's own document away.
+    """
+
+    definition: Optional[AnyTemplateDefinitionParam]
+    """
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
     """
 
     language: Optional[str]

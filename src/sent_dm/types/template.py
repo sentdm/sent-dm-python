@@ -4,7 +4,8 @@ from typing import List, Optional
 from datetime import datetime
 
 from .._models import BaseModel
-from .template_definition import TemplateDefinition
+from .template_version import TemplateVersion
+from .any_template_definition import AnyTemplateDefinition
 
 __all__ = ["Template"]
 
@@ -69,13 +70,19 @@ class Template(BaseModel):
     media_urls or the template's mms body.
     """
 
+    content_format: Optional[str] = None
+    """
+    legacy for a template with a definition, or content for one written as content
+    (STL)
+    """
+
     created_at: Optional[datetime] = None
     """When the template was created"""
 
-    definition: Optional[TemplateDefinition] = None
+    definition: Optional[AnyTemplateDefinition] = None
     """
-    Complete definition of a message template including header, body, footer, and
-    buttons
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
     """
 
     is_published: Optional[bool] = None
@@ -100,6 +107,11 @@ class Template(BaseModel):
 
     A template created with submit_for_review: false starts as DRAFT and stays there
     until it is submitted.
+
+    Describes what the template sends, as do channels and variables: while an edit
+    of an approved template is in review, or after it was rejected, the template
+    stays APPROVED and keeps sending its approved content, and GET
+    /v3/templates/{id} lists the edit in versions.
     """
 
     updated_at: Optional[datetime] = None
@@ -107,3 +119,13 @@ class Template(BaseModel):
 
     variables: Optional[List[str]] = None
     """Template variables for personalization"""
+
+    versions: Optional[List[TemplateVersion]] = None
+    """
+    The template's versions, newest first, with the content of each and its review
+    on each channel: the latest version, each older one a channel still needs (it
+    sends it, or its newest review is there) with only those channels, and the draft
+    when it was not submitted or was edited since. GET /v3/templates/{id}?version=
+    lists that version alone. A legacy template keeps no earlier versions, so it
+    lists one, number 1: the template as it is now.
+    """

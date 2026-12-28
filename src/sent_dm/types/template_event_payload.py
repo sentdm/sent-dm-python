@@ -71,3 +71,10 @@ class TemplateEventPayload(BaseModel):
 
     template_name: Optional[str] = None
     """The template's display name."""
+
+    version: Optional[int] = None
+    """
+    The template version the event is about: the edit a review decided, while an
+    approved version keeps sending until each channel approves the edit. Omitted
+    when the event is not about a version.
+    """
