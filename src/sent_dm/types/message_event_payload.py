@@ -112,9 +112,10 @@ class MessageEventPayload(BaseModel):
     """
 
     segments: Optional[int] = None
-    """The SMS segments Price was charged for; 1 on every other channel.
-
-    Sent with price and omitted with it or when not known.
+    """
+    The units Price was charged for: SMS segments, the units of every content type
+    of an outbound RCS message, 1 on every other channel. Sent with price and
+    omitted with it or when not known.
     """
 
     sent_agent_id: Optional[str] = None
