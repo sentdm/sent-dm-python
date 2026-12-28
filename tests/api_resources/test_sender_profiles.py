@@ -82,8 +82,8 @@ class TestSenderProfiles:
                     "sender_value": "sender_value",
                 },
                 "whatsapp": {
-                    "phone_number_id": "x",
-                    "waba_id": "P",
+                    "phone_number_id": "\n22511571\r \r\r\n\t\t",
+                    "waba_id": "\n22511571\r \r\r\n\t\t",
                 },
             },
             compliance={
@@ -410,8 +410,8 @@ class TestAsyncSenderProfiles:
                     "sender_value": "sender_value",
                 },
                 "whatsapp": {
-                    "phone_number_id": "x",
-                    "waba_id": "P",
+                    "phone_number_id": "\n22511571\r \r\r\n\t\t",
+                    "waba_id": "\n22511571\r \r\r\n\t\t",
                 },
             },
             compliance={
