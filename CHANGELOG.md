@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.60.0](https://github.com/sentdm/sent-dm-python/compare/v0.59.0...v0.60.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** templates take and return STL documents and list their versions
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([d144f15](https://github.com/sentdm/sent-dm-python/commit/d144f15bd08ad84a5a50ac5654a1f98ac514b57d))
+* **api:** templates take and return STL documents and list their versions ([ef35f19](https://github.com/sentdm/sent-dm-python/commit/ef35f1916edf1f46672c8437d11bc3f9e6f38dd6))
+
 ## [0.59.0](https://github.com/sentdm/sent-dm-python/compare/v0.58.0...v0.59.0) (2026-12-25)
 
 
