@@ -1,25 +1,19 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Dict, List, Union, Optional
+from typing import Dict, List, Optional
 from datetime import datetime
-from typing_extensions import TypeAlias
 
 from .._models import BaseModel
-from .stl_document import StlDocument
-from .template_definition import TemplateDefinition
+from .any_template_definition import AnyTemplateDefinition
 from .template_version_channel import TemplateVersionChannel
 
-__all__ = ["TemplateVersion", "ChannelDefinitions", "Definition"]
-
-ChannelDefinitions: TypeAlias = Union[TemplateDefinition, StlDocument]
-
-Definition: TypeAlias = Union[TemplateDefinition, StlDocument, None]
+__all__ = ["TemplateVersion"]
 
 
 class TemplateVersion(BaseModel):
     """One version of a template."""
 
-    channel_definitions: Optional[Dict[str, ChannelDefinitions]] = None
+    channel_definitions: Optional[Dict[str, AnyTemplateDefinition]] = None
     """
     For a template written as content (STL): the content of the channels that have
     their own, by channel. A channel not listed uses definition. Omitted when there
@@ -33,8 +27,11 @@ class TemplateVersion(BaseModel):
     older version, which is listed too.
     """
 
-    definition: Optional[Definition] = None
-    """The version's content"""
+    definition: Optional[AnyTemplateDefinition] = None
+    """
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
+    """
 
     status: Optional[str] = None
     """

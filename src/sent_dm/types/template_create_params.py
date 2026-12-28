@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Dict, Union, Optional
-from typing_extensions import Annotated, TypeAlias, TypedDict
+from typing import Dict, Optional
+from typing_extensions import Annotated, TypedDict
 
 from .._utils import PropertyInfo
-from .stl_document_param import StlDocumentParam
-from .template_definition_param import TemplateDefinitionParam
+from .any_template_definition_param import AnyTemplateDefinitionParam
 
-__all__ = ["TemplateCreateParams", "Definition"]
+__all__ = ["TemplateCreateParams"]
 
 
 class TemplateCreateParams(TypedDict, total=False):
@@ -39,11 +38,10 @@ class TemplateCreateParams(TypedDict, total=False):
     from-inherited-template, from-agent and from-mcp.
     """
 
-    definition: Definition
+    definition: AnyTemplateDefinitionParam
     """
-    A legacy definition, or an STL document (an object with `stlVersion`, see
-    stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
-    March 2027; write templates as STL (an object with `stlVersion`).
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
     """
 
     language: Optional[str]
@@ -69,6 +67,3 @@ class TemplateCreateParams(TypedDict, total=False):
     idempotency_key: Annotated[str, PropertyInfo(alias="Idempotency-Key")]
 
     x_profile_id: Annotated[str, PropertyInfo(alias="x-profile-id")]
-
-
-Definition: TypeAlias = Union[TemplateDefinitionParam, StlDocumentParam]

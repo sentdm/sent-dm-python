@@ -27,6 +27,7 @@ from ..pagination import SyncTemplatesPage, AsyncTemplatesPage
 from .._base_client import AsyncPaginator, make_request_options
 from ..types.template_list_item import TemplateListItem
 from ..types.api_response_template import APIResponseTemplate
+from ..types.any_template_definition_param import AnyTemplateDefinitionParam
 
 __all__ = ["TemplatesResource", "AsyncTemplatesResource"]
 
@@ -63,7 +64,7 @@ class TemplatesResource(SyncAPIResource):
         category: Optional[str] | Omit = omit,
         channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
         creation_source: Optional[str] | Omit = omit,
-        definition: template_create_params.Definition | Omit = omit,
+        definition: AnyTemplateDefinitionParam | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -116,9 +117,8 @@ class TemplatesResource(SyncAPIResource):
           creation_source: Reserved after trimming, ignoring case: from-org-template,
               from-inherited-template, from-agent and from-mcp.
 
-          definition: A legacy definition, or an STL document (an object with `stlVersion`, see
-              stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
-              March 2027; write templates as STL (an object with `stlVersion`).
+          definition: What a template sends: a legacy definition, or an STL document (an object with
+              `stlVersion`).
 
           language: Template language code (e.g., en_US) (optional, auto-detected if not provided)
 
@@ -231,7 +231,7 @@ class TemplatesResource(SyncAPIResource):
         *,
         category: Optional[str] | Omit = omit,
         channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
-        definition: Optional[template_update_params.Definition] | Omit = omit,
+        definition: Optional[AnyTemplateDefinitionParam] | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -305,10 +305,8 @@ class TemplatesResource(SyncAPIResource):
               by channel name (for example sms). STL templates only; a null value takes that
               channel's own document away.
 
-          definition: A legacy definition (header, body, footer, buttons), or an STL document (an
-              object with `stlVersion`, see stl.schema.json). An STL document is accepted on
-              an STL template only. Legacy definitions are deprecated and stop being accepted
-              on 1 March 2027; write templates as STL (an object with `stlVersion`).
+          definition: What a template sends: a legacy definition, or an STL document (an object with
+              `stlVersion`).
 
           language: Template language code (e.g., en_US)
 
@@ -525,7 +523,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
         category: Optional[str] | Omit = omit,
         channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
         creation_source: Optional[str] | Omit = omit,
-        definition: template_create_params.Definition | Omit = omit,
+        definition: AnyTemplateDefinitionParam | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -578,9 +576,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
           creation_source: Reserved after trimming, ignoring case: from-org-template,
               from-inherited-template, from-agent and from-mcp.
 
-          definition: A legacy definition, or an STL document (an object with `stlVersion`, see
-              stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
-              March 2027; write templates as STL (an object with `stlVersion`).
+          definition: What a template sends: a legacy definition, or an STL document (an object with
+              `stlVersion`).
 
           language: Template language code (e.g., en_US) (optional, auto-detected if not provided)
 
@@ -695,7 +692,7 @@ class AsyncTemplatesResource(AsyncAPIResource):
         *,
         category: Optional[str] | Omit = omit,
         channel_definitions: Optional[Dict[str, Optional[object]]] | Omit = omit,
-        definition: Optional[template_update_params.Definition] | Omit = omit,
+        definition: Optional[AnyTemplateDefinitionParam] | Omit = omit,
         language: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         sandbox: bool | Omit = omit,
@@ -769,10 +766,8 @@ class AsyncTemplatesResource(AsyncAPIResource):
               by channel name (for example sms). STL templates only; a null value takes that
               channel's own document away.
 
-          definition: A legacy definition (header, body, footer, buttons), or an STL document (an
-              object with `stlVersion`, see stl.schema.json). An STL document is accepted on
-              an STL template only. Legacy definitions are deprecated and stop being accepted
-              on 1 March 2027; write templates as STL (an object with `stlVersion`).
+          definition: What a template sends: a legacy definition, or an STL document (an object with
+              `stlVersion`).
 
           language: Template language code (e.g., en_US)
 

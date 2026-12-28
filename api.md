@@ -80,6 +80,7 @@ Types:
 
 ```python
 from sent_dm.types import (
+    AnyTemplateDefinition,
     APIResponseOfTemplatesList,
     APIResponseTemplate,
     AuthenticationConfig,

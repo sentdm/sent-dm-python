@@ -133,6 +133,7 @@ from .template_delete_params import TemplateDeleteParams as TemplateDeleteParams
 from .template_event_payload import TemplateEventPayload as TemplateEventPayload
 from .template_update_params import TemplateUpdateParams as TemplateUpdateParams
 from .webhook_sender_profile import WebhookSenderProfile as WebhookSenderProfile
+from .any_template_definition import AnyTemplateDefinition as AnyTemplateDefinition
 from .api_response_of_account import APIResponseOfAccount as APIResponseOfAccount
 from .api_response_of_contact import APIResponseOfContact as APIResponseOfContact
 from .api_response_of_message import APIResponseOfMessage as APIResponseOfMessage
@@ -175,6 +176,7 @@ from .sender_profile_delete_params import SenderProfileDeleteParams as SenderPro
 from .sender_profile_update_params import SenderProfileUpdateParams as SenderProfileUpdateParams
 from .webhook_rotate_secret_params import WebhookRotateSecretParams as WebhookRotateSecretParams
 from .webhook_toggle_status_params import WebhookToggleStatusParams as WebhookToggleStatusParams
+from .any_template_definition_param import AnyTemplateDefinitionParam as AnyTemplateDefinitionParam
 from .api_response_of_contacts_list import APIResponseOfContactsList as APIResponseOfContactsList
 from .api_response_of_profiles_list import APIResponseOfProfilesList as APIResponseOfProfilesList
 from .api_response_of_webhooks_list import APIResponseOfWebhooksList as APIResponseOfWebhooksList

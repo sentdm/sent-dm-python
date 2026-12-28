@@ -1,17 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Union, Optional
+from typing import List, Optional
 from datetime import datetime
-from typing_extensions import TypeAlias
 
 from .._models import BaseModel
-from .stl_document import StlDocument
 from .template_version import TemplateVersion
-from .template_definition import TemplateDefinition
+from .any_template_definition import AnyTemplateDefinition
 
-__all__ = ["Template", "Definition"]
-
-Definition: TypeAlias = Union[TemplateDefinition, StlDocument, None]
+__all__ = ["Template"]
 
 
 class Template(BaseModel):
@@ -83,13 +79,10 @@ class Template(BaseModel):
     created_at: Optional[datetime] = None
     """When the template was created"""
 
-    definition: Optional[Definition] = None
+    definition: Optional[AnyTemplateDefinition] = None
     """
-    What the template sends, in the shape a create or an update takes, so a caller
-    can read what the template says before it sends it. For a template written as
-    content (STL), the document of the newest version some channel sends, null while
-    none does. versions on GET /v3/templates/{id} has each version's, and says which
-    one a channel sends.
+    What a template sends: a legacy definition, or an STL document (an object with
+    `stlVersion`).
     """
 
     is_published: Optional[bool] = None
