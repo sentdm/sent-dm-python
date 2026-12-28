@@ -1,12 +1,17 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import List, Union, Optional
 from datetime import datetime
+from typing_extensions import TypeAlias
 
 from .._models import BaseModel
+from .stl_document import StlDocument
+from .template_version import TemplateVersion
 from .template_definition import TemplateDefinition
 
-__all__ = ["Template"]
+__all__ = ["Template", "Definition"]
+
+Definition: TypeAlias = Union[TemplateDefinition, StlDocument, None]
 
 
 class Template(BaseModel):
@@ -69,13 +74,22 @@ class Template(BaseModel):
     media_urls or the template's mms body.
     """
 
+    content_format: Optional[str] = None
+    """
+    legacy for a template with a definition, or content for one written as content
+    (STL)
+    """
+
     created_at: Optional[datetime] = None
     """When the template was created"""
 
-    definition: Optional[TemplateDefinition] = None
+    definition: Optional[Definition] = None
     """
-    Complete definition of a message template including header, body, footer, and
-    buttons
+    What the template sends, in the shape a create or an update takes, so a caller
+    can read what the template says before it sends it. For a template written as
+    content (STL), the document of the newest version some channel sends, null while
+    none does. versions on GET /v3/templates/{id} has each version's, and says which
+    one a channel sends.
     """
 
     is_published: Optional[bool] = None
@@ -100,6 +114,11 @@ class Template(BaseModel):
 
     A template created with submit_for_review: false starts as DRAFT and stays there
     until it is submitted.
+
+    Describes what the template sends, as do channels and variables: while an edit
+    of an approved template is in review, or after it was rejected, the template
+    stays APPROVED and keeps sending its approved content, and GET
+    /v3/templates/{id} lists the edit in versions.
     """
 
     updated_at: Optional[datetime] = None
@@ -107,3 +126,13 @@ class Template(BaseModel):
 
     variables: Optional[List[str]] = None
     """Template variables for personalization"""
+
+    versions: Optional[List[TemplateVersion]] = None
+    """
+    The template's versions, newest first, with the content of each and its review
+    on each channel: the latest version, each older one a channel still needs (it
+    sends it, or its newest review is there) with only those channels, and the draft
+    when it was not submitted or was edited since. GET /v3/templates/{id}?version=
+    lists that version alone. A legacy template keeps no earlier versions, so it
+    lists one, number 1: the template as it is now.
+    """
