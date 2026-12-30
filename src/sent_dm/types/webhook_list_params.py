@@ -14,6 +14,9 @@ class WebhookListParams(TypedDict, total=False):
     agent_id: Optional[str]
     """Only the webhooks of this Sent agent."""
 
+    created_by_agent_id: Optional[str]
+    """Only webhooks this agent created. Use `none` for webhooks no agent created."""
+
     is_active: Optional[bool]
 
     page: int

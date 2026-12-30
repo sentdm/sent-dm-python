@@ -216,6 +216,7 @@ class ContactsResource(SyncAPIResource):
         self,
         *,
         channel: Optional[str] | Omit = omit,
+        created_by_agent_id: Optional[str] | Omit = omit,
         page: int | Omit = omit,
         page_size: int | Omit = omit,
         phone: Optional[str] | Omit = omit,
@@ -228,14 +229,17 @@ class ContactsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SyncContactsPage[ContactResponse]:
-        """Lists contacts by search term and channel.
+        """Lists contacts by search term, channel and the agent that created them.
 
-        A nonblank `phone` selects a single
-        contact instead, bypassing those filters and paging. An unmatched phone
-        returns 404.
+        A
+        nonblank `phone` selects a single contact instead, bypassing those filters and
+        paging. An unmatched phone returns 404.
 
         Args:
           channel: Optional channel filter (sms, whatsapp)
+
+          created_by_agent_id: Only contacts this agent created. Use `none` for contacts with no agent
+              recorded.
 
           page: Page number (1-indexed)
 
@@ -265,6 +269,7 @@ class ContactsResource(SyncAPIResource):
                 query=maybe_transform(
                     {
                         "channel": channel,
+                        "created_by_agent_id": created_by_agent_id,
                         "page": page,
                         "page_size": page_size,
                         "phone": phone,
@@ -555,6 +560,7 @@ class AsyncContactsResource(AsyncAPIResource):
         self,
         *,
         channel: Optional[str] | Omit = omit,
+        created_by_agent_id: Optional[str] | Omit = omit,
         page: int | Omit = omit,
         page_size: int | Omit = omit,
         phone: Optional[str] | Omit = omit,
@@ -567,14 +573,17 @@ class AsyncContactsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[ContactResponse, AsyncContactsPage[ContactResponse]]:
-        """Lists contacts by search term and channel.
+        """Lists contacts by search term, channel and the agent that created them.
 
-        A nonblank `phone` selects a single
-        contact instead, bypassing those filters and paging. An unmatched phone
-        returns 404.
+        A
+        nonblank `phone` selects a single contact instead, bypassing those filters and
+        paging. An unmatched phone returns 404.
 
         Args:
           channel: Optional channel filter (sms, whatsapp)
+
+          created_by_agent_id: Only contacts this agent created. Use `none` for contacts with no agent
+              recorded.
 
           page: Page number (1-indexed)
 
@@ -604,6 +613,7 @@ class AsyncContactsResource(AsyncAPIResource):
                 query=maybe_transform(
                     {
                         "channel": channel,
+                        "created_by_agent_id": created_by_agent_id,
                         "page": page,
                         "page_size": page_size,
                         "phone": phone,

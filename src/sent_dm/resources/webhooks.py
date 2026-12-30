@@ -289,6 +289,7 @@ class WebhooksResource(SyncAPIResource):
         self,
         *,
         agent_id: Optional[str] | Omit = omit,
+        created_by_agent_id: Optional[str] | Omit = omit,
         is_active: Optional[bool] | Omit = omit,
         page: int | Omit = omit,
         page_size: int | Omit = omit,
@@ -306,6 +307,8 @@ class WebhooksResource(SyncAPIResource):
 
         Args:
           agent_id: Only the webhooks of this Sent agent.
+
+          created_by_agent_id: Only webhooks this agent created. Use `none` for webhooks no agent created.
 
           extra_headers: Send extra headers
 
@@ -327,6 +330,7 @@ class WebhooksResource(SyncAPIResource):
                 query=maybe_transform(
                     {
                         "agent_id": agent_id,
+                        "created_by_agent_id": created_by_agent_id,
                         "is_active": is_active,
                         "page": page,
                         "page_size": page_size,
@@ -892,6 +896,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
         self,
         *,
         agent_id: Optional[str] | Omit = omit,
+        created_by_agent_id: Optional[str] | Omit = omit,
         is_active: Optional[bool] | Omit = omit,
         page: int | Omit = omit,
         page_size: int | Omit = omit,
@@ -909,6 +914,8 @@ class AsyncWebhooksResource(AsyncAPIResource):
 
         Args:
           agent_id: Only the webhooks of this Sent agent.
+
+          created_by_agent_id: Only webhooks this agent created. Use `none` for webhooks no agent created.
 
           extra_headers: Send extra headers
 
@@ -930,6 +937,7 @@ class AsyncWebhooksResource(AsyncAPIResource):
                 query=maybe_transform(
                     {
                         "agent_id": agent_id,
+                        "created_by_agent_id": created_by_agent_id,
                         "is_active": is_active,
                         "page": page,
                         "page_size": page_size,

@@ -186,6 +186,7 @@ class TestContacts:
     def test_method_list_with_all_params(self, client: Sent) -> None:
         contact = client.contacts.list(
             channel="channel",
+            created_by_agent_id="created_by_agent_id",
             page=1,
             page_size=1,
             phone="phone",
@@ -494,6 +495,7 @@ class TestAsyncContacts:
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         contact = await async_client.contacts.list(
             channel="channel",
+            created_by_agent_id="created_by_agent_id",
             page=1,
             page_size=1,
             phone="phone",
