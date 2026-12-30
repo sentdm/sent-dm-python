@@ -26,6 +26,12 @@ class ContactResponse(BaseModel):
     created_at: Optional[datetime] = None
     """When the contact was created"""
 
+    created_by_agent_id: Optional[str] = None
+    """
+    The agent that created this contact, or null when no agent is recorded, which
+    includes every contact from before this was recorded. Read-only.
+    """
+
     customer_id: Optional[str] = None
     """Which customer owns this — the key's own, or the profile named in x-profile-id.
 

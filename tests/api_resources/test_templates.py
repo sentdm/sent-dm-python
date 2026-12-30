@@ -10,10 +10,10 @@ import pytest
 from sent_dm import Sent, AsyncSent
 from tests.utils import assert_matches_type
 from sent_dm.types import (
+    TemplateListItem,
     APIResponseTemplate,
 )
 from sent_dm.pagination import SyncTemplatesPage, AsyncTemplatesPage
-from sent_dm.types.templates_list import Template
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -32,6 +32,11 @@ class TestTemplates:
     def test_method_create_with_all_params(self, client: Sent) -> None:
         template = client.templates.create(
             auto_create_for_sp=False,
+            auto_reply_action=None,
+            auto_reply_channel=None,
+            auto_reply_keywords=["string"],
+            auto_reply_number_type=None,
+            auto_reply_sender=None,
             category="MARKETING",
             channel_definitions={"foo": {}},
             creation_source=None,
@@ -347,7 +352,206 @@ class TestTemplates:
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
             channel_definitions={"foo": {}},
-            definition=None,
+            definition={
+                "body": {
+                    "mms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "url",
+                            }
+                        ],
+                        "subject": "subject",
+                    },
+                    "multi_channel": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "rcs": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "sms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "whatsapp": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                },
+                "authentication_config": {
+                    "add_security_recommendation": True,
+                    "code_expiration_minutes": 0,
+                },
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "text": "text",
+                            "url": "url",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "media_type": "x",
+                                        "sample": "x",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                        "alt": "alt",
+                                        "regex": "regex",
+                                        "short_url": "shortUrl",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                            "autofill_text": "autofillText",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "signature_hash": "signatureHash",
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
+                "definition_version": "definitionVersion",
+                "footer": {
+                    "template": "P",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "media_type": "x",
+                                "sample": "x",
+                                "url": "x",
+                                "variable_type": "x",
+                                "alt": "alt",
+                                "regex": "regex",
+                                "short_url": "shortUrl",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+                "header": {
+                    "template": "template",
+                    "example_url": "example_url",
+                    "location": {
+                        "address": "x",
+                        "latitude": "x",
+                        "longitude": "x",
+                        "name": "x",
+                    },
+                    "static_resource": True,
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "media_type": "x",
+                                "sample": "x",
+                                "url": "x",
+                                "variable_type": "x",
+                                "alt": "alt",
+                                "regex": "regex",
+                                "short_url": "shortUrl",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+            },
             language=None,
             name="Updated Welcome Message",
             sandbox=False,
@@ -395,13 +599,14 @@ class TestTemplates:
     @parametrize
     def test_method_list(self, client: Sent) -> None:
         template = client.templates.list()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     def test_method_list_with_all_params(self, client: Sent) -> None:
         template = client.templates.list(
             category="category",
+            created_by_agent_id="created_by_agent_id",
             is_welcome_playground=True,
             page=1,
             page_size=1,
@@ -409,7 +614,7 @@ class TestTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -419,7 +624,7 @@ class TestTemplates:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = response.parse()
-        assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -429,7 +634,7 @@ class TestTemplates:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = response.parse()
-            assert_matches_type(SyncTemplatesPage[Template], template, path=["response"])
+            assert_matches_type(SyncTemplatesPage[TemplateListItem], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -503,6 +708,11 @@ class TestAsyncTemplates:
     async def test_method_create_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.create(
             auto_create_for_sp=False,
+            auto_reply_action=None,
+            auto_reply_channel=None,
+            auto_reply_keywords=["string"],
+            auto_reply_number_type=None,
+            auto_reply_sender=None,
             category="MARKETING",
             channel_definitions={"foo": {}},
             creation_source=None,
@@ -818,7 +1028,206 @@ class TestAsyncTemplates:
             id="7ba7b820-9dad-11d1-80b4-00c04fd430c8",
             category="MARKETING",
             channel_definitions={"foo": {}},
-            definition=None,
+            definition={
+                "body": {
+                    "mms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                        "media": [
+                            {
+                                "media_type": "mediaType",
+                                "url": "url",
+                            }
+                        ],
+                        "subject": "subject",
+                    },
+                    "multi_channel": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "rcs": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "sms": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                    "whatsapp": {
+                        "template": "template",
+                        "type": "type",
+                        "variables": [
+                            {
+                                "name": "x",
+                                "props": {
+                                    "media_type": "x",
+                                    "sample": "x",
+                                    "url": "x",
+                                    "variable_type": "x",
+                                    "alt": "alt",
+                                    "regex": "regex",
+                                    "short_url": "shortUrl",
+                                },
+                                "type": "x",
+                                "id": 0,
+                            }
+                        ],
+                    },
+                },
+                "authentication_config": {
+                    "add_security_recommendation": True,
+                    "code_expiration_minutes": 0,
+                },
+                "buttons": [
+                    {
+                        "props": {
+                            "active_for": 1,
+                            "country_code": "x",
+                            "offer_code": "x",
+                            "phone_number": "x",
+                            "quick_reply_type": "x",
+                            "text": "text",
+                            "url": "url",
+                            "url_type": "x",
+                            "variables": [
+                                {
+                                    "name": "x",
+                                    "props": {
+                                        "media_type": "x",
+                                        "sample": "x",
+                                        "url": "x",
+                                        "variable_type": "x",
+                                        "alt": "alt",
+                                        "regex": "regex",
+                                        "short_url": "shortUrl",
+                                    },
+                                    "type": "x",
+                                    "id": 0,
+                                }
+                            ],
+                            "autofill_text": "autofillText",
+                            "otp_type": "otpType",
+                            "package_name": "packageName",
+                            "signature_hash": "signatureHash",
+                        },
+                        "type": "x",
+                        "id": 0,
+                    }
+                ],
+                "definition_version": "definitionVersion",
+                "footer": {
+                    "template": "P",
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "media_type": "x",
+                                "sample": "x",
+                                "url": "x",
+                                "variable_type": "x",
+                                "alt": "alt",
+                                "regex": "regex",
+                                "short_url": "shortUrl",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+                "header": {
+                    "template": "template",
+                    "example_url": "example_url",
+                    "location": {
+                        "address": "x",
+                        "latitude": "x",
+                        "longitude": "x",
+                        "name": "x",
+                    },
+                    "static_resource": True,
+                    "type": "type",
+                    "variables": [
+                        {
+                            "name": "x",
+                            "props": {
+                                "media_type": "x",
+                                "sample": "x",
+                                "url": "x",
+                                "variable_type": "x",
+                                "alt": "alt",
+                                "regex": "regex",
+                                "short_url": "shortUrl",
+                            },
+                            "type": "x",
+                            "id": 0,
+                        }
+                    ],
+                },
+            },
             language=None,
             name="Updated Welcome Message",
             sandbox=False,
@@ -866,13 +1275,14 @@ class TestAsyncTemplates:
     @parametrize
     async def test_method_list(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.list()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.list(
             category="category",
+            created_by_agent_id="created_by_agent_id",
             is_welcome_playground=True,
             page=1,
             page_size=1,
@@ -880,7 +1290,7 @@ class TestAsyncTemplates:
             status="status",
             x_profile_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -890,7 +1300,7 @@ class TestAsyncTemplates:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         template = await response.parse()
-        assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+        assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -900,7 +1310,7 @@ class TestAsyncTemplates:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             template = await response.parse()
-            assert_matches_type(AsyncTemplatesPage[Template], template, path=["response"])
+            assert_matches_type(AsyncTemplatesPage[TemplateListItem], template, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

@@ -80,23 +80,31 @@ Types:
 
 ```python
 from sent_dm.types import (
+    AnyTemplateDefinition,
     APIResponseOfTemplatesList,
     APIResponseTemplate,
     AuthenticationConfig,
+    StlDocument,
+    StlList,
+    StlTemplate,
     Template,
     TemplateBody,
     TemplateBodyContent,
     TemplateButton,
     TemplateButtonProps,
+    TemplateChannelStatus,
     TemplateDefinition,
     TemplateFooter,
     TemplateHeader,
     TemplateHeaderLocation,
+    TemplateListItem,
     TemplateMediaItem,
     TemplateMmsBodyContent,
     TemplateRef,
     TemplateVariable,
     TemplateVariableProps,
+    TemplateVersion,
+    TemplateVersionChannel,
     TemplatesList,
 )
 ```
@@ -106,7 +114,7 @@ Methods:
 - <code title="post /v3/templates">client.templates.<a href="./src/sent_dm/resources/templates.py">create</a>(\*\*<a href="src/sent_dm/types/template_create_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_template.py">APIResponseTemplate</a></code>
 - <code title="get /v3/templates/{id}">client.templates.<a href="./src/sent_dm/resources/templates.py">retrieve</a>(id, \*\*<a href="src/sent_dm/types/template_retrieve_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_template.py">APIResponseTemplate</a></code>
 - <code title="put /v3/templates/{id}">client.templates.<a href="./src/sent_dm/resources/templates.py">update</a>(id, \*\*<a href="src/sent_dm/types/template_update_params.py">params</a>) -> <a href="./src/sent_dm/types/api_response_template.py">APIResponseTemplate</a></code>
-- <code title="get /v3/templates">client.templates.<a href="./src/sent_dm/resources/templates.py">list</a>(\*\*<a href="src/sent_dm/types/template_list_params.py">params</a>) -> SyncTemplatesPage[Template]</code>
+- <code title="get /v3/templates">client.templates.<a href="./src/sent_dm/resources/templates.py">list</a>(\*\*<a href="src/sent_dm/types/template_list_params.py">params</a>) -> <a href="./src/sent_dm/types/template_list_item.py">SyncTemplatesPage[TemplateListItem]</a></code>
 - <code title="delete /v3/templates/{id}">client.templates.<a href="./src/sent_dm/resources/templates.py">delete</a>(id, \*\*<a href="src/sent_dm/types/template_delete_params.py">params</a>) -> None</code>
 
 # Profiles
