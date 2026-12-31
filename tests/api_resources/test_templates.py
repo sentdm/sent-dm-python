@@ -32,6 +32,11 @@ class TestTemplates:
     def test_method_create_with_all_params(self, client: Sent) -> None:
         template = client.templates.create(
             auto_create_for_sp=False,
+            auto_reply_action=None,
+            auto_reply_channel=None,
+            auto_reply_keywords=["string"],
+            auto_reply_number_type=None,
+            auto_reply_sender=None,
             category="MARKETING",
             channel_definitions={"foo": {}},
             creation_source=None,
@@ -601,6 +606,7 @@ class TestTemplates:
     def test_method_list_with_all_params(self, client: Sent) -> None:
         template = client.templates.list(
             category="category",
+            created_by_agent_id="created_by_agent_id",
             is_welcome_playground=True,
             page=1,
             page_size=1,
@@ -702,6 +708,11 @@ class TestAsyncTemplates:
     async def test_method_create_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.create(
             auto_create_for_sp=False,
+            auto_reply_action=None,
+            auto_reply_channel=None,
+            auto_reply_keywords=["string"],
+            auto_reply_number_type=None,
+            auto_reply_sender=None,
             category="MARKETING",
             channel_definitions={"foo": {}},
             creation_source=None,
@@ -1271,6 +1282,7 @@ class TestAsyncTemplates:
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         template = await async_client.templates.list(
             category="category",
+            created_by_agent_id="created_by_agent_id",
             is_welcome_playground=True,
             page=1,
             page_size=1,

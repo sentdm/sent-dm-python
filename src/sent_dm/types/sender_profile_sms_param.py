@@ -84,6 +84,7 @@ class SenderProfileSMSParam(TypedDict, total=False):
     sender_value: Optional[str]
     """
     The sender's identity, where the caller chooses it rather than the carrier
-    assigning it. Required when number_type is ALPHANUMERIC; omit for
-    carrier-assigned types and one is provisioned.
+    assigning it. Required when number_type is ALPHANUMERIC, with at least one
+    letter; omit for carrier-assigned types and one is provisioned. A number is
+    refused: a new profile holds none.
     """

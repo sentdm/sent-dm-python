@@ -24,6 +24,13 @@ class TemplateVersionChannel(BaseModel):
     reason: Optional[str] = None
     """Why the channel is not approved, when a reason was given"""
 
+    reviewer: Optional[str] = None
+    """
+    Who a channel in review is waiting on: meta once it was submitted to Meta, or
+    sent for Sent's own review. Null for a channel not in review, and for WhatsApp
+    while it was not submitted to Meta
+    """
+
     status: Optional[str] = None
     """
     PENDING, APPROVED, REJECTED, REVOKED when an approval was withdrawn, SUPERSEDED

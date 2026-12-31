@@ -44,8 +44,14 @@ class TemplateListItem(BaseModel):
     """
     Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender:
     the channel (sms, whatsapp, rcs), on sms narrowed to one number type or one of
-    the account's own numbers. All absent: the whole account. Read-only here; set in
-    the dashboard.
+    the account's own numbers. All absent: the whole account. Set when the
+    auto-reply is created, and fixed after.
+    """
+
+    auto_reply_keywords: Optional[List[str]] = None
+    """The words that trigger the auto-reply, in upper case.
+
+    Omitted for an ordinary template, like auto_reply_action.
     """
 
     auto_reply_number_type: Optional[str] = None
@@ -89,6 +95,13 @@ class TemplateListItem(BaseModel):
 
     created_at: Optional[datetime] = None
     """When the template was created"""
+
+    created_by_agent_id: Optional[str] = None
+    """
+    The agent that created this template, or null when every agent of the account
+    can use it. Read-only: set by Sent when a deployed agent, or the Composer for
+    the agent it builds, creates the template, and never changed afterwards.
+    """
 
     definition: Optional[AnyTemplateDefinition] = None
     """

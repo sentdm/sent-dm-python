@@ -287,8 +287,9 @@ class SMSResource(SyncAPIResource):
               and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
-              ALPHANUMERIC; optional for carrier-assigned types, which are procured
-              afterwards.
+              ALPHANUMERIC, with at least one letter; optional for carrier-assigned types,
+              which are procured afterwards. A number is accepted only when this account
+              already holds it.
 
           extra_headers: Send extra headers
 
@@ -581,8 +582,9 @@ class AsyncSMSResource(AsyncAPIResource):
               and replay handling still apply.
 
           sender_value: The sender's identity where the caller chooses it. Required when number_type is
-              ALPHANUMERIC; optional for carrier-assigned types, which are procured
-              afterwards.
+              ALPHANUMERIC, with at least one letter; optional for carrier-assigned types,
+              which are procured afterwards. A number is accepted only when this account
+              already holds it.
 
           extra_headers: Send extra headers
 
