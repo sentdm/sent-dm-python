@@ -39,6 +39,12 @@ class WhatsappChannel(BaseModel):
     specific is known it is the generic reason for the status.
     """
 
+    sender_id: Optional[str] = None
+    """The WhatsApp sender's UUID, usable in agent channels.sender_ids.
+
+    Omitted where nothing is stored yet, as in a sandbox answer.
+    """
+
     solution_id: Optional[str] = None
     """The organization's recorded solution for a shared account.
 
