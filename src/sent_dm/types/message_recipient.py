@@ -14,7 +14,8 @@ class MessageRecipient(BaseModel):
     """Body preview when available.
 
     Automatic routing can show an SMS preview before the final channel is selected.
-    Simulated recipients can omit it.
+    A preview longer than 4,096 characters is cut there. Simulated recipients can
+    omit it.
     """
 
     channel: Optional[str] = None

@@ -14,6 +14,13 @@ class TemplateListParams(TypedDict, total=False):
     category: Optional[str]
     """Optional category filter: MARKETING, UTILITY, AUTHENTICATION"""
 
+    created_by_agent_id: Optional[str]
+    """
+    Optional creator filter: an agent id lists the templates that agent created;
+    `none` lists the templates no agent created, which every agent of the account
+    can use.
+    """
+
     is_welcome_playground: Optional[bool]
     """Accepted and ignored.
 

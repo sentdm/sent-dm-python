@@ -14,6 +14,12 @@ class ContactListParams(TypedDict, total=False):
     channel: Optional[str]
     """Optional channel filter (sms, whatsapp)"""
 
+    created_by_agent_id: Optional[str]
+    """Only contacts this agent created.
+
+    Use `none` for contacts with no agent recorded.
+    """
+
     page: int
     """Page number (1-indexed)"""
 

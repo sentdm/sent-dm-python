@@ -26,6 +26,13 @@ class WebhookResponse(BaseModel):
 
     created_at: Optional[datetime] = None
 
+    created_by_agent_id: Optional[str] = None
+    """
+    The agent that created this webhook, or null when no agent did, which includes
+    every webhook from before this was recorded. Read-only, and only a label: it
+    does not limit the events the webhook receives.
+    """
+
     customer_id: Optional[str] = None
     """Customer that owns the webhook.
 

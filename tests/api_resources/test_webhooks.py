@@ -205,6 +205,7 @@ class TestWebhooks:
     def test_method_list_with_all_params(self, client: Sent) -> None:
         webhook = client.webhooks.list(
             agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            created_by_agent_id="created_by_agent_id",
             is_active=True,
             page=1,
             page_size=1,
@@ -724,6 +725,7 @@ class TestAsyncWebhooks:
     async def test_method_list_with_all_params(self, async_client: AsyncSent) -> None:
         webhook = await async_client.webhooks.list(
             agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            created_by_agent_id="created_by_agent_id",
             is_active=True,
             page=1,
             page_size=1,
